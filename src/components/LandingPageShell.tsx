@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BillingCycle, PricingTier } from "@/data/yihosting";
 import { BentoFeatures } from "./BentoFeatures";
+import { BottomCTA } from "./BottomCTA";
 import { ComparisonTable } from "./ComparisonTable";
 import { FAQ } from "./FAQ";
 import { Footer } from "./Footer";
@@ -11,21 +12,24 @@ import { LoginModal } from "./LoginModal";
 import { Navbar } from "./Navbar";
 import { OrderModal, type OrderTarget } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
+import { SecurityShowcase } from "./SecurityShowcase";
 import { TechStackStrip } from "./TechStackStrip";
+import { Testimonials } from "./Testimonials";
 import { UseCases } from "./UseCases";
 import { WhyYipanel } from "./WhyYipanel";
 
 export function LandingPageShell() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
+  const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [orderTarget, setOrderTarget] = useState<OrderTarget | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
 
   const handleSelectPlan = (tier: PricingTier, cycle: BillingCycle) => {
-    setOrderTarget({ kind: "plan", tier, cycle });
+    setOrderTarget({ kind: "plan", tier, cycle, domain: selectedDomain || undefined });
   };
 
   const handleSelectDeployAddon = () => {
-    setOrderTarget({ kind: "deploy" });
+    setOrderTarget({ kind: "deploy", domain: selectedDomain || undefined });
   };
 
   return (
@@ -33,7 +37,7 @@ export function LandingPageShell() {
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
       <main id="main-content" className="flex-1">
-        <Hero />
+        <Hero onSelectDomain={(domain) => setSelectedDomain(domain)} />
         <PricingSection
           billingCycle={billingCycle}
           onBillingCycleChange={setBillingCycle}
@@ -43,9 +47,12 @@ export function LandingPageShell() {
         <TechStackStrip />
         <WhyYipanel />
         <BentoFeatures />
+        <SecurityShowcase />
         <ComparisonTable />
         <UseCases />
+        <Testimonials />
         <FAQ />
+        <BottomCTA onSelectDeployAddon={handleSelectDeployAddon} />
       </main>
 
       <Footer />
@@ -54,8 +61,8 @@ export function LandingPageShell() {
         <OrderModal
           key={
             orderTarget.kind === "plan"
-              ? `${orderTarget.tier.id}-${orderTarget.cycle}`
-              : "deploy"
+              ? `${orderTarget.tier.id}-${orderTarget.cycle}-${orderTarget.domain ?? ""}`
+              : `deploy-${orderTarget.domain ?? ""}`
           }
           target={orderTarget}
           onClose={() => setOrderTarget(null)}

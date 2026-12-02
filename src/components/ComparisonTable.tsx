@@ -19,10 +19,10 @@ export function ComparisonTable() {
       <div className="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Perbandingan Nilai &amp; Performa
+            Bandingkan Sendiri dengan Hosting cPanel
           </h2>
           <p className="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
-            Lihat bagaimana yipanel memangkas biaya lisensi mahal dan konsumsi RAM berlebih.
+            Lihat selisih biaya sewa dan penggunaan RAM sebelum kamu memilih server.
           </p>
         </div>
 
@@ -31,7 +31,7 @@ export function ComparisonTable() {
           {COMPARISON_ROWS.map((row) => (
             <article
               key={row.feature}
-              className="glass-surface rounded-xl p-gutter-md flex flex-col gap-3"
+              className="glass-surface glass-card-hover rounded-xl p-gutter-md flex flex-col gap-3"
             >
               <h3 className="font-title text-title-md text-on-surface border-b border-on-surface/10 pb-2">
                 {row.feature}

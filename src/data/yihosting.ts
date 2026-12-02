@@ -5,6 +5,12 @@ export interface NavLinkItem {
   href: string;
 }
 
+export interface DomainTldOption {
+  tld: string;
+  price: string;
+  example: string;
+}
+
 export interface PricingTier {
   id: string;
   name: string;
@@ -19,14 +25,16 @@ export interface PricingTier {
     ctaLabel: string;
   };
   quarterly: {
-    strikePrice?: string;
+    savingsBadge: string;
+    strikePrice: string;
     price: string;
     numericPrice: number;
     period: string;
     sublabel: string;
     ctaLabel: string;
   };
-  features: string[];
+  serverSpecs: string[];
+  includedBonuses: string[];
 }
 
 export interface TechStackItem {
@@ -47,6 +55,16 @@ export interface WhyFeatureItem {
   iconName: "gauge" | "layout-grid" | "zap" | "shield-check";
 }
 
+export interface SecurityFeatureTab {
+  id: "firewall" | "ddos" | "backup";
+  title: string;
+  summary: string;
+  badge: string;
+  engineLabel: string;
+  metrics: { label: string; value: string; tone?: "success" | "secondary" | "default" }[];
+  rules: { label: string; status: string }[];
+}
+
 export interface ComparisonRow {
   feature: string;
   yihosting: string;
@@ -55,9 +73,20 @@ export interface ComparisonRow {
 }
 
 export interface UseCaseItem {
+  id: "skripsi" | "umkm" | "api-bot" | "laravel-php" | "staging" | "landing-blog";
   title: string;
   description: string;
-  iconName: "graduation-cap" | "store" | "bot" | "layers" | "flask" | "file-text";
+}
+
+export interface TestimonialPlaceholderItem {
+  id: string;
+  initials: string;
+  avatarTone: string;
+  namePlaceholder: string;
+  rolePlaceholder: string;
+  quotePlaceholder: string;
+  tag: string;
+  featured?: boolean;
 }
 
 export interface FaqItem {
@@ -74,11 +103,17 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "FAQ", href: "#faq" },
 ];
 
+export const DOMAIN_TLD_OPTIONS: DomainTldOption[] = [
+  { tld: ".my.id", price: "Rp 15.000", example: "proyekku.my.id" },
+  { tld: ".com", price: "Rp 145.000", example: "bisnismu.com" },
+  { tld: ".id", price: "Rp 210.000", example: "aplikasi.id" },
+];
+
 export const PRICING_TIERS: PricingTier[] = [
   {
     id: "mahasiswa",
     name: "Paket Mahasiswa",
-    tagline: "Starter untuk tugas kuliah & portofolio",
+    tagline: "Pas buat tugas kuliah, skripsi, dan web portofolio",
     monthly: {
       price: "Rp 50.000",
       numericPrice: 50000,
@@ -87,6 +122,7 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Pilih Paket Mahasiswa",
     },
     quarterly: {
+      savingsBadge: "HEMAT 33%",
       strikePrice: "Rp 150.000",
       price: "Rp 100.000",
       numericPrice: 100000,
@@ -94,21 +130,23 @@ export const PRICING_TIERS: PricingTier[] = [
       sublabel: "Hemat Rp 50.000 (setara Rp 33.300/bulan)",
       ctaLabel: "Ambil Paket Mahasiswa 3 Bulan",
     },
-    features: [
+    serverSpecs: [
       "1 vCPU High-Freq",
       "1 GB RAM DDR5",
       "20 GB NVMe SSD",
-      "Unlimited Bandwidth",
+      "Bandwidth Unmetered",
+    ],
+    includedBonuses: [
       "Gratis Lisensi yipanel",
-      "Gratis SSL Otomatis",
+      "Gratis SSL Let's Encrypt",
     ],
   },
   {
     id: "developer",
     name: "Paket Developer",
-    tagline: "Ideal untuk proyek Laravel, Node.js & API",
+    tagline: "Cocok buat proyek Laravel, Node.js, dan backend API",
     popular: true,
-    popularBadge: "Paling Populer • Hemat 33%",
+    popularBadge: "Paling Laris",
     monthly: {
       price: "Rp 75.000",
       numericPrice: 75000,
@@ -117,26 +155,29 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Pilih Paket Developer",
     },
     quarterly: {
-      strikePrice: "Rp 150.000",
+      savingsBadge: "HEMAT 55%",
+      strikePrice: "Rp 225.000",
       price: "Rp 100.000",
       numericPrice: 100000,
       period: "/ 3 bulan",
-      sublabel: "Setara Rp 33.300/bulan",
+      sublabel: "Hemat Rp 125.000 (setara Rp 33.300/bulan)",
       ctaLabel: "Ambil Promo 3 Bulan",
     },
-    features: [
+    serverSpecs: [
       "2 vCPU High-Freq",
       "2 GB RAM DDR5",
       "40 GB NVMe SSD",
-      "Unlimited Bandwidth",
+      "Bandwidth Unmetered",
+    ],
+    includedBonuses: [
       "Gratis Lisensi yipanel",
-      "Auto Backup Mingguan",
+      "Gratis SSL & Auto Backup Mingguan",
     ],
   },
   {
     id: "pro",
     name: "Paket Pro / Startup",
-    tagline: "Performa tinggi untuk aplikasi produksi & tim",
+    tagline: "Resource lega buat aplikasi ramai dan tim kecil",
     monthly: {
       price: "Rp 150.000",
       numericPrice: 150000,
@@ -145,6 +186,7 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Pilih Paket Pro",
     },
     quarterly: {
+      savingsBadge: "HEMAT 22%",
       strikePrice: "Rp 450.000",
       price: "Rp 350.000",
       numericPrice: 350000,
@@ -152,13 +194,15 @@ export const PRICING_TIERS: PricingTier[] = [
       sublabel: "Hemat Rp 100.000 dari tarif bulanan",
       ctaLabel: "Ambil Paket Pro 3 Bulan",
     },
-    features: [
+    serverSpecs: [
       "4 vCPU High-Freq",
       "4 GB RAM DDR5",
       "80 GB NVMe SSD",
-      "Unlimited Bandwidth",
+      "Bandwidth Unmetered",
+    ],
+    includedBonuses: [
       "Gratis Lisensi yipanel",
-      "Prioritas Support 24/7",
+      "Gratis SSL & Prioritas Support 24/7",
     ],
   },
 ];
@@ -169,9 +213,9 @@ export const DEPLOY_ADDON = {
   price: "Rp 35.000",
   numericPrice: 35000,
   unit: "/ deploy",
-  title: "Malas Ribet Setup Server? Gunakan Jasa Bantu Deploy!",
+  title: "Gak sempat setup server? Tim kami bantu deploy sampai online.",
   description:
-    "Tim engineer kami siap membantu instalasi Laravel, Node.js, WordPress, Docker, hingga konfigurasi domain & SSL sampai aplikasi Anda online sepenuhnya.",
+    "Tinggal kirim repo atau file proyek Laravel, Node.js, WordPress, sampai Docker. Kami bereskan setup environment, database, domain, dan SSL sampai siap akses.",
   ctaLabel: "Pesan Jasa Deploy",
 };
 
@@ -187,12 +231,12 @@ export const TECH_STACKS: TechStackItem[] = [
 ];
 
 export const ARCHITECTURE_NODES: WhyNodeItem[] = [
-  { title: "Pengunjung", spec: "HTTPS / TLS 1.3", iconName: "user" },
-  { title: "Proteksi Anti-DDoS", spec: "L3/L4/L7 Filter", iconName: "shield" },
-  { title: "Server NVMe Gen4", spec: "DDR5 & High-Freq", iconName: "cpu" },
+  { title: "User", spec: "HTTPS / TLS 1.3", iconName: "user" },
+  { title: "Anti-DDoS", spec: "Filter L3/L4/L7", iconName: "shield" },
+  { title: "NVMe Server", spec: "DDR5 & High-Freq", iconName: "cpu" },
   {
-    title: "Kontrol via yipanel",
-    spec: "< 150 MB RAM",
+    title: "yipanel",
+    spec: "RAM < 150 MB",
     iconName: "sliders",
     highlighted: true,
   },
@@ -200,28 +244,85 @@ export const ARCHITECTURE_NODES: WhyNodeItem[] = [
 
 export const WHY_FEATURES: WhyFeatureItem[] = [
   {
-    title: "Ringan & Cepat",
+    title: "Ringan di RAM",
     description:
-      "Tidak memakan banyak RAM seperti panel lama sehingga resource server fokus ke aplikasimu.",
+      "Panel lama makan RAM besar di belakang layar. yipanel jalan di bawah 150 MB supaya resource fokus ke aplikasimu.",
     iconName: "gauge",
   },
   {
-    title: "Mirip cPanel",
+    title: "Familiar ala cPanel",
     description:
-      "Familiar untuk pemula, tanpa kurva belajar rumit atau perintah terminal yang membingungkan.",
+      "Menu rapi dan gampang dipahami pemula, gak perlu hafal perintah terminal untuk atur file atau database.",
     iconName: "layout-grid",
   },
   {
-    title: "Aktivasi Instan",
+    title: "Langsung Aktif",
     description:
-      "Server dan yipanel aktif dalam hitungan detik setelah pembayaran terkonfirmasi otomatis.",
+      "Begitu pembayaran masuk, server dan akun yipanel langsung terbuat otomatis dalam hitungan detik.",
     iconName: "zap",
   },
   {
-    title: "Infrastruktur Stabil",
+    title: "Dipantau Rutin",
     description:
-      "Server dipantau aktif secara berkala untuk menjaga sidang tugas akhir, demo klien, maupun aplikasi produksi tetap lancar.",
+      "Server diawasi berkala agar proyek tugas akhir, demo ke klien, sampai web tokomu tetap siap diakses.",
     iconName: "shield-check",
+  },
+];
+
+export const SECURITY_TABS: SecurityFeatureTab[] = [
+  {
+    id: "firewall",
+    title: "Firewall Aktif",
+    summary:
+      "Aturan port ketat dan pemblokiran brute-force otomatis menjaga akses SSH, database, serta panel kontrol dari login mencurigakan.",
+    badge: "WAF & NFTables",
+    engineLabel: "guard-node@id-jkt-04 (Contoh Status)",
+    metrics: [
+      { label: "Status Firewall", value: "Aktif", tone: "success" },
+      { label: "Port Terbuka", value: "80 / 443", tone: "secondary" },
+      { label: "Akses MySQL", value: "Localhost Only", tone: "default" },
+    ],
+    rules: [
+      { label: "443/TCP (HTTPS TLS 1.3)", status: "Diizinkan" },
+      { label: "22/TCP (SSH Rate-Limited)", status: "Dilindungi Fail2Ban" },
+      { label: "3306/TCP (MariaDB Port)", status: "Tertutup dari Publik" },
+    ],
+  },
+  {
+    id: "ddos",
+    title: "Proteksi DDoS",
+    summary:
+      "Trafik banjir paket pada lapisan jaringan hingga permintaan HTTP berlebih disaring sebelum membebani CPU server aplikasimu.",
+    badge: "Filter L3/L4/L7",
+    engineLabel: "mitigation-edge@id-jkt-04 (Contoh Status)",
+    metrics: [
+      { label: "Filter Jaringan", value: "Siaga", tone: "success" },
+      { label: "Lapisan Perlindungan", value: "L3 / L4 / L7", tone: "secondary" },
+      { label: "Rate Limiter HTTP", value: "Aktif", tone: "default" },
+    ],
+    rules: [
+      { label: "SYN Flood & UDP Reflection", status: "Disaring di Edge" },
+      { label: "HTTP Request Spike Guard", status: "Auto-Throttle Aktif" },
+      { label: "IP Reputation Blocklist", status: "Sinkron Otomatis" },
+    ],
+  },
+  {
+    id: "backup",
+    title: "Auto-Backup Harian",
+    summary:
+      "Cadangan file web dan database tersimpan terjadwal supaya kamu bisa memulihkan kondisi sebelumnya jika ada kesalahan saat update.",
+    badge: "Snapshot Terjadwal",
+    engineLabel: "backup-vault@id-jkt-04 (Contoh Status)",
+    metrics: [
+      { label: "Jadwal Snapshot", value: "02:00 WIB", tone: "secondary" },
+      { label: "Status Enkripsi", value: "Terenkripsi", tone: "success" },
+      { label: "Pemulihan", value: "1-Klik yipanel", tone: "default" },
+    ],
+    rules: [
+      { label: "/home/user/public_html", status: "Tercadang Terjadwal" },
+      { label: "Dump Database MySQL / MariaDB", status: "Konsisten Otomatis" },
+      { label: "Konfigurasi VHost & SSL", status: "Ikut Tersimpan" },
+    ],
   },
 ];
 
@@ -234,25 +335,25 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     feature: "Biaya Lisensi Panel",
-    yihosting: "Gratis Termasuk Paket",
+    yihosting: "Gratis di Semua Paket",
     yihostingTone: "success",
-    cpanel: "Mahal (Membebani Harga Sewa)",
+    cpanel: "Bayar Lisensi Tambahan",
   },
   {
     feature: "Konsumsi RAM Panel",
-    yihosting: "Super Ringan (< 150 MB)",
+    yihosting: "Ringan (< 150 MB)",
     yihostingTone: "secondary",
-    cpanel: "Berat (Memakan 1-2 GB RAM)",
+    cpanel: "Berat (1-2 GB RAM)",
   },
   {
-    feature: "Antarmuka UI",
-    yihosting: "Modern Dark & iOS Glass",
+    feature: "Tampilan UI",
+    yihosting: "Dark Mode & Kaca Bersih",
     yihostingTone: "default",
-    cpanel: "Jadul & Penuh Menu Rumit",
+    cpanel: "Tampilan Lama & Padat",
   },
   {
     feature: "Opsi Jasa Bantu Deploy",
-    yihosting: "Tersedia (Terima Beres)",
+    yihosting: "Ada (Terima Beres)",
     yihostingTone: "success",
     cpanel: "Harus Sewa Jasa Luar",
   },
@@ -260,34 +361,96 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
 
 export const USE_CASES: UseCaseItem[] = [
   {
+    id: "skripsi",
     title: "Tugas Kuliah & Skripsi",
-    description: "Deploy proyek kampus tanpa bikin kantong jebol.",
-    iconName: "graduation-cap",
+    description:
+      "Online-kan demo proyek buat sidang dosen tanpa keluar biaya bulanan mahal.",
   },
   {
+    id: "umkm",
     title: "Website Portofolio & UMKM",
-    description: "Online-kan profil bisnis dan toko online dengan cepat.",
-    iconName: "store",
+    description:
+      "Pasang profil usaha, katalog produk, atau portofolio kerja dengan domain sendiri.",
   },
   {
+    id: "api-bot",
     title: "Backend API & Bot",
-    description: "Jalankan bot WhatsApp/Telegram atau REST API 24 jam nonstop.",
-    iconName: "bot",
+    description:
+      "Jalankan bot WhatsApp, bot Telegram, atau REST API 24 jam nonstop.",
   },
   {
-    title: "Web Aplikasi Laravel & PHP",
-    description: "Lingkungan optimal untuk framework populer.",
-    iconName: "layers",
+    id: "laravel-php",
+    title: "Web Laravel & PHP",
+    description:
+      "Sudah terpasang PHP 8.3, Composer, dan Nginx siap jalan buat proyek PHP.",
   },
   {
-    title: "Testing & Staging Project",
-    description: "Server eksperimen murah sebelum rilis skala besar.",
-    iconName: "flask",
+    id: "staging",
+    title: "Server Staging & Uji Coba",
+    description:
+      "Tes fitur baru di server terpisah yang murah sebelum naik ke produksi.",
   },
   {
+    id: "landing-blog",
     title: "Landing Page & Blog",
-    description: "Performa NVMe cepat untuk beban halaman yang ringan.",
-    iconName: "file-text",
+    description:
+      "Muat halaman HTML, Next.js, atau WordPress lebih cepat lewat NVMe Gen4.",
+  },
+];
+
+/* Honest placeholders per R-18, R-23, R-38 until real customer quotes are provided */
+export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
+  {
+    id: "slot-mahasiswa-if",
+    initials: "M1",
+    avatarTone: "bg-primary/25 text-secondary border-primary-bright/40",
+    namePlaceholder: "[NAMA MAHASISWA]",
+    rolePlaceholder: "[Mahasiswa Informatika / Nama Kampus]",
+    quotePlaceholder:
+      "[REAL DATA: Slot ulasan pengalaman memakai promo Rp 100.000/3 bulan untuk hosting tugas akhir dan ringannya dashboard yipanel saat demo sidang.]",
+    tag: "Placeholder: Paket 3 Bulan",
+    featured: true,
+  },
+  {
+    id: "slot-freelancer",
+    initials: "FW",
+    avatarTone: "bg-secondary/20 text-secondary border-secondary/35",
+    namePlaceholder: "[NAMA FREELANCER]",
+    rolePlaceholder: "[Freelancer Web Developer]",
+    quotePlaceholder:
+      "[REAL DATA: Slot ulasan kecepatan deploy proyek klien Laravel/Next.js serta kemudahan pasang SSL 1-klik di yipanel.]",
+    tag: "Placeholder: yipanel",
+  },
+  {
+    id: "slot-umkm",
+    initials: "UM",
+    avatarTone: "bg-success/20 text-success border-success/35",
+    namePlaceholder: "[NAMA PEMILIK USAHA]",
+    rolePlaceholder: "[Pemilik UMKM / Toko Online]",
+    quotePlaceholder:
+      "[REAL DATA: Slot ulasan penggunaan Jasa Bantu Deploy Rp 35.000 untuk memindahkan website katalog UMKM sampai online.]",
+    tag: "Placeholder: Jasa Deploy",
+  },
+  {
+    id: "slot-backend",
+    initials: "BD",
+    avatarTone: "bg-primary/20 text-primary-bright border-primary-bright/35",
+    namePlaceholder: "[NAMA DEVELOPER]",
+    rolePlaceholder: "[Backend & Bot Developer]",
+    quotePlaceholder:
+      "[REAL DATA: Slot ulasan pemakaian RAM panel di bawah 150 MB yang menyisakan memori lega untuk bot Node.js dan API.]",
+    tag: "Placeholder: Paket Developer",
+  },
+  {
+    id: "slot-tim-startup",
+    initials: "ST",
+    avatarTone: "bg-secondary/20 text-on-surface border-white/20",
+    namePlaceholder: "[NAMA TIM / LEAD]",
+    rolePlaceholder: "[Tim Startup / Project Staging]",
+    quotePlaceholder:
+      "[REAL DATA: Slot ulasan pemanfaatan server staging dan paket 3 bulan hemat Rp 100rb untuk uji coba rilis aplikasi tim.]",
+    tag: "Placeholder: Paket Pro",
+    featured: true,
   },
 ];
 
@@ -296,25 +459,25 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "yipanel-vs-cpanel",
     question: "Apa bedanya yipanel dengan cPanel?",
     answer:
-      "yipanel dirancang jauh lebih ringan dengan konsumsi RAM di bawah 150 MB dibandingkan cPanel yang memakan 1-2 GB RAM. Selain itu, yipanel gratis di semua paket YiHosting dengan antarmuka modern yang tetap familiar bagi pengguna cPanel.",
+      "yipanel jauh lebih enteng karena cuma memakai RAM di bawah 150 MB, sedangkan cPanel biasa menghabiskan 1-2 GB RAM sendiri. Di YiHosting, lisensi yipanel sudah gratis di semua paket dengan tampilan gelap yang tetap gampang dipahami pengguna cPanel.",
   },
   {
     id: "klaim-promo-3-bulan",
-    question: "Bagaimana cara klaim promo 3 bulan Rp 100.000?",
+    question: "Bagaimana cara ambil promo 3 bulan Rp 100.000?",
     answer:
-      'Anda cukup memilih siklus penagihan "3 Bulan" di bagian Paket Harga, lalu klik tombol Ambil Promo 3 Bulan pada Paket Developer (atau tombol pada Paket Mahasiswa). Diskon otomatis diterapkan saat pengisian pesanan tanpa kode kupon tambahan.',
+      'Pilih tab "3 Bulan" di bagian Paket Harga, lalu klik tombol pada Paket Mahasiswa atau Paket Developer. Harga promo Rp 100.000 langsung aktif tanpa perlu memasukkan kode kupon.',
   },
   {
     id: "jasa-bantu-deploy",
-    question: "Apa saja yang dikerjakan dalam Jasa Bantu Deploy?",
+    question: "Apa saja yang dikerjakan di Jasa Bantu Deploy?",
     answer:
-      "Tim engineer kami menangani setup environment (PHP, Node.js, Python, atau Docker), impor database, konfigurasi file .env, pointing DNS domain, hingga pemasangan SSL HTTPS sampai aplikasi Anda siap diakses secara online.",
+      "Tim engineer kami mengerjakan setup runtime (PHP, Node.js, Python, atau Docker), impor database, isi file .env, arahkan DNS domain, sampai pasang SSL HTTPS agar web kamu siap diakses.",
   },
   {
     id: "metode-pembayaran",
-    question: "Metode pembayaran apa saja yang didukung?",
+    question: "Bayarnya bisa pakai apa saja?",
     answer:
-      "Kami mendukung pembayaran instan melalui QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), serta dompet digital (GoPay, DANA, OVO) dengan aktivasi server otomatis setelah konfirmasi.",
+      "Kamu bisa bayar lewat QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), serta e-wallet (GoPay, DANA, OVO). Server langsung aktif otomatis begitu pembayaran terkonfirmasi.",
   },
 ];
 

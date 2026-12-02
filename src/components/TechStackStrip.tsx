@@ -29,7 +29,7 @@ export function TechStackStrip() {
     >
       <div className="max-w-6xl mx-auto flex flex-col items-center gap-gutter-lg">
         <p className="font-label text-label-md text-on-surface-variant text-center">
-          Siap Menjalankan Stack &amp; Framework Favoritmu
+          Langsung Jalan untuk Stack Favoritmu
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-gutter-sm md:gap-gutter-md">

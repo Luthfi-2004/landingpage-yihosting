@@ -55,14 +55,14 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenLogin}
-            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             Masuk
           </button>
 
           <a
             href="#harga"
-            className="glow-blue-btn hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary whitespace-nowrap"
+            className="glow-blue-btn hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary whitespace-nowrap"
           >
             Mulai Sekarang
           </a>
@@ -73,7 +73,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full bg-on-surface/5 border border-on-surface/10 text-on-surface hover:bg-on-surface/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full bg-on-surface/5 border border-on-surface/10 text-on-surface hover:bg-on-surface/10 active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             {mobileOpen ? (
               <X className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -117,7 +117,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
             <a
               href="#harga"
               onClick={() => setMobileOpen(false)}
-              className="glow-blue-btn w-full min-h-[44px] inline-flex items-center justify-center px-4 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="glow-blue-btn w-full min-h-[44px] inline-flex items-center justify-center px-4 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
               Mulai Sekarang
             </a>

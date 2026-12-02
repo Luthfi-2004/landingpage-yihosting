@@ -18,7 +18,7 @@ export function Footer() {
               </span>
             </a>
             <p className="font-body text-body-sm text-on-surface-variant">
-              Cloud Hosting &amp; VPS terjangkau untuk mahasiswa dan developer Indonesia, ditenagai kontrol penuh yipanel.
+              Cloud Hosting &amp; VPS harga mahasiswa dan developer Indonesia, lengkap dengan panel kontrol ringan yipanel.
             </p>
           </div>
 

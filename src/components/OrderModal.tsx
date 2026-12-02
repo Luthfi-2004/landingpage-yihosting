@@ -10,8 +10,8 @@ import {
 } from "@/data/yihosting";
 
 export type OrderTarget =
-  | { kind: "plan"; tier: PricingTier; cycle: BillingCycle }
-  | { kind: "deploy" };
+  | { kind: "plan"; tier: PricingTier; cycle: BillingCycle; domain?: string }
+  | { kind: "deploy"; domain?: string };
 
 interface OrderModalProps {
   target: OrderTarget | null;
@@ -40,7 +40,9 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
   );
   const [fullName, setFullName] = useState("");
   const [contact, setContact] = useState("");
-  const [projectNote, setProjectNote] = useState("");
+  const [projectNote, setProjectNote] = useState(
+    target?.domain ? `Domain pilihan: ${target.domain}` : ""
+  );
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_OPTIONS[0]);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -148,7 +150,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="glow-blue-btn min-h-[48px] w-full rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="glow-blue-btn min-h-[48px] w-full rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
               Selesai
             </button>
@@ -165,7 +167,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                     <button
                       type="button"
                       onClick={() => setCycle("monthly")}
-                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm transition-colors ${
+                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm active:scale-[0.98] transition-all ${
                         cycle === "monthly"
                           ? "bg-primary text-on-primary"
                           : "text-on-surface-variant hover:text-on-surface"
@@ -176,7 +178,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                     <button
                       type="button"
                       onClick={() => setCycle("quarterly")}
-                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm transition-colors ${
+                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm active:scale-[0.98] transition-all ${
                         cycle === "quarterly"
                           ? "bg-primary text-on-primary"
                           : "text-on-surface-variant hover:text-on-surface"
@@ -289,7 +291,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="glow-blue-btn min-h-[48px] px-6 py-3 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="glow-blue-btn min-h-[48px] px-6 py-3 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               >
                 {status === "loading" && (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

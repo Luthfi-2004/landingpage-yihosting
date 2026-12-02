@@ -137,7 +137,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="glow-blue-btn mt-1 min-h-[48px] w-full rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="glow-blue-btn mt-1 min-h-[48px] w-full rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             {status === "loading" && (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

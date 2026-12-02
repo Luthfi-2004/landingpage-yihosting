@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "YiHosting: Cloud Hosting & VPS dengan yipanel",
+  title: "YiHosting: Server & Hosting Ngebut dengan yipanel",
   description:
-    "Cloud Hosting & VPS performa tinggi harga mahasiswa dan developer Indonesia, lengkap dengan panel kontrol ringan yipanel mulai Rp 50.000/bulan.",
+    "Server dan cloud hosting harga mahasiswa dengan panel kontrol ringan yipanel. Mulai Rp 50.000/bulan atau paket hemat 3 bulan Rp 100.000.",
 };
 
 export default function RootLayout({

@@ -13,9 +13,9 @@ dial: "ENERGY 2 / RHYTHM 2 / MOTION 1"
 
 Arah desain ini menggabungkan ketegasan infrastruktur cloud dengan sentuhan **Apple iOS / Google Frosted Glassmorphism** di atas kanvas **Deep Obsidian (`#050508`)**. Permukaan kaca semi-transparan dengan sorotan spekular di tepi atas, sudut squircle (`24px`), serta pendaran cahaya radial biru elektrik (`#2563EB`) dan cyan (`#38BDF8`) menciptakan tampilan teknis yang presisi, mudah dipahami pemula, dan fokus pada keterbacaan harga serta spesifikasi.
 
-## 2. Color System (Dark Mode Obsidian)
+## 2. Color System (True Obsidian Black)
 
-Palet berpusat pada latar belakang obsidian pekat (`#050508`) agar teks putih (`#FFFFFF`) dan aksen biru elektrik (`#2563EB`) serta cyan (`#38BDF8`) tampil kontras sesuai standar WCAG AA.
+Palet berpusat pada latar belakang hitam obsidian murni (`#000000`) agar teks putih (`#FFFFFF`), permukaan kaca gelap (`#09090D/80`), dan aksen biru elektrik (`#2563EB`) serta cyan (`#38BDF8`) tampil kontras tajam sesuai standar WCAG AA.
 
 ### Core & Semantic Tokens
 
@@ -31,15 +31,15 @@ colors:
   on-secondary: "#001E2C"
   secondary-container: "#00354A"
   on-secondary-container: "#C4E7FF"
-  surface: "#050508"
+  surface: "#000000"
   on-surface: "#FFFFFF"
-  surface-container-low: "#080A10"
-  surface-container: "#0C0F18"
-  surface-container-high: "#131724"
-  surface-container-highest: "#1A2030"
+  surface-container-low: "#050507"
+  surface-container: "#09090D"
+  surface-container-high: "#101018"
+  surface-container-highest: "#161622"
   on-surface-variant: "#94A3B8"
-  outline: "#2C303D"
-  outline-variant: "#1E222E"
+  outline: "#242430"
+  outline-variant: "#161620"
   success: "#10B981"
   on-success: "#002113"
   error: "#DE3730"
@@ -50,48 +50,51 @@ colors:
 
 | Token | Hex | Peran | Rasio Kontras Terukur |
 |---|---|---|---|
-| `surface` | `#050508` | Latar belakang utama kanvas halaman | Base |
-| `surface-container-low` | `#080A10` | Strip tech stack & footer backdrop | Surface |
-| `surface-container` | `#0C0F18` | Panel internal mockup `yipanel` & diagram alur | Surface |
-| `on-surface` | `#FFFFFF` | Judul utama, angka harga, teks primer | `20.36:1` di atas `#050508` |
-| `on-surface-variant` | `#94A3B8` | Deskripsi, subjudul, label sekunder | `7.94:1` di atas `#050508`, `7.46:1` di atas `#0C0F18` |
+| `surface` | `#000000` | Latar belakang utama kanvas halaman (hitam obsidian murni) | Base |
+| `surface-container-low` | `#050507` | Strip tech stack, blok HUD internal, & footer backdrop | Surface |
+| `surface-container` | `#09090D` | Basis warna kartu kaca (`bg-[#09090D]/80`) & panel mockup | Surface |
+| `on-surface` | `#FFFFFF` | Judul utama, angka harga, teks primer | `21.00:1` di atas `#000000` |
+| `on-surface-variant` | `#94A3B8` | Deskripsi, subjudul, label sekunder | `8.19:1` di atas `#000000`, `7.75:1` di atas `#09090D` |
 | `primary` | `#2563EB` | Tombol CTA utama, tab aktif, border sorotan | `5.17:1` dengan teks `#FFFFFF` |
-| `primary-bright` | `#3B82F6` | Hover CTA primer, border kartu populer | Highlight |
-| `secondary` | `#38BDF8` | Harga promo, badge layanan, ikon aksen, metrik panel | `9.50:1` di atas `#050508` |
-| `success` | `#10B981` | Indikator SSL aktif, status gratis lisensi, node online | `7.55:1` di atas `#0C0F18` |
+| `primary-bright` | `#3B82F6` | Hover CTA primer, border kartu populer & hover kartu | Highlight |
+| `secondary` | `#38BDF8` | Harga promo, badge layanan, jalur diagram, metrik panel | `9.28:1` di atas `#09090D` |
+| `success` | `#10B981` | Indikator SSL aktif, status gratis lisensi, node online | `7.84:1` di atas `#09090D` |
 | `error` | `#DE3730` | Indikator kontrol jendela mockup | Status |
 
 ## 3. Glassmorphism, Elevation & Ambient Glow
 
-Hierarki kedalaman dibentuk melalui transparansi kaca, `backdrop-filter`, border tipis, dan sorotan spekular atas (`inset 0 1px 0`), tanpa bayangan gelap pekat pada kartu datar:
+Hierarki kedalaman dibentuk melalui kontras kartu kaca gelap di atas kanvas `#000000`, `backdrop-blur-2xl`, border tipis `white/[0.08]`, dan sorotan spekular atas (`inset 0 1px 0`):
 
 - **Standard Glass Surface (`.glass-surface`):**
-  - `background: rgba(255, 255, 255, 0.035)`
+  - `background: rgba(9, 9, 13, 0.80)` (`bg-[#09090D]/80`)
+  - `backdrop-filter: blur(40px)` (`backdrop-blur-2xl`)
+  - `border: 1px solid rgba(255, 255, 255, 0.08)` (`border-white/[0.08]`)
+  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09)`
+- **Interactive Glass Card Hover (`.glass-card-hover`):**
+  - `transition: transform 300ms, border-color 300ms, box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1)`
+  - Hover: `border-color: rgba(59, 130, 246, 0.4)`, `transform: translateY(-4px)`, pendaran biru halus `0 18px 42px -14px rgba(37, 99, 235, 0.25)`
+- **Elevated Glass Surface (`.glass-surface-elevated` - mockup utama `yipanel`):**
+  - `background: rgba(9, 9, 13, 0.88)`
+  - `backdrop-filter: blur(40px)`
+  - `border: 1px solid rgba(255, 255, 255, 0.10)`
+  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 28px 72px rgba(0, 0, 0, 0.88)`
+- **Popular Pricing Glass (`.glass-popular` - kartu Paket Developer & banner CTA akhir):**
+  - `background-color: rgba(9, 9, 13, 0.85)`
+  - `background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.14) 0%, rgba(9, 9, 13, 0.90) 100%)`
+  - `backdrop-filter: blur(40px)`
+  - `border: 1px solid rgba(59, 130, 246, 0.45)`
+  - `box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.22), 0 0 36px rgba(37, 99, 235, 0.18)`
+- **Floating Navbar Glass (`.glass-nav`):**
+  - `background: rgba(9, 9, 13, 0.78)`
   - `backdrop-filter: blur(24px)`
   - `border: 1px solid rgba(255, 255, 255, 0.09)`
-  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11)`
-- **Elevated Glass Surface (`.glass-surface-elevated` - mockup utama `yipanel`):**
-  - `background: rgba(255, 255, 255, 0.05)`
-  - `backdrop-filter: blur(28px)`
-  - `border: 1px solid rgba(255, 255, 255, 0.12)`
-  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 64px rgba(0, 0, 0, 0.55)`
-- **Popular Pricing Glass (`.glass-popular` - kartu Paket Developer & banner CTA akhir):**
-  - `background-color: rgba(37, 99, 235, 0.1)`
-  - `background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%)`
-  - `backdrop-filter: blur(24px)`
-  - `border: 1px solid rgba(59, 130, 246, 0.55)`
-  - `box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.3), 0 0 48px rgba(37, 99, 235, 0.22)`
-- **Floating Navbar Glass (`.glass-nav`):**
-  - `background: rgba(12, 15, 24, 0.72)`
-  - `backdrop-filter: blur(24px)`
-  - `border: 1px solid rgba(255, 255, 255, 0.1)`
-  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.45)`
-- **Primary Button Glow (`.glow-blue-btn`):**
-  - Default: `box-shadow: 0 0 28px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25)`
-  - Hover: `box-shadow: 0 0 36px rgba(59, 130, 246, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35)`
-- **Ambient Radial Glows:**
-  - Hero Backdrop (`.ambient-hero-glow`): `radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.28) 0%, rgba(56, 189, 248, 0.12) 38%, transparent 70%)`
-  - Mockup & CTA Backdrop (`.ambient-cta-glow`): `radial-gradient(ellipse at 50% 50%, rgba(37, 99, 235, 0.32) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 75%)`
+  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.65)`
+- **Primary Button Glow & Tactile Press (`.glow-blue-btn` + `active:scale-[0.98]`):**
+  - Default: `box-shadow: 0 0 24px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24)`
+  - Hover: `box-shadow: 0 0 32px rgba(59, 130, 246, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.32)`
+- **Focused Ambient Radial Glows (Terbatas di Mockup Hero & Paket Developer):**
+  - Mockup Hero Spotlight (`.ambient-hero-glow`): sorotan kompak `max-w-[660px] h-[240px]` tepat di belakang `#yipanel-demo`
+  - Developer & CTA Spotlight (`.ambient-cta-glow`): sorotan kompak tepat di belakang kartu `Paket Developer` dan banner CTA akhir
 - **Hero Backdrop Grid (`.hero-grid-bg`):**
   - Garis `48px x 48px` dengan `rgba(255, 255, 255, 0.035)` dan radial mask memudar ke tepi.
 
@@ -269,15 +272,18 @@ motion:
 ## 8. Page Structure & Components (Stitch Reference)
 
 1. **Navbar (`Navbar`):** Floating glass pil (`fixed top-4 inset-x-0 z-50`, kapsul `w-[calc(100%-2rem)] max-w-5xl rounded-full backdrop-blur-xl`), logo geometris Y-node YiHosting, tautan seksi (`Paket Harga`, `Fitur yipanel`, `Jasa Deploy`, `Perbandingan`, `FAQ`), tombol `Masuk` dan `Mulai Sekarang`, serta menu drawer responsif di mobile.
-2. **Hero & yipanel Mockup (`Hero`):** Headline utama, subheadline harga promo `Rp 100.000` untuk 3 bulan, dual CTA (`Pilih Paket Sekarang`, `Lihat Demo yipanel`), dan mockup interaktif dashboard `yipanel` (sidebar navigasi panel, metrik CPU/RAM/NVMe, 4 widget internal: File Manager, 1-Klik SSL, Database MySQL, Domain Manager).
-3. **Pricing & Jasa Deploy (`PricingSection`):** Segmented control toggle `Bulanan` vs `3 Bulan (Hemat Rp 50rb!)`, 3 kartu paket (`Paket Mahasiswa`, `Paket Developer` dengan sorotan populer, `Paket Pro / Startup`), dan banner lebar `Jasa Bantu Deploy` mulai `Rp 35.000 / deploy`.
+2. **Hero & Domain Search (`Hero`):** Headline utama, subheadline harga promo, dual CTA, kotak pencarian domain interaktif berbentuk pil kaca dengan pill tarif estimasi (`.my.id Rp 15.000`, `.com Rp 145.000`, `.id Rp 210.000`), dan mockup interaktif dashboard `yipanel`.
+3. **Pricing & Jasa Deploy (`PricingSection`):** Segmented control toggle `Bulanan` vs `3 Bulan (Hemat Rp 50rb!)`, 3 kartu paket (`rounded-3xl`) dengan badge hemat akurat di pojok kanan atas (`HEMAT 33%`, `HEMAT 55%`, `HEMAT 22%`), pengelompokan `Spesifikasi Server` dan `Bonus Termasuk (Gratis yipanel & SSL)`, serta banner lebar `Jasa Bantu Deploy`.
 4. **Tech Stack Strip (`TechStackStrip`):** Strip horizontal pill untuk WordPress, Laravel, Node.js, PHP 8.3, MySQL/MariaDB, Python, Next.js, Nginx.
-5. **Architecture & Why yipanel (`WhyYipanel`):** Diagram alur 4 node (`Pengunjung` -> `Proteksi Anti-DDoS` -> `Server NVMe Gen4` -> `Kontrol via yipanel`) dan 4 kartu keunggulan.
-6. **Bento Grid Features (`BentoFeatures`):** Grid asimetris 3 kolom (span-2 File Manager, 1-Klik SSL, Manajemen Database, span-2 Bantuan Deploy dengan ilustrasi chat).
-7. **Comparison Table (`ComparisonTable`):** Tabel perbandingan `YiHosting + yipanel` vs `Hosting cPanel Konvensional` dalam container glass.
-8. **Use Cases (`UseCases`):** Grid 3x2 untuk skenario penggunaan mahasiswa, UMKM, API/bot, Laravel/PHP, staging, dan landing page.
-9. **FAQ & Final CTA (`FAQ`):** Akordeon pertanyaan seputar yipanel, promo 3 bulan, Jasa Bantu Deploy, dan metode pembayaran, ditutup dengan banner CTA akhir.
-10. **Footer (`Footer`):** Brand summary, tautan layanan & platform, badge metode pembayaran Indonesia (`QRIS`, `BCA`, `Mandiri`, `BNI`, `BRI`, `GoPay`, `DANA`, `OVO`), serta tautan `Syarat & Ketentuan` dan `Kebijakan Privasi`.
+5. **Architecture & Why yipanel (`WhyYipanel`):** Diagram alur 4 node dengan garis konektor bercahaya (`User` -> `Anti-DDoS` -> `NVMe Server` -> `yipanel`) dan 4 kartu keunggulan.
+6. **Bento Grid Features (`BentoFeatures`):** Grid asimetris 3 kolom berisi micro-UI HUD File Manager, bar alamat browser 1-Klik SSL, mini tabel MySQL, dan simulasi log terminal Jasa Bantu Deploy.
+7. **Security & Monitoring Showcase (`SecurityShowcase`):** Bagian ambient gelap berjudul `Server Dipantau 24/7, Website Tetap Aman` dengan mockup monitoring dan 3 tab interaktif (`Firewall Aktif`, `Proteksi DDoS`, `Auto-Backup Harian`).
+8. **Comparison Table (`ComparisonTable`):** Tabel perbandingan `YiHosting + yipanel` vs `Hosting cPanel Konvensional` dalam container glass.
+9. **Use Cases (`UseCases`):** Grid 3x2 dengan micro-wireframe HUD khusus di setiap skenario penggunaan.
+10. **Social Proof Bento Grid (`Testimonials`):** Grid kartu kaca placeholder testimoni (`[NAMA]`, `[REAL DATA]`) tepat sebelum FAQ sesuai aturan antislop R-18/R-23/R-38.
+11. **FAQ (`FAQ`):** Akordeon pertanyaan seputar yipanel, promo 3 bulan, Jasa Bantu Deploy, dan metode pembayaran.
+12. **Bottom CTA Card (`BottomCTA`):** Kartu kaca lebar dengan sorotan biru, ajakan langsung pilih paket atau Jasa Deploy, serta pratinjau ringkas `yipanel` di sisi kanan.
+13. **Footer (`Footer`):** Brand summary, tautan layanan & platform, badge metode pembayaran Indonesia, serta tautan `Syarat & Ketentuan` dan `Kebijakan Privasi`.
 
 ## 9. Voice & Content Strategy
 
@@ -291,5 +297,6 @@ motion:
 - **Poin 1 (Eyebrow Pill & Sparkle di atas H1):** Disesuaikan dengan antislop (R-09, R-04); badge dan ikon sparkle di atas H1 dihapus agar hero langsung dibuka oleh judul utama.
 - **Poin 2 (Hero Background Grid):** Dipertahankan oleh pemilik khusus di bagian Hero sebagai motif infrastruktur server (R-07 override).
 - **Poin 3 (Klaim Angka Uptime):** Disesuaikan dengan antislop (R-17, R-36); angka persentase tanpa sumber terverifikasi diganti dengan pernyataan non-angka yang jujur mengenai stabilitas dan pemantauan server.
-- **Poin 4 (Cakupan Glassmorphism & Glow):** Dipertahankan oleh pemilik di seluruh kartu dan badge sesuai desain Stitch agar nuansa kaca iOS/Google tetap konsisten (R-10, R-13 override).
+- **Poin 4 (Cakupan Glassmorphism & Glow):** Dipertahankan oleh pemilik di seluruh kartu dengan latar hitam obsidian murni (`#000000`), kartu gelap `bg-[#09090D]/80`, dan ambient glow terfokus di mockup Hero serta Paket Developer (R-10, R-13 override).
+- **Poin 5 (Ilustrasi Micro-UI HUD & Log Terminal Deploy):** Pemilik secara eksplisit meminta komponen wireframe/HUD micro-UI di dalam kartu BentoFeatures dan UseCases serta simulasi log terminal singkat di kartu Jasa Bantu Deploy (`> Deploying app... > SSL Configured > Live in 28s`), menggantikan ikon polos (R-05 / R-14 / R-17 override).
 
