@@ -24,10 +24,10 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-3 md:top-4 z-50 w-full px-gutter-md md:px-page-margin">
+    <header className="fixed top-4 inset-x-0 z-50 flex flex-col items-center pointer-events-none">
       <nav
         aria-label="Navigasi utama"
-        className="glass-nav max-w-6xl mx-auto rounded-full px-gutter-md md:px-gutter-lg py-2 flex items-center justify-between gap-gutter-sm md:gap-gutter-md"
+        className="glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl rounded-full px-gutter-md md:px-gutter-lg py-2 flex items-center justify-between gap-gutter-sm md:gap-gutter-md pointer-events-auto"
       >
         <a
           href="#top"
@@ -90,7 +90,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden glass-nav max-w-6xl mx-auto mt-2 rounded-xl p-gutter-md flex flex-col gap-1"
+          className="lg:hidden glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl mt-2 rounded-xl p-gutter-md flex flex-col gap-1 pointer-events-auto"
         >
           {NAV_LINKS.map((link) => (
             <a

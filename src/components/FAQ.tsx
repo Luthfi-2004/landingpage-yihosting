@@ -14,7 +14,7 @@ export function FAQ() {
   return (
     <section
       id="faq"
-      className="py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-20"
+      className="py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm">

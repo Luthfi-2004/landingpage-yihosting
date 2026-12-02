@@ -268,7 +268,7 @@ motion:
 
 ## 8. Page Structure & Components (Stitch Reference)
 
-1. **Navbar (`Navbar`):** Floating glass pil (`sticky top-4`), logo geometris Y-node YiHosting, tautan seksi (`Paket Harga`, `Fitur yipanel`, `Jasa Deploy`, `Perbandingan`, `FAQ`), tombol `Masuk` dan `Mulai Sekarang`, serta menu drawer responsif di mobile.
+1. **Navbar (`Navbar`):** Floating glass pil (`fixed top-4 inset-x-0 z-50`, kapsul `w-[calc(100%-2rem)] max-w-5xl rounded-full backdrop-blur-xl`), logo geometris Y-node YiHosting, tautan seksi (`Paket Harga`, `Fitur yipanel`, `Jasa Deploy`, `Perbandingan`, `FAQ`), tombol `Masuk` dan `Mulai Sekarang`, serta menu drawer responsif di mobile.
 2. **Hero & yipanel Mockup (`Hero`):** Headline utama, subheadline harga promo `Rp 100.000` untuk 3 bulan, dual CTA (`Pilih Paket Sekarang`, `Lihat Demo yipanel`), dan mockup interaktif dashboard `yipanel` (sidebar navigasi panel, metrik CPU/RAM/NVMe, 4 widget internal: File Manager, 1-Klik SSL, Database MySQL, Domain Manager).
 3. **Pricing & Jasa Deploy (`PricingSection`):** Segmented control toggle `Bulanan` vs `3 Bulan (Hemat Rp 50rb!)`, 3 kartu paket (`Paket Mahasiswa`, `Paket Developer` dengan sorotan populer, `Paket Pro / Startup`), dan banner lebar `Jasa Bantu Deploy` mulai `Rp 35.000 / deploy`.
 4. **Tech Stack Strip (`TechStackStrip`):** Strip horizontal pill untuk WordPress, Laravel, Node.js, PHP 8.3, MySQL/MariaDB, Python, Next.js, Nginx.

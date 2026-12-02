@@ -14,7 +14,7 @@ export function ComparisonTable() {
   return (
     <section
       id="perbandingan"
-      className="py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-20"
+      className="py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">

@@ -39,7 +39,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-gutter-md md:px-page-margin overflow-hidden"
+      className="relative pt-28 pb-16 md:pt-32 md:pb-24 px-gutter-md md:px-page-margin overflow-hidden"
     >
       {/* Hero-only server topology grid backdrop per owner R-37 approval */}
       <div className="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />

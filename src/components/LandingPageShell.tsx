@@ -29,7 +29,7 @@ export function LandingPageShell() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col">
+    <div className="relative min-h-screen w-full overflow-x-clip flex flex-col">
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
       <main id="main-content" className="flex-1">
