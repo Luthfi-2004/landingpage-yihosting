@@ -14,14 +14,14 @@ export function FAQ() {
   return (
     <section
       id="faq"
-      className="py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
+      className="bg-white text-[#0F172A] py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-[#0F172A] text-balance">
             Pertanyaan yang Sering Ditanyakan
           </h2>
-          <p className="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
+          <p className="font-body text-body-md md:text-body-lg text-[#475569] text-pretty">
             Jawaban singkat soal yipanel, promo 3 bulan, jasa deploy, dan cara bayar.
           </p>
         </div>
@@ -35,7 +35,7 @@ export function FAQ() {
             return (
               <div
                 key={item.id}
-                className="glass-surface glass-card-hover rounded-3xl overflow-hidden"
+                className="apple-card-slate card-lift hover:border-[#CBD5E1] rounded-3xl overflow-hidden"
               >
                 <h3>
                   <button
@@ -44,14 +44,14 @@ export function FAQ() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
-                    className="w-full min-h-[56px] flex items-center justify-between gap-gutter-md p-gutter-md sm:p-gutter-lg text-left hover:bg-white/[0.02] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary"
+                    className="w-full min-h-[56px] flex items-center justify-between gap-gutter-md p-gutter-md sm:p-gutter-lg text-left hover:bg-[#F1F5F9]/70 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB]"
                   >
-                    <span className="font-title text-title-md text-on-surface">
+                    <span className="font-title text-title-md text-[#0F172A]">
                       {item.question}
                     </span>
                     <ChevronDown
                       className={`w-5 h-5 shrink-0 transition-transform duration-state-change ${
-                        isOpen ? "rotate-180 text-secondary" : "text-on-surface-variant"
+                        isOpen ? "rotate-180 text-[#2563EB]" : "text-[#475569]"
                       }`}
                       aria-hidden="true"
                     />
@@ -63,9 +63,9 @@ export function FAQ() {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="px-gutter-md sm:px-gutter-lg pb-gutter-md sm:pb-gutter-lg pt-0 border-t border-white/[0.06]"
+                    className="px-gutter-md sm:px-gutter-lg pb-gutter-md sm:pb-gutter-lg pt-0 border-t border-[#E2E8F0]"
                   >
-                    <p className="font-body text-body-md text-on-surface-variant pt-gutter-md">
+                    <p className="font-body text-body-md text-[#475569] pt-gutter-md">
                       {item.answer}
                     </p>
                   </div>

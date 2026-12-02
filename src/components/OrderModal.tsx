@@ -107,7 +107,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="glass-surface-elevated w-full max-w-lg rounded-xl p-gutter-lg sm:p-gutter-xl text-on-surface relative my-auto">
+      <div className="bg-[#09090B]/95 backdrop-blur-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_64px_rgba(0,0,0,0.6)] w-full max-w-lg rounded-3xl p-gutter-lg sm:p-gutter-xl text-on-surface relative my-auto">
         <div className="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-on-surface/10">
           <div>
             <h2 id="order-modal-title" className="font-headline text-headline-sm text-on-surface">
@@ -150,7 +150,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="glow-blue-btn min-h-[48px] w-full rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="min-h-[48px] w-full rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
               Selesai
             </button>
@@ -291,7 +291,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="glow-blue-btn min-h-[48px] px-6 py-3 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="min-h-[48px] px-6 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               >
                 {status === "loading" && (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

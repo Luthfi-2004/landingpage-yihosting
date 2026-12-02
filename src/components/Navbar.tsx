@@ -27,14 +27,14 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
     <header className="fixed top-4 inset-x-0 z-50 flex flex-col items-center pointer-events-none">
       <nav
         aria-label="Navigasi utama"
-        className="glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl rounded-full px-gutter-md md:px-gutter-lg py-2 flex items-center justify-between gap-gutter-sm md:gap-gutter-md pointer-events-auto"
+        className="apple-glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl rounded-full px-gutter-md md:px-gutter-lg py-2 flex items-center justify-between gap-gutter-sm md:gap-gutter-md pointer-events-auto"
       >
         <a
           href="#top"
-          className="flex items-center gap-2.5 shrink-0 min-h-[44px] pr-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          className="flex items-center gap-2.5 shrink-0 min-h-[44px] pr-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
         >
-          <BrandMark withGlow />
-          <span className="font-headline text-title-lg text-on-surface tracking-tight">
+          <BrandMark />
+          <span className="font-headline text-title-lg text-white tracking-tight">
             YiHosting
           </span>
         </a>
@@ -44,7 +44,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
             <a
               key={link.href}
               href={link.href}
-              className="font-label text-label-md text-on-surface-variant hover:text-on-surface py-2 px-1 rounded-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="font-label text-label-md text-[#CBD5E1] hover:text-white py-2 px-1 rounded-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               {link.label}
             </a>
@@ -55,14 +55,14 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenLogin}
-            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full font-label text-label-lg text-[#CBD5E1] hover:text-white hover:bg-white/[0.06] active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             Masuk
           </button>
 
           <a
             href="#harga"
-            className="glow-blue-btn hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary whitespace-nowrap"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] whitespace-nowrap"
           >
             Mulai Sekarang
           </a>
@@ -73,7 +73,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full bg-on-surface/5 border border-on-surface/10 text-on-surface hover:bg-on-surface/10 active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full bg-white/[0.06] border border-white/10 text-white hover:bg-white/10 active:scale-[0.98] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             {mobileOpen ? (
               <X className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -90,34 +90,34 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl mt-2 rounded-xl p-gutter-md flex flex-col gap-1 pointer-events-auto"
+          className="lg:hidden apple-glass-nav backdrop-blur-xl w-[calc(100%-2rem)] max-w-5xl mt-2 rounded-3xl p-gutter-md flex flex-col gap-1 pointer-events-auto"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="flex items-center min-h-[44px] px-4 rounded-DEFAULT font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="flex items-center min-h-[44px] px-4 rounded-DEFAULT font-label text-label-lg text-[#CBD5E1] hover:text-white hover:bg-white/[0.06] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               {link.label}
             </a>
           ))}
 
-          <div className="pt-2 mt-2 border-t border-on-surface/10 flex flex-col sm:hidden gap-2">
+          <div className="pt-2 mt-2 border-t border-white/10 flex flex-col sm:hidden gap-2">
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenLogin();
               }}
-              className="w-full min-h-[44px] px-4 rounded-full bg-on-surface/5 border border-on-surface/10 font-label text-label-lg text-on-surface hover:bg-on-surface/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="w-full min-h-[44px] px-4 rounded-full bg-white/[0.06] border border-white/10 font-label text-label-lg text-white hover:bg-white/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               Masuk ke yipanel
             </button>
             <a
               href="#harga"
               onClick={() => setMobileOpen(false)}
-              className="glow-blue-btn w-full min-h-[44px] inline-flex items-center justify-center px-4 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="w-full min-h-[44px] inline-flex items-center justify-center px-4 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               Mulai Sekarang
             </a>

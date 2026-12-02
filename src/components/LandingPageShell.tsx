@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { BillingCycle, PricingTier } from "@/data/yihosting";
+import type { AvailableImagesMap } from "@/lib/imageSlots";
 import { BentoFeatures } from "./BentoFeatures";
 import { BottomCTA } from "./BottomCTA";
 import { ComparisonTable } from "./ComparisonTable";
@@ -18,7 +19,11 @@ import { Testimonials } from "./Testimonials";
 import { UseCases } from "./UseCases";
 import { WhyYipanel } from "./WhyYipanel";
 
-export function LandingPageShell() {
+interface LandingPageShellProps {
+  availableImages: AvailableImagesMap;
+}
+
+export function LandingPageShell({ availableImages }: LandingPageShellProps) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
   const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [orderTarget, setOrderTarget] = useState<OrderTarget | null>(null);
@@ -37,7 +42,10 @@ export function LandingPageShell() {
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
       <main id="main-content" className="flex-1">
-        <Hero onSelectDomain={(domain) => setSelectedDomain(domain)} />
+        <Hero
+          onSelectDomain={(domain) => setSelectedDomain(domain)}
+          heroImageAvailable={availableImages["hero-3d-server.png"]}
+        />
         <PricingSection
           billingCycle={billingCycle}
           onBillingCycleChange={setBillingCycle}
@@ -45,14 +53,19 @@ export function LandingPageShell() {
           onSelectDeployAddon={handleSelectDeployAddon}
         />
         <TechStackStrip />
+        <SecurityShowcase
+          securityImageAvailable={availableImages["security-3d.png"]}
+        />
+        <BentoFeatures images={availableImages} />
         <WhyYipanel />
-        <BentoFeatures />
-        <SecurityShowcase />
         <ComparisonTable />
         <UseCases />
         <Testimonials />
         <FAQ />
-        <BottomCTA onSelectDeployAddon={handleSelectDeployAddon} />
+        <BottomCTA
+          onSelectDeployAddon={handleSelectDeployAddon}
+          ctaImageAvailable={availableImages["cta-rocket-3d.png"]}
+        />
       </main>
 
       <Footer />

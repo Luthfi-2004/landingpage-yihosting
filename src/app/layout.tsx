@@ -39,10 +39,10 @@ export default function RootLayout({
       lang="id"
       className={`dark scroll-smooth ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-surface text-on-surface font-body antialiased selection:bg-primary/40 selection:text-on-surface">
+      <body className="bg-[#09090B] text-white font-body antialiased selection:bg-[#2563EB]/30 selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-primary focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-secondary"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#2563EB] focus:text-white focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
         >
           Lewati ke konten utama
         </a>

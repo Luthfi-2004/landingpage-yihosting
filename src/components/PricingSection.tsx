@@ -32,14 +32,14 @@ export function PricingSection({
   return (
     <section
       id="harga"
-      className="py-16 md:py-section px-gutter-md md:px-page-margin relative scroll-mt-24"
+      className="bg-white text-[#0F172A] py-16 md:py-section px-gutter-md md:px-page-margin relative scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto flex flex-col items-center gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-[#0F172A] text-balance">
             Pilih Paket Sesuai Kebutuhan Proyekmu
           </h2>
-          <p className="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
+          <p className="font-body text-body-md md:text-body-lg text-[#475569] text-pretty">
             Harga jujur buat mahasiswa dan developer. Yang tertera di sini itu yang kamu bayar.
           </p>
         </div>
@@ -47,7 +47,7 @@ export function PricingSection({
         <div
           role="tablist"
           aria-label="Siklus penagihan"
-          className="glass-surface p-1.5 rounded-full inline-flex items-center gap-1 max-w-full"
+          className="bg-[#F8FAFC] border border-[#E2E8F0] p-1.5 rounded-full inline-flex items-center gap-1 max-w-full shadow-[0_4px_16px_rgb(0,0,0,0.03)]"
         >
           <button
             id="btn-billing-monthly"
@@ -56,10 +56,10 @@ export function PricingSection({
             aria-selected={billingCycle === "monthly"}
             onClick={() => onBillingCycleChange("monthly")}
             onKeyDown={handleTabKeyDown}
-            className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+            className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
               billingCycle === "monthly"
-                ? "bg-primary text-on-primary shadow-[0_0_20px_rgba(37,99,235,0.4)]"
-                : "text-on-surface-variant hover:text-on-surface"
+                ? "bg-[#09090B] text-white"
+                : "text-[#475569] hover:text-[#0F172A]"
             }`}
           >
             Bulanan
@@ -72,14 +72,20 @@ export function PricingSection({
             aria-selected={billingCycle === "quarterly"}
             onClick={() => onBillingCycleChange("quarterly")}
             onKeyDown={handleTabKeyDown}
-            className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full inline-flex items-center gap-2 font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+            className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full inline-flex items-center gap-2 font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
               billingCycle === "quarterly"
-                ? "bg-primary text-on-primary shadow-[0_0_20px_rgba(37,99,235,0.4)]"
-                : "text-on-surface-variant hover:text-on-surface"
+                ? "bg-[#2563EB] text-white"
+                : "text-[#475569] hover:text-[#0F172A]"
             }`}
           >
             <span>3 Bulan</span>
-            <span className="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-surface text-secondary border border-secondary/40 whitespace-nowrap">
+            <span
+              className={`font-label text-label-sm px-2.5 py-0.5 rounded-full whitespace-nowrap ${
+                billingCycle === "quarterly"
+                  ? "bg-white text-[#2563EB]"
+                  : "bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]"
+              }`}
+            >
               Hemat Rp 50rb!
             </span>
           </button>
@@ -92,160 +98,151 @@ export function PricingSection({
             const isPopular = Boolean(tier.popular);
 
             return (
-              <div key={tier.id} className="relative h-full">
-                {isPopular && (
-                  <div
-                    className="ambient-cta-glow absolute -inset-3 rounded-3xl pointer-events-none opacity-80"
-                    aria-hidden="true"
-                  />
-                )}
-
-                <article
-                  className={`${
-                    isPopular ? "glass-popular" : "glass-surface"
-                  } glass-card-hover rounded-3xl p-gutter-lg sm:p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full relative`}
-                >
-                  <div className="flex flex-col gap-gutter-md">
-                    {/* Top row: optional popular tag on left + honest savings badge at top right */}
-                    <div className="flex items-start justify-between gap-2 min-h-[28px]">
-                      {isPopular && tier.popularBadge ? (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-on-primary border border-primary-bright/50">
-                          <Star className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span className="font-label text-label-sm">
-                            {tier.popularBadge}
-                          </span>
-                        </div>
-                      ) : (
-                        <span aria-hidden="true" />
-                      )}
-
-                      {billingCycle === "quarterly" && (
-                        <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-secondary/15 border border-secondary/35 text-secondary shrink-0">
-                          {tier.quarterly.savingsBadge}
+              <article
+                key={tier.id}
+                className={`card-lift rounded-3xl p-gutter-lg sm:p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full relative bg-white ${
+                  isPopular
+                    ? "border-2 border-[#2563EB] shadow-[0_12px_36px_rgb(15,23,42,0.08)]"
+                    : "apple-card-light hover:border-[#CBD5E1]"
+                }`}
+              >
+                <div className="flex flex-col gap-gutter-md">
+                  <div className="flex items-start justify-between gap-2 min-h-[28px]">
+                    {isPopular && tier.popularBadge ? (
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB] text-white">
+                        <Star className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="font-label text-label-sm">
+                          {tier.popularBadge}
                         </span>
-                      )}
+                      </div>
+                    ) : (
+                      <span aria-hidden="true" />
+                    )}
+
+                    {billingCycle === "quarterly" && (
+                      <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] shrink-0">
+                        {tier.quarterly.savingsBadge}
+                      </span>
+                    )}
+                  </div>
+
+                  <header className="flex flex-col gap-gutter-xs">
+                    <h3 className="font-headline text-headline-sm text-[#0F172A]">
+                      {tier.name}
+                    </h3>
+                    <p className="font-body text-body-sm text-[#475569]">
+                      {tier.tagline}
+                    </p>
+                  </header>
+
+                  <div className="flex flex-col gap-1.5">
+                    {billingCycle === "quarterly" && (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-mono-sm text-[#64748B] line-through tabular-nums">
+                          {tier.quarterly.strikePrice}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span className="font-mono text-mono-lg-mobile md:text-mono-lg text-[#0F172A] tabular-nums">
+                        {activePricing.price}
+                      </span>
+                      <span className="font-body text-body-sm text-[#475569]">
+                        {activePricing.period}
+                      </span>
                     </div>
 
-                    <header className="flex flex-col gap-gutter-xs">
-                      <h3 className="font-headline text-headline-sm text-on-surface">
-                        {tier.name}
-                      </h3>
-                      <p className="font-body text-body-sm text-on-surface-variant">
-                        {tier.tagline}
-                      </p>
-                    </header>
+                    <p className="font-body text-body-sm text-[#2563EB] font-medium">
+                      {activePricing.sublabel}
+                    </p>
+                  </div>
 
-                    {/* Price summary block */}
-                    <div className="flex flex-col gap-1.5">
-                      {billingCycle === "quarterly" && (
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-mono-sm text-on-surface-variant line-through tabular-nums">
-                            {tier.quarterly.strikePrice}
-                          </span>
-                        </div>
-                      )}
+                  <button
+                    type="button"
+                    onClick={() => onSelectPlan(tier, billingCycle)}
+                    className={`w-full min-h-[48px] py-3 px-6 rounded-full font-label text-label-lg active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                      isPopular
+                        ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                        : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F1F5F9] hover:border-[#CBD5E1]"
+                    }`}
+                  >
+                    {activePricing.ctaLabel}
+                  </button>
 
-                      <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="font-mono text-mono-lg-mobile md:text-mono-lg text-on-surface tabular-nums">
-                          {activePricing.price}
-                        </span>
-                        <span className="font-body text-body-sm text-on-surface-variant">
-                          {activePricing.period}
-                        </span>
-                      </div>
-
-                      <p className="font-body text-body-sm text-secondary">
-                        {activePricing.sublabel}
-                      </p>
+                  <div className="border-t border-[#E2E8F0] pt-4 flex flex-col gap-4">
+                    <div className="flex flex-col gap-2.5">
+                      <span className="font-label text-label-sm text-[#475569]">
+                        Spesifikasi Server
+                      </span>
+                      <ul className="flex flex-col gap-2.5">
+                        {tier.serverSpecs.map((spec) => (
+                          <li key={spec} className="flex items-center gap-2.5">
+                            <CheckCircle2
+                              className="w-[18px] h-[18px] text-[#2563EB] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="font-body text-body-md text-[#0F172A]">
+                              {spec}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlan(tier, billingCycle)}
-                      className={`w-full min-h-[48px] py-3 px-6 rounded-full font-label text-label-lg active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
-                        isPopular
-                          ? "glow-blue-btn bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright"
-                          : "glass-surface text-on-surface hover:bg-white/[0.08] hover:border-blue-500/40"
-                      }`}
-                    >
-                      {activePricing.ctaLabel}
-                    </button>
-
-                    {/* Thin divider separating price/CTA from technical specs */}
-                    <div className="border-t border-white/[0.08] pt-4 flex flex-col gap-4">
-                      <div className="flex flex-col gap-2.5">
-                        <span className="font-label text-label-sm text-on-surface-variant">
-                          Spesifikasi Server
-                        </span>
-                        <ul className="flex flex-col gap-2.5">
-                          {tier.serverSpecs.map((spec) => (
-                            <li key={spec} className="flex items-center gap-2.5">
-                              <CheckCircle2
-                                className="w-[18px] h-[18px] text-secondary shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span className="font-body text-body-md text-on-surface">
-                                {spec}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="border-t border-white/[0.06] pt-3 flex flex-col gap-2.5">
-                        <span className="font-label text-label-sm text-success">
-                          Bonus Termasuk (Gratis yipanel &amp; SSL)
-                        </span>
-                        <ul className="flex flex-col gap-2">
-                          {tier.includedBonuses.map((bonus) => (
-                            <li key={bonus} className="flex items-center gap-2.5">
-                              <ShieldCheck
-                                className="w-[18px] h-[18px] text-success shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span className="font-body text-body-sm text-on-surface">
-                                {bonus}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    <div className="border-t border-[#E2E8F0] pt-3 flex flex-col gap-2.5">
+                      <span className="font-label text-label-sm text-[#047857]">
+                        Bonus Termasuk (Gratis yipanel &amp; SSL)
+                      </span>
+                      <ul className="flex flex-col gap-2">
+                        {tier.includedBonuses.map((bonus) => (
+                          <li key={bonus} className="flex items-center gap-2.5">
+                            <ShieldCheck
+                              className="w-[18px] h-[18px] text-[#047857] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="font-body text-body-sm text-[#0F172A]">
+                              {bonus}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
-                </article>
-              </div>
+                </div>
+              </article>
             );
           })}
         </div>
 
         <div
           id="jasa-deploy"
-          className="w-full glass-surface glass-card-hover rounded-3xl border-secondary/30 p-gutter-lg sm:p-gutter-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-gutter-lg relative overflow-hidden scroll-mt-24"
+          className="w-full apple-card-slate card-lift hover:border-[#CBD5E1] rounded-3xl p-gutter-lg sm:p-gutter-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-gutter-lg relative overflow-hidden scroll-mt-24"
         >
           <div className="flex flex-col gap-gutter-sm max-w-2xl">
-            <div className="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary">
+            <div className="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[#2563EB]">
               <Wrench className="w-[15px] h-[15px]" aria-hidden="true" />
               <span className="font-label text-label-sm">Layanan Tambahan</span>
             </div>
 
-            <h3 className="font-headline text-headline-md text-on-surface">
+            <h3 className="font-headline text-headline-md text-[#0F172A]">
               {DEPLOY_ADDON.title}
             </h3>
 
-            <p className="font-body text-body-md text-on-surface-variant text-pretty">
+            <p className="font-body text-body-md text-[#475569] text-pretty">
               {DEPLOY_ADDON.description}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-gutter-md shrink-0 w-full lg:w-auto">
             <div className="flex items-baseline gap-1.5">
-              <span className="font-body text-body-sm text-on-surface-variant">
+              <span className="font-body text-body-sm text-[#475569]">
                 Mulai
               </span>
-              <span className="font-mono text-headline-sm text-secondary tabular-nums">
+              <span className="font-mono text-headline-sm text-[#2563EB] tabular-nums">
                 {DEPLOY_ADDON.price}
               </span>
-              <span className="font-body text-body-sm text-on-surface-variant">
+              <span className="font-body text-body-sm text-[#475569]">
                 {DEPLOY_ADDON.unit}
               </span>
             </div>
@@ -253,7 +250,7 @@ export function PricingSection({
             <button
               type="button"
               onClick={onSelectDeployAddon}
-              className="glow-blue-btn w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-primary text-on-primary border border-primary-bright/40 hover:bg-primary-bright active:scale-[0.98] font-label text-label-lg transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <Rocket className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>{DEPLOY_ADDON.ctaLabel}</span>
