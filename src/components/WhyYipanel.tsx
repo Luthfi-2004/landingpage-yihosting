@@ -1,28 +1,17 @@
 import {
   ArrowDown,
   ArrowRight,
-  Cpu,
   Gauge,
   LayoutGrid,
-  Shield,
   ShieldCheck,
-  SlidersHorizontal,
-  User,
   Zap,
 } from "lucide-react";
 import {
   ARCHITECTURE_NODES,
   WHY_FEATURES,
   type WhyFeatureItem,
-  type WhyNodeItem,
 } from "@/data/yihosting";
-
-const NODE_ICONS: Record<WhyNodeItem["iconName"], typeof User> = {
-  user: User,
-  shield: Shield,
-  cpu: Cpu,
-  sliders: SlidersHorizontal,
-};
+import { MediaAsset } from "./MediaAsset";
 
 const FEATURE_ICONS: Record<WhyFeatureItem["iconName"], typeof Gauge> = {
   gauge: Gauge,
@@ -47,7 +36,6 @@ export function WhyYipanel() {
         <div className="apple-card-light rounded-3xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-3">
             {ARCHITECTURE_NODES.map((node, index) => {
-              const Icon = NODE_ICONS[node.iconName];
               const isHighlighted = Boolean(node.highlighted);
 
               return (
@@ -59,15 +47,15 @@ export function WhyYipanel() {
                         : "bg-[#F8FAFC] border border-[#E2E8F0]"
                     }`}
                   >
-                    <span
-                      className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        isHighlighted
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-white border border-[#E2E8F0] text-[#2563EB]"
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </span>
+                    <div className="w-24 h-24 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
+                      <MediaAsset
+                        src={node.imageSrc}
+                        alt={node.imageAlt}
+                        width={2048}
+                        height={2048}
+                        variant="light"
+                      />
+                    </div>
                     <span className="font-label text-label-md text-[#0F172A]">
                       {node.title}
                     </span>

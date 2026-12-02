@@ -9,11 +9,10 @@ import {
   Search,
 } from "lucide-react";
 import { DOMAIN_TLD_OPTIONS } from "@/data/yihosting";
-import { ImageSlot } from "./ImageSlot";
+import { MediaAsset } from "./MediaAsset";
 
 interface HeroProps {
   onSelectDomain?: (domain: string) => void;
-  heroImageAvailable: boolean;
 }
 
 type DomainCheckState =
@@ -43,7 +42,7 @@ function getEstimatedDomainPrice(domain: string): string {
   return "Sesuai tarif registrar resmi";
 }
 
-export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
+export function Hero({ onSelectDomain }: HeroProps) {
   const [domainInput, setDomainInput] = useState("");
   const [domainState, setDomainState] = useState<DomainCheckState>({ status: "idle" });
 
@@ -82,6 +81,9 @@ export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
     window.setTimeout(() => {
       const isTaken = TAKEN_DEMO_DOMAINS.has(normalized);
       const baseLabel = normalized.split(".")[0];
+      if (!isTaken) {
+        onSelectDomain?.(normalized);
+      }
       setDomainState({
         status: "result",
         domain: normalized,
@@ -92,20 +94,10 @@ export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
     }, 320);
   };
 
-  const applyTldPreset = (tld: string, fallbackExample: string) => {
-    const raw = domainInput.trim().toLowerCase().replace(/^https?:\/\//, "");
-    if (!raw) {
-      setDomainInput(fallbackExample);
-    } else {
-      const base = raw.split(".")[0].replace(/[^a-z0-9-]/g, "") || "proyekku";
-      setDomainInput(`${base}${tld}`);
-    }
-    setDomainState({ status: "idle" });
-  };
-
   return (
     <section
       id="top"
+      data-nav-theme="dark"
       className="relative bg-[#09090B] text-white pt-28 pb-16 md:pt-32 md:pb-24 px-gutter-md md:px-page-margin overflow-hidden"
     >
       {/* Very soft ambient light (8-10% opacity max) strictly behind Hero area */}
@@ -114,7 +106,7 @@ export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center text-center gap-gutter-lg">
+      <div className="relative max-w-6xl mx-auto flex flex-col items-center text-center gap-gutter-lg">
         <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-white max-w-4xl text-balance">
           Server &amp; Hosting Ngebut Harga Mahasiswa, Atur Semua Lewat yipanel.
         </h1>
@@ -179,17 +171,15 @@ export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
               Estimasi sementara:
             </span>
             {DOMAIN_TLD_OPTIONS.map((item) => (
-              <button
+              <span
                 key={item.tld}
-                type="button"
-                onClick={() => applyTldPreset(item.tld, item.example)}
-                className="min-h-[36px] px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-white/25 active:scale-[0.98] inline-flex items-center gap-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] inline-flex items-center gap-1.5"
               >
                 <span className="font-mono text-mono-sm text-[#38BDF8]">{item.tld}</span>
                 <span className="font-mono text-mono-sm text-white tabular-nums">
                   {item.price}
                 </span>
-              </button>
+              </span>
             ))}
           </div>
 
@@ -235,47 +225,24 @@ export function Hero({ onSelectDomain, heroImageAvailable }: HeroProps) {
                   </div>
                   <span className="font-body text-body-sm text-[#A1A1AA] mt-0.5">
                     {domainState.available
-                      ? `${domainState.estimatedPrice} (simulasi frontend, cek registrar resmi saat order).`
+                      ? `${domainState.estimatedPrice} (simulasi frontend). Otomatis dipakai saat kamu memilih paket di bagian Harga.`
                       : `Coba alternatif ${domainState.suggestion} dengan estimasi Rp 15.000/thn.`}
                   </span>
                 </div>
               </div>
-
-              {domainState.available ? (
-                <a
-                  href="#harga"
-                  onClick={() => onSelectDomain?.(domainState.domain)}
-                  className="min-h-[44px] px-4 py-2 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] inline-flex items-center justify-center font-label text-label-sm whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                >
-                  Pakai Domain Ini
-                </a>
-              ) : (
-                domainState.suggestion && (
-                  <button
-                    type="button"
-                    onClick={() => setDomainInput(domainState.suggestion ?? "")}
-                    className="min-h-[44px] px-4 py-2 rounded-full apple-glass-dark text-white hover:border-white/25 active:scale-[0.98] inline-flex items-center justify-center font-label text-label-sm whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                  >
-                    Coba {domainState.suggestion}
-                  </button>
-                )
-              )}
             </div>
           )}
         </div>
 
-        {/* Hero 16:10 3D Server & yipanel Visual Slot */}
-        <div className="w-full max-w-4xl mt-4 md:mt-6 apple-glass-dark rounded-3xl p-2 sm:p-3">
-          <ImageSlot
-            filename="hero-3d-server.png"
-            available={heroImageAvailable}
+        {/* Hero 16:10 3D Server & yipanel Visual */}
+        <div className="w-full max-w-4xl mt-4 md:mt-6 mx-auto">
+          <MediaAsset
+            src="/images/hero-3d-server.png"
             alt="Ilustrasi 3D server cloud YiHosting dan panel kontrol yipanel"
-            width={1200}
-            height={750}
-            ratioLabel="16:10"
-            aspectClass="aspect-[16/10]"
+            width={2624}
+            height={1632}
             variant="dark"
-            title="Hero 3D Server & yipanel Illustration"
+            priority
           />
         </div>
       </div>

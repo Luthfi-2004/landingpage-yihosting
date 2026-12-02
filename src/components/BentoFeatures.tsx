@@ -1,14 +1,6 @@
-import type { AvailableImagesMap } from "@/lib/imageSlots";
-import { ImageSlot } from "./ImageSlot";
+import { MediaAsset } from "./MediaAsset";
 
-interface BentoFeaturesProps {
-  images: Pick<
-    AvailableImagesMap,
-    "feature-panel.png" | "feature-ssl.png" | "feature-db.png" | "feature-deploy.png"
-  >;
-}
-
-export function BentoFeatures({ images }: BentoFeaturesProps) {
+export function BentoFeatures() {
   return (
     <section
       id="fitur-yipanel"
@@ -35,16 +27,13 @@ export function BentoFeatures({ images }: BentoFeaturesProps) {
               </p>
             </div>
 
-            <ImageSlot
-              filename="feature-panel.png"
-              available={images["feature-panel.png"]}
+            <MediaAsset
+              src="/images/feature-panel.png"
               alt="Ilustrasi antarmuka File Manager yipanel"
-              width={800}
-              height={500}
-              ratioLabel="16:10"
-              aspectClass="aspect-[16/10]"
+              width={2624}
+              height={1632}
               variant="light"
-              title="File Manager Asset Slot"
+              className="max-h-[260px] sm:max-h-[300px] mx-auto"
             />
           </article>
 
@@ -58,16 +47,13 @@ export function BentoFeatures({ images }: BentoFeaturesProps) {
               </p>
             </div>
 
-            <ImageSlot
-              filename="feature-ssl.png"
-              available={images["feature-ssl.png"]}
+            <MediaAsset
+              src="/images/feature-ssl.png"
               alt="Ilustrasi aktivasi SSL HTTPS 1-klik"
-              width={800}
-              height={500}
-              ratioLabel="16:10"
-              aspectClass="aspect-[16/10]"
+              width={2624}
+              height={1632}
               variant="light"
-              title="SSL Otomatis Asset Slot"
+              className="max-h-[240px] mx-auto"
             />
           </article>
 
@@ -81,16 +67,13 @@ export function BentoFeatures({ images }: BentoFeaturesProps) {
               </p>
             </div>
 
-            <ImageSlot
-              filename="feature-db.png"
-              available={images["feature-db.png"]}
+            <MediaAsset
+              src="/images/feature-db.png"
               alt="Ilustrasi manajemen database MySQL dan phpMyAdmin"
-              width={800}
-              height={500}
-              ratioLabel="16:10"
-              aspectClass="aspect-[16/10]"
+              width={2624}
+              height={1632}
               variant="light"
-              title="Database MySQL Asset Slot"
+              className="max-h-[240px] mx-auto"
             />
           </article>
 
@@ -104,16 +87,13 @@ export function BentoFeatures({ images }: BentoFeaturesProps) {
               </p>
             </div>
 
-            <ImageSlot
-              filename="feature-deploy.png"
-              available={images["feature-deploy.png"]}
+            <MediaAsset
+              src="/images/feature-deploy.png"
               alt="Ilustrasi layanan Jasa Bantu Deploy YiHosting"
-              width={800}
-              height={500}
-              ratioLabel="16:10"
-              aspectClass="aspect-[16/10]"
+              width={2624}
+              height={1632}
               variant="light"
-              title="Jasa Deploy Asset Slot"
+              className="max-h-[260px] sm:max-h-[300px] mx-auto"
             />
           </article>
         </div>

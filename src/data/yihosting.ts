@@ -45,7 +45,8 @@ export interface TechStackItem {
 export interface WhyNodeItem {
   title: string;
   spec: string;
-  iconName: "user" | "shield" | "cpu" | "sliders";
+  imageSrc: string;
+  imageAlt: string;
   highlighted?: boolean;
 }
 
@@ -231,13 +232,29 @@ export const TECH_STACKS: TechStackItem[] = [
 ];
 
 export const ARCHITECTURE_NODES: WhyNodeItem[] = [
-  { title: "User", spec: "HTTPS / TLS 1.3", iconName: "user" },
-  { title: "Anti-DDoS", spec: "Filter L3/L4/L7", iconName: "shield" },
-  { title: "NVMe Server", spec: "DDR5 & High-Freq", iconName: "cpu" },
+  {
+    title: "User",
+    spec: "HTTPS / TLS 1.3",
+    imageSrc: "/images/node-user-3d.png",
+    imageAlt: "Ilustrasi 3D akses pengguna ke server YiHosting",
+  },
+  {
+    title: "Anti-DDoS",
+    spec: "Filter L3/L4/L7",
+    imageSrc: "/images/node-ddos-3d.png",
+    imageAlt: "Ilustrasi 3D perlindungan Anti-DDoS YiHosting",
+  },
+  {
+    title: "NVMe Server",
+    spec: "DDR5 & High-Freq",
+    imageSrc: "/images/node-nvme-3d.png",
+    imageAlt: "Ilustrasi 3D NVMe Server YiHosting",
+  },
   {
     title: "yipanel",
     spec: "RAM < 150 MB",
-    iconName: "sliders",
+    imageSrc: "/images/node-yipanel-3d.png",
+    imageAlt: "Ilustrasi 3D panel kontrol yipanel",
     highlighted: true,
   },
 ];

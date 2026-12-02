@@ -1,6 +1,6 @@
 ---
 name: "YiHosting Contrast & Apple Soft Glass"
-description: "High-contrast Black-White rhythm inspired by modern hosting conversion flow with Apple-style soft glassmorphism, specular edge highlights, and custom 3D/2D image slots."
+description: "High-contrast Black-White rhythm inspired by modern hosting conversion flow with Apple-style soft glassmorphism, specular edge highlights, and seamless 3D assets."
 source: "Stitch Project: YiHosting Landing Page (projects/8113526918583092904) + Owner Black-White Soft Glass Refinement"
 dial: "ENERGY 2 / RHYTHM 3 / MOTION 1"
 ---
@@ -45,48 +45,50 @@ Tata letak memadukan ritme kontras Hitam-Putih yang tegas agar nyaman dibaca per
   - `backdrop-filter: blur(24px)`
   - `border: 1px solid rgba(255, 255, 255, 0.08)`
   - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12)`
-- **Floating Navbar Glass (`.apple-glass-nav`):**
-  - `background: rgba(9, 9, 11, 0.82)`
-  - `backdrop-filter: blur(24px)`
-  - `border: 1px solid rgba(255, 255, 255, 0.10)`
-  - `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.22)`
+- **Floating Navbar Frosted Glass (iOS Style):**
+  - Latar gelap (`#09090B`): `bg-white/10 backdrop-blur-2xl backdrop-saturate-150 border-white/20` dengan `shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_32px_rgba(0,0,0,0.2)]` dan teks putih.
+  - Latar terang (`#FFFFFF` / `#F8FAFC`): `bg-white/55 backdrop-blur-2xl backdrop-saturate-150 border-slate-900/10` dan teks adaptif `text-slate-900` / `text-slate-700`.
 - **Light Elevated Cards (`.apple-card-light` / `.apple-card-slate`):**
   - Latar `#FFFFFF` atau `#F8FAFC`, garis tepi `1px solid #E2E8F0`, dan bayangan halus `0 8px 30px rgb(0 0 0 / 0.04)`.
 - **Hero Soft Ambient Light (`.hero-ambient-soft`):**
   - Cahaya radial sangat lembut (`rgba(37, 99, 235, 0.09)` / `rgba(56, 189, 248, 0.04)`, opasitas maks 8-10%) khusus di belakang area Hero `#09090B`.
 
-## 4. Custom 3D/2D Image Slots (`public/images/`)
+## 4. Integrated 3D Visual Assets (`public/images/`)
 
-Ilustrasi visual halaman menggunakan komponen `ImageSlot` yang mengecek keberadaan file di `public/images/` pada server agar tidak menimbulkan 404 saat file belum ditambahkan, serta menampilkan placeholder bersih berisi nama file dan dimensi piksel:
+Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggunakan `object-contain` dan mode blending agar latar gambar 3D menyatu mulus ke blok gelap (`#09090B` / kaca gelap via `mix-blend-lighten`) maupun kartu terang (`#F8FAFC` via `mix-blend-multiply` + feathering tepi halus):
 
-| Slot File | Lokasi | Ukuran Piksel | Rasio |
+| File Aset | Lokasi | Dimensi Alami | Rasio |
 |---|---|---|---|
-| `public/images/hero-3d-server.png` | Hero Section | `1200 x 750 px` | `16:10` |
-| `public/images/feature-panel.png` | Bento Card 1 (File Manager) | `800 x 500 px` | `16:10` |
-| `public/images/feature-ssl.png` | Bento Card 2 (1-Klik SSL) | `800 x 500 px` | `16:10` |
-| `public/images/feature-db.png` | Bento Card 3 (Database MySQL) | `800 x 500 px` | `16:10` |
-| `public/images/feature-deploy.png` | Bento Card 4 (Jasa Deploy) | `800 x 500 px` | `16:10` |
-| `public/images/security-3d.png` | Seksi Keamanan 24/7 | `800 x 600 px` | `4:3` |
-| `public/images/cta-rocket-3d.png` | Bottom CTA Card | `600 x 600 px` | `1:1` |
+| `public/images/hero-3d-server.png` | Hero Section | `2624 x 1632 px` | `~16:10` |
+| `public/images/feature-panel.png` | Bento Card 1 (File Manager) | `2624 x 1632 px` | `~16:10` |
+| `public/images/feature-ssl.png` | Bento Card 2 (1-Klik SSL) | `2624 x 1632 px` | `~16:10` |
+| `public/images/feature-db.png` | Bento Card 3 (Database MySQL) | `2624 x 1632 px` | `~16:10` |
+| `public/images/feature-deploy.png` | Bento Card 4 (Jasa Deploy) | `2624 x 1632 px` | `~16:10` |
+| `public/images/security-3d.png` | Seksi Keamanan 24/7 | `2400 x 1792 px` | `~4:3` |
+| `public/images/node-user-3d.png` | Node User (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/node-ddos-3d.png` | Node Anti-DDoS (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/node-nvme-3d.png` | Node NVMe Server (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/node-yipanel-3d.png` | Node yipanel (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/cta-rocket-3d.png` | Bottom CTA Card | `2048 x 2048 px` | `1:1` |
 
 ## 5. Border Radius, Typography & Spacing
 
-- **Squircle Cards:** `rounded-3xl` (`24px`) untuk seluruh kartu utama, slot gambar `rounded-2xl` (`16px`), pil & tombol aksi `rounded-full` (`9999px`).
+- **Squircle Cards:** `rounded-3xl` (`24px`) untuk seluruh kartu utama, media visual `rounded-2xl` (`16px`), pil & tombol aksi `rounded-full` (`9999px`).
 - **Typography:** `Plus Jakarta Sans` (heading), `Inter` (body/label UI), `JetBrains Mono` (`Rp`, spec teknis, path file aset).
 - **Container & Rhythm:** `max-w-6xl` (`1152px`), padding horizontal `16px` mobile / `24px` desktop, ritme vertikal `py-16 md:py-section` (`96px`).
 
 ## 6. Section Order (Alternating Black-White Contrast)
 
-1. `Navbar` (Floating `.apple-glass-nav`)
+1. `Navbar` (Floating iOS frosted glass adaptif)
 2. `Hero` (`#09090B`, CTA terpusat, Domain Search, & `hero-3d-server.png`)
 3. `PricingSection` (`#FFFFFF`, toggle Bulanan/3 Bulan, badge hemat akurat, sub-grup Spesifikasi & Bonus, Jasa Deploy `#F8FAFC`)
 4. `TechStackStrip` (`#F8FAFC`)
-5. `SecurityShowcase` (`#09090B`, `security-3d.png` & 3 tab interaktif)
-6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan slot `feature-*.png`)
+5. `SecurityShowcase` (`#09090B`, `security-3d.png` & 3 kartu info keamanan)
+6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan aset `feature-*.png`)
 7. `WhyYipanel` (`#F8FAFC`, alur 4 node & 4 kartu keunggulan)
 8. `ComparisonTable` (`#FFFFFF`)
 9. `UseCases` (`#FFFFFF`, 6 kartu `#F8FAFC`)
 10. `Testimonials` (`#FFFFFF`, Bento grid `#F8FAFC` dengan placeholder jujur `[REAL DATA]`)
 11. `FAQ` (`#FFFFFF`, akordeon `#F8FAFC`)
-12. `BottomCTA` (`#09090B`, Apple soft glass & `cta-rocket-3d.png`)
+12. `BottomCTA` (`#09090B`, permukaan solid `#121215`, 1 CTA penutup & `cta-rocket-3d.png`)
 13. `Footer` (`#F8FAFC`)

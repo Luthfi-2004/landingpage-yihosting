@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { BillingCycle, PricingTier } from "@/data/yihosting";
-import type { AvailableImagesMap } from "@/lib/imageSlots";
 import { BentoFeatures } from "./BentoFeatures";
 import { BottomCTA } from "./BottomCTA";
 import { ComparisonTable } from "./ComparisonTable";
@@ -19,11 +18,7 @@ import { Testimonials } from "./Testimonials";
 import { UseCases } from "./UseCases";
 import { WhyYipanel } from "./WhyYipanel";
 
-interface LandingPageShellProps {
-  availableImages: AvailableImagesMap;
-}
-
-export function LandingPageShell({ availableImages }: LandingPageShellProps) {
+export function LandingPageShell() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
   const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [orderTarget, setOrderTarget] = useState<OrderTarget | null>(null);
@@ -42,10 +37,7 @@ export function LandingPageShell({ availableImages }: LandingPageShellProps) {
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
       <main id="main-content" className="flex-1">
-        <Hero
-          onSelectDomain={(domain) => setSelectedDomain(domain)}
-          heroImageAvailable={availableImages["hero-3d-server.png"]}
-        />
+        <Hero onSelectDomain={(domain) => setSelectedDomain(domain)} />
         <PricingSection
           billingCycle={billingCycle}
           onBillingCycleChange={setBillingCycle}
@@ -53,19 +45,14 @@ export function LandingPageShell({ availableImages }: LandingPageShellProps) {
           onSelectDeployAddon={handleSelectDeployAddon}
         />
         <TechStackStrip />
-        <SecurityShowcase
-          securityImageAvailable={availableImages["security-3d.png"]}
-        />
-        <BentoFeatures images={availableImages} />
+        <SecurityShowcase />
+        <BentoFeatures />
         <WhyYipanel />
         <ComparisonTable />
         <UseCases />
         <Testimonials />
         <FAQ />
-        <BottomCTA
-          onSelectDeployAddon={handleSelectDeployAddon}
-          ctaImageAvailable={availableImages["cta-rocket-3d.png"]}
-        />
+        <BottomCTA />
       </main>
 
       <Footer />

@@ -1,9 +1,6 @@
-"use client";
-
-import { useState, type KeyboardEvent } from "react";
 import { ArchiveRestore, ShieldAlert, ShieldCheck } from "lucide-react";
 import { SECURITY_TABS, type SecurityFeatureTab } from "@/data/yihosting";
-import { ImageSlot } from "./ImageSlot";
+import { MediaAsset } from "./MediaAsset";
 
 const TAB_ICONS: Record<SecurityFeatureTab["id"], typeof ShieldCheck> = {
   firewall: ShieldCheck,
@@ -11,31 +8,11 @@ const TAB_ICONS: Record<SecurityFeatureTab["id"], typeof ShieldCheck> = {
   backup: ArchiveRestore,
 };
 
-interface SecurityShowcaseProps {
-  securityImageAvailable: boolean;
-}
-
-export function SecurityShowcase({ securityImageAvailable }: SecurityShowcaseProps) {
-  const [activeId, setActiveId] = useState<SecurityFeatureTab["id"]>("firewall");
-  const activeTab =
-    SECURITY_TABS.find((item) => item.id === activeId) ?? SECURITY_TABS[0];
-
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      event.preventDefault();
-      const next = SECURITY_TABS[(index + 1) % SECURITY_TABS.length];
-      setActiveId(next.id);
-    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      const prev =
-        SECURITY_TABS[(index - 1 + SECURITY_TABS.length) % SECURITY_TABS.length];
-      setActiveId(prev.id);
-    }
-  };
-
+export function SecurityShowcase() {
   return (
     <section
       id="keamanan"
+      data-nav-theme="dark"
       className="bg-[#09090B] text-white py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto flex flex-col gap-gutter-xl">
@@ -49,77 +26,43 @@ export function SecurityShowcase({ securityImageAvailable }: SecurityShowcasePro
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
-          {/* Left: Apple dark glass frame with 4:3 security-3d.png asset slot */}
-          <div className="lg:col-span-7 apple-glass-dark rounded-3xl p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
-            <ImageSlot
-              filename="security-3d.png"
-              available={securityImageAvailable}
+          <div className="lg:col-span-7">
+            <MediaAsset
+              src="/images/security-3d.png"
               alt="Ilustrasi 3D sistem keamanan dan pemantauan server YiHosting"
-              width={800}
-              height={600}
-              ratioLabel="4:3"
-              aspectClass="aspect-[4/3]"
+              width={2400}
+              height={1792}
               variant="dark"
-              title="Security 3D Asset Slot"
+              className="max-h-[420px] mx-auto"
             />
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
-                <span className="font-title text-title-md text-white truncate">
-                  {activeTab.title}
-                </span>
-              </div>
-              <span className="font-mono text-mono-sm px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[#38BDF8] shrink-0">
-                {activeTab.badge}
-              </span>
-            </div>
           </div>
 
-          {/* Right: 3 interactive Apple soft glass tab cards */}
-          <div
-            role="tablist"
-            aria-label="Fitur keamanan dan pemantauan server"
-            className="lg:col-span-5 flex flex-col gap-gutter-md"
-          >
-            {SECURITY_TABS.map((item, index) => {
+          <div className="lg:col-span-5 flex flex-col gap-gutter-md">
+            {SECURITY_TABS.map((item) => {
               const Icon = TAB_ICONS[item.id];
-              const isSelected = activeId === item.id;
               return (
-                <button
+                <article
                   key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveId(item.id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`text-left rounded-3xl p-gutter-lg active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
-                    isSelected
-                      ? "bg-white/[0.08] backdrop-blur-xl border border-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
-                      : "apple-glass-dark hover:bg-white/[0.06] hover:border-white/15"
-                  }`}
+                  className="apple-glass-dark rounded-3xl p-gutter-lg flex items-start gap-3.5"
                 >
-                  <div className="flex items-start gap-3.5">
-                    <span
-                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isSelected
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-white/[0.06] border border-white/10 text-[#38BDF8]"
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </span>
+                  <span className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 text-[#38BDF8] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </span>
 
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <span className="font-title text-title-md text-white">
+                  <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-title text-title-md text-white">
                         {item.title}
+                      </h3>
+                      <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[#38BDF8] shrink-0">
+                        {item.badge}
                       </span>
-                      <p className="font-body text-body-sm text-[#A1A1AA] text-pretty">
-                        {item.summary}
-                      </p>
                     </div>
+                    <p className="font-body text-body-sm text-[#A1A1AA] text-pretty">
+                      {item.summary}
+                    </p>
                   </div>
-                </button>
+                </article>
               );
             })}
           </div>
