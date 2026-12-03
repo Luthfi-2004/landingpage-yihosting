@@ -20,16 +20,15 @@ import { WhyYipanel } from "./WhyYipanel";
 
 export function LandingPageShell() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
-  const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [orderTarget, setOrderTarget] = useState<OrderTarget | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
 
   const handleSelectPlan = (tier: PricingTier, cycle: BillingCycle) => {
-    setOrderTarget({ kind: "plan", tier, cycle, domain: selectedDomain || undefined });
+    setOrderTarget({ kind: "plan", tier, cycle });
   };
 
   const handleSelectDeployAddon = () => {
-    setOrderTarget({ kind: "deploy", domain: selectedDomain || undefined });
+    setOrderTarget({ kind: "deploy" });
   };
 
   return (
@@ -37,7 +36,7 @@ export function LandingPageShell() {
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
       <main id="main-content" className="flex-1">
-        <Hero onSelectDomain={(domain) => setSelectedDomain(domain)} />
+        <Hero />
         <PricingSection
           billingCycle={billingCycle}
           onBillingCycleChange={setBillingCycle}
@@ -61,8 +60,8 @@ export function LandingPageShell() {
         <OrderModal
           key={
             orderTarget.kind === "plan"
-              ? `${orderTarget.tier.id}-${orderTarget.cycle}-${orderTarget.domain ?? ""}`
-              : `deploy-${orderTarget.domain ?? ""}`
+              ? `${orderTarget.tier.id}-${orderTarget.cycle}`
+              : "deploy"
           }
           target={orderTarget}
           onClose={() => setOrderTarget(null)}

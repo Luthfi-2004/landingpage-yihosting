@@ -51,9 +51,10 @@ export function WhyYipanel() {
                       <MediaAsset
                         src={node.imageSrc}
                         alt={node.imageAlt}
-                        width={2048}
-                        height={2048}
+                        width={node.imageWidth}
+                        height={node.imageHeight}
                         variant="light"
+                        className="max-h-24"
                       />
                     </div>
                     <span className="font-label text-label-md text-[#0F172A]">

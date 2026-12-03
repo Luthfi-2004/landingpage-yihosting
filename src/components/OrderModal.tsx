@@ -10,8 +10,8 @@ import {
 } from "@/data/yihosting";
 
 export type OrderTarget =
-  | { kind: "plan"; tier: PricingTier; cycle: BillingCycle; domain?: string }
-  | { kind: "deploy"; domain?: string };
+  | { kind: "plan"; tier: PricingTier; cycle: BillingCycle }
+  | { kind: "deploy" };
 
 interface OrderModalProps {
   target: OrderTarget | null;
@@ -40,9 +40,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
   );
   const [fullName, setFullName] = useState("");
   const [contact, setContact] = useState("");
-  const [projectNote, setProjectNote] = useState(
-    target?.domain ? `Domain pilihan: ${target.domain}` : ""
-  );
+  const [projectNote, setProjectNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_OPTIONS[0]);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [errorMessage, setErrorMessage] = useState("");

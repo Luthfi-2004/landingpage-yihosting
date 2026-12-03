@@ -2,26 +2,27 @@ import { COMPARISON_ROWS, type ComparisonRow } from "@/data/yihosting";
 
 function getToneClass(tone?: ComparisonRow["yihostingTone"]) {
   if (tone === "success") {
-    return "font-label text-label-lg text-[#047857]";
+    return "font-label text-label-lg text-[#34D399]";
   }
   if (tone === "secondary") {
-    return "font-mono text-mono-md text-[#2563EB]";
+    return "font-mono text-mono-md text-[#38BDF8]";
   }
-  return "font-mono text-mono-md text-[#0F172A] tabular-nums";
+  return "font-mono text-mono-md text-white tabular-nums";
 }
 
 export function ComparisonTable() {
   return (
     <section
       id="perbandingan"
-      className="bg-white text-[#0F172A] py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
+      data-nav-theme="dark"
+      className="bg-[#09090B] text-white py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
         <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-[#0F172A] text-balance">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
             Bandingkan Sendiri dengan Hosting cPanel
           </h2>
-          <p className="font-body text-body-md md:text-body-lg text-[#475569] text-pretty">
+          <p className="font-body text-body-md md:text-body-lg text-[#A1A1AA] text-pretty">
             Lihat selisih biaya sewa dan penggunaan RAM sebelum kamu memilih server.
           </p>
         </div>
@@ -31,23 +32,23 @@ export function ComparisonTable() {
           {COMPARISON_ROWS.map((row) => (
             <article
               key={row.feature}
-              className="apple-card-slate card-lift hover:border-[#CBD5E1] rounded-3xl p-gutter-md flex flex-col gap-3"
+              className="apple-glass-dark card-lift hover:border-white/20 rounded-3xl p-gutter-md flex flex-col gap-3"
             >
-              <h3 className="font-title text-title-md text-[#0F172A] border-b border-[#E2E8F0] pb-2">
+              <h3 className="font-title text-title-md text-white border-b border-white/[0.08] pb-2">
                 {row.feature}
               </h3>
               <div className="flex flex-col gap-2">
-                <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-3 flex flex-col gap-1">
-                  <span className="font-label text-label-sm text-[#2563EB]">
+                <div className="rounded-2xl bg-blue-600/15 border border-blue-500/30 p-3 flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-[#93C5FD]">
                     YiHosting + yipanel
                   </span>
                   <span className={getToneClass(row.yihostingTone)}>{row.yihosting}</span>
                 </div>
-                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3 flex flex-col gap-1">
-                  <span className="font-label text-label-sm text-[#475569]">
+                <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-[#A1A1AA]">
                     Hosting cPanel Konvensional
                   </span>
-                  <span className="font-body text-body-md text-[#475569]">
+                  <span className="font-body text-body-md text-[#A1A1AA]">
                     {row.cpanel}
                   </span>
                 </div>
@@ -56,45 +57,45 @@ export function ComparisonTable() {
           ))}
         </div>
 
-        <div className="hidden md:block apple-card-light rounded-3xl overflow-hidden">
+        <div className="hidden md:block apple-glass-dark rounded-3xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E2E8F0]">
+              <tr className="border-b border-white/[0.08]">
                 <th scope="col" className="py-gutter-md px-gutter-lg w-1/3">
-                  <span className="font-label text-label-md text-[#475569]">
+                  <span className="font-label text-label-md text-[#A1A1AA]">
                     Fitur / Keunggulan
                   </span>
                 </th>
                 <th
                   scope="col"
-                  className="py-gutter-md px-gutter-lg w-1/3 bg-[#EFF6FF] border-x border-[#BFDBFE]"
+                  className="py-gutter-md px-gutter-lg w-1/3 bg-blue-600/15 border-x border-blue-500/30"
                 >
-                  <span className="font-title text-title-md text-[#2563EB]">
+                  <span className="font-title text-title-md text-white">
                     YiHosting + yipanel
                   </span>
                 </th>
                 <th scope="col" className="py-gutter-md px-gutter-lg w-1/3">
-                  <span className="font-label text-label-md text-[#475569]">
+                  <span className="font-label text-label-md text-[#A1A1AA]">
                     Hosting cPanel Konvensional
                   </span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-white/[0.08]">
               {COMPARISON_ROWS.map((row) => (
                 <tr key={row.feature}>
                   <td className="py-gutter-md px-gutter-lg">
-                    <span className="font-body text-body-md text-[#0F172A] font-medium">
+                    <span className="font-body text-body-md text-white font-medium">
                       {row.feature}
                     </span>
                   </td>
-                  <td className="py-gutter-md px-gutter-lg bg-[#EFF6FF]/60 border-x border-[#BFDBFE]">
+                  <td className="py-gutter-md px-gutter-lg bg-blue-600/15 border-x border-blue-500/30">
                     <span className={getToneClass(row.yihostingTone)}>
                       {row.yihosting}
                     </span>
                   </td>
                   <td className="py-gutter-md px-gutter-lg">
-                    <span className="font-body text-body-md text-[#475569] tabular-nums">
+                    <span className="font-body text-body-md text-[#A1A1AA] tabular-nums">
                       {row.cpanel}
                     </span>
                   </td>

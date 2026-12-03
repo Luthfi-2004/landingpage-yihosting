@@ -5,12 +5,6 @@ export interface NavLinkItem {
   href: string;
 }
 
-export interface DomainTldOption {
-  tld: string;
-  price: string;
-  example: string;
-}
-
 export interface PricingTier {
   id: string;
   name: string;
@@ -38,8 +32,19 @@ export interface PricingTier {
 }
 
 export interface TechStackItem {
+  id:
+    | "wordpress"
+    | "laravel"
+    | "nodejs"
+    | "php"
+    | "mysql"
+    | "mariadb"
+    | "python"
+    | "nextjs"
+    | "docker"
+    | "nginx";
   name: string;
-  iconName: "globe" | "code" | "braces" | "terminal" | "database" | "cpu" | "zap" | "server";
+  brandColor: string;
 }
 
 export interface WhyNodeItem {
@@ -47,6 +52,8 @@ export interface WhyNodeItem {
   spec: string;
   imageSrc: string;
   imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
   highlighted?: boolean;
 }
 
@@ -102,12 +109,6 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "Jasa Deploy", href: "#jasa-deploy" },
   { label: "Perbandingan", href: "#perbandingan" },
   { label: "FAQ", href: "#faq" },
-];
-
-export const DOMAIN_TLD_OPTIONS: DomainTldOption[] = [
-  { tld: ".my.id", price: "Rp 15.000", example: "proyekku.my.id" },
-  { tld: ".com", price: "Rp 145.000", example: "bisnismu.com" },
-  { tld: ".id", price: "Rp 210.000", example: "aplikasi.id" },
 ];
 
 export const PRICING_TIERS: PricingTier[] = [
@@ -221,14 +222,16 @@ export const DEPLOY_ADDON = {
 };
 
 export const TECH_STACKS: TechStackItem[] = [
-  { name: "WordPress", iconName: "globe" },
-  { name: "Laravel", iconName: "code" },
-  { name: "Node.js", iconName: "braces" },
-  { name: "PHP 8.3", iconName: "terminal" },
-  { name: "MySQL / MariaDB", iconName: "database" },
-  { name: "Python", iconName: "cpu" },
-  { name: "Next.js", iconName: "zap" },
-  { name: "Nginx", iconName: "server" },
+  { id: "wordpress", name: "WordPress", brandColor: "#21759B" },
+  { id: "laravel", name: "Laravel", brandColor: "#FF2D20" },
+  { id: "nodejs", name: "Node.js", brandColor: "#5FA04E" },
+  { id: "php", name: "PHP", brandColor: "#777BB4" },
+  { id: "mysql", name: "MySQL", brandColor: "#4479A1" },
+  { id: "mariadb", name: "MariaDB", brandColor: "#003545" },
+  { id: "python", name: "Python", brandColor: "#3776AB" },
+  { id: "nextjs", name: "Next.js", brandColor: "#000000" },
+  { id: "docker", name: "Docker", brandColor: "#2496ED" },
+  { id: "nginx", name: "Nginx", brandColor: "#009639" },
 ];
 
 export const ARCHITECTURE_NODES: WhyNodeItem[] = [
@@ -237,24 +240,32 @@ export const ARCHITECTURE_NODES: WhyNodeItem[] = [
     spec: "HTTPS / TLS 1.3",
     imageSrc: "/images/node-user-3d.png",
     imageAlt: "Ilustrasi 3D akses pengguna ke server YiHosting",
+    imageWidth: 2048,
+    imageHeight: 2048,
   },
   {
     title: "Anti-DDoS",
     spec: "Filter L3/L4/L7",
     imageSrc: "/images/node-ddos-3d.png",
     imageAlt: "Ilustrasi 3D perlindungan Anti-DDoS YiHosting",
+    imageWidth: 2048,
+    imageHeight: 2048,
   },
   {
     title: "NVMe Server",
     spec: "DDR5 & High-Freq",
-    imageSrc: "/images/node-nvme-3d.png",
+    imageSrc: "/images/node-yipanel-3d.png",
     imageAlt: "Ilustrasi 3D NVMe Server YiHosting",
+    imageWidth: 2048,
+    imageHeight: 2048,
   },
   {
     title: "yipanel",
     spec: "RAM < 150 MB",
-    imageSrc: "/images/node-yipanel-3d.png",
+    imageSrc: "/images/feature-panel.png",
     imageAlt: "Ilustrasi 3D panel kontrol yipanel",
+    imageWidth: 2624,
+    imageHeight: 1632,
     highlighted: true,
   },
 ];

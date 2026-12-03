@@ -67,8 +67,8 @@ Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggun
 | `public/images/security-3d.png` | Seksi Keamanan 24/7 | `2400 x 1792 px` | `~4:3` |
 | `public/images/node-user-3d.png` | Node User (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
 | `public/images/node-ddos-3d.png` | Node Anti-DDoS (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
-| `public/images/node-nvme-3d.png` | Node NVMe Server (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
-| `public/images/node-yipanel-3d.png` | Node yipanel (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/node-yipanel-3d.png` | Node NVMe Server (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
+| `public/images/feature-panel.png` | Node yipanel sementara (`WhyYipanel`) | `2624 x 1632 px` | `~16:10` |
 | `public/images/cta-rocket-3d.png` | Bottom CTA Card | `2048 x 2048 px` | `1:1` |
 
 ## 5. Border Radius, Typography & Spacing
@@ -80,15 +80,15 @@ Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggun
 ## 6. Section Order (Alternating Black-White Contrast)
 
 1. `Navbar` (Floating iOS frosted glass adaptif)
-2. `Hero` (`#09090B`, CTA terpusat, Domain Search, & `hero-3d-server.png`)
+2. `Hero` (`#09090B`, headline, subheadline, & `hero-3d-server.png`)
 3. `PricingSection` (`#FFFFFF`, toggle Bulanan/3 Bulan, badge hemat akurat, sub-grup Spesifikasi & Bonus, Jasa Deploy `#F8FAFC`)
-4. `TechStackStrip` (`#F8FAFC`)
+4. `TechStackStrip` (`#F8FAFC`, infinite marquee logo brand SVG resmi `react-icons/si` tanpa box putih)
 5. `SecurityShowcase` (`#09090B`, `security-3d.png` & 3 kartu info keamanan)
 6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan aset `feature-*.png`)
 7. `WhyYipanel` (`#F8FAFC`, alur 4 node & 4 kartu keunggulan)
-8. `ComparisonTable` (`#FFFFFF`)
+8. `ComparisonTable` (`#09090B`, `.apple-glass-dark` & sorotan `bg-blue-600/15`)
 9. `UseCases` (`#FFFFFF`, 6 kartu `#F8FAFC`)
-10. `Testimonials` (`#FFFFFF`, Bento grid `#F8FAFC` dengan placeholder jujur `[REAL DATA]`)
+10. `Testimonials` (`#09090B`, Bento grid `.apple-glass-dark` dengan placeholder jujur `[REAL DATA]`)
 11. `FAQ` (`#FFFFFF`, akordeon `#F8FAFC`)
 12. `BottomCTA` (`#09090B`, permukaan solid `#121215`, 1 CTA penutup & `cta-rocket-3d.png`)
 13. `Footer` (`#F8FAFC`)
