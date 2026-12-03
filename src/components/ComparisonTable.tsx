@@ -1,4 +1,5 @@
 import { COMPARISON_ROWS, type ComparisonRow } from "@/data/yihosting";
+import { Reveal } from "./Reveal";
 
 function getToneClass(tone?: ComparisonRow["yihostingTone"]) {
   if (tone === "success") {
@@ -18,46 +19,48 @@ export function ComparisonTable() {
       className="bg-[#09090B] text-white py-16 md:py-section px-gutter-md md:px-page-margin scroll-mt-24"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
-        <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
-            Bandingkan Sendiri dengan Hosting cPanel
-          </h2>
-          <p className="font-body text-body-md md:text-body-lg text-[#A1A1AA] text-pretty">
-            Lihat selisih biaya sewa dan penggunaan RAM sebelum kamu memilih server.
-          </p>
-        </div>
+        <Reveal delay={0}>
+          <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
+              Bandingkan YiHosting dengan Hosting Konvensional
+            </h2>
+            <p className="font-body text-body-md md:text-body-lg text-[#A1A1AA] text-pretty">
+              Lihat selisih efisiensi biaya, alokasi RAM, dan kecepatan NVMe Gen4 sebelum memilih layanan server.
+            </p>
+          </div>
+        </Reveal>
 
         {/* Mobile stacked comparison cards prevent horizontal clipping */}
         <div className="flex flex-col gap-gutter-md md:hidden">
-          {COMPARISON_ROWS.map((row) => (
-            <article
-              key={row.feature}
-              className="apple-glass-dark card-lift hover:border-white/20 rounded-3xl p-gutter-md flex flex-col gap-3"
-            >
-              <h3 className="font-title text-title-md text-white border-b border-white/[0.08] pb-2">
-                {row.feature}
-              </h3>
-              <div className="flex flex-col gap-2">
-                <div className="rounded-2xl bg-blue-600/15 border border-blue-500/30 p-3 flex flex-col gap-1">
-                  <span className="font-label text-label-sm text-[#93C5FD]">
-                    YiHosting + yipanel
-                  </span>
-                  <span className={getToneClass(row.yihostingTone)}>{row.yihosting}</span>
+          {COMPARISON_ROWS.map((row, index) => (
+            <Reveal key={row.feature} delay={index * 60}>
+              <article className="apple-glass-dark card-lift hover:border-white/20 rounded-3xl p-gutter-md flex flex-col gap-3">
+                <h3 className="font-title text-title-md text-white border-b border-white/[0.08] pb-2">
+                  {row.feature}
+                </h3>
+                <div className="flex flex-col gap-2">
+                  <div className="rounded-2xl bg-blue-600/15 border border-blue-500/30 p-3 flex flex-col gap-1">
+                    <span className="font-label text-label-sm text-[#93C5FD]">
+                      YiHosting (Cloud &amp; VPS)
+                    </span>
+                    <span className={getToneClass(row.yihostingTone)}>{row.yihosting}</span>
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col gap-1">
+                    <span className="font-label text-label-sm text-[#A1A1AA]">
+                      Hosting Konvensional
+                    </span>
+                    <span className="font-body text-body-md text-[#A1A1AA]">
+                      {row.cpanel}
+                    </span>
+                  </div>
                 </div>
-                <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col gap-1">
-                  <span className="font-label text-label-sm text-[#A1A1AA]">
-                    Hosting cPanel Konvensional
-                  </span>
-                  <span className="font-body text-body-md text-[#A1A1AA]">
-                    {row.cpanel}
-                  </span>
-                </div>
-              </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
 
-        <div className="hidden md:block apple-glass-dark rounded-3xl overflow-hidden">
+        <Reveal delay={80} className="hidden md:block">
+          <div className="apple-glass-dark rounded-3xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-white/[0.08]">
@@ -71,12 +74,12 @@ export function ComparisonTable() {
                   className="py-gutter-md px-gutter-lg w-1/3 bg-blue-600/15 border-x border-blue-500/30"
                 >
                   <span className="font-title text-title-md text-white">
-                    YiHosting + yipanel
+                    YiHosting (Cloud &amp; VPS)
                   </span>
                 </th>
                 <th scope="col" className="py-gutter-md px-gutter-lg w-1/3">
                   <span className="font-label text-label-md text-[#A1A1AA]">
-                    Hosting cPanel Konvensional
+                    Hosting Konvensional
                   </span>
                 </th>
               </tr>
@@ -104,6 +107,7 @@ export function ComparisonTable() {
             </tbody>
           </table>
         </div>
+        </Reveal>
       </div>
     </section>
   );

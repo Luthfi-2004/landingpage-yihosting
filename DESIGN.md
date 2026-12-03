@@ -5,11 +5,11 @@ source: "Stitch Project: YiHosting Landing Page (projects/8113526918583092904) +
 dial: "ENERGY 2 / RHYTHM 3 / MOTION 1"
 ---
 
-# YiHosting & yipanel Design System
+# YiHosting Cloud Hosting & VPS Design System
 
 ## 1. Overview & Brand Character
 
-**YiHosting** adalah penyedia Cloud Hosting & VPS ringan harga mahasiswa dan developer Indonesia, dilengkapi panel kontrol proprietary **yipanel** sebagai alternatif modern pengganti cPanel.
+**YiHosting** adalah penyedia Cloud Hosting & VPS NVMe Gen4 harga mahasiswa dan developer Indonesia serta UMKM, tanpa biaya lisensi tambahan yang membebani resource server.
 
 Tata letak memadukan ritme kontras Hitam-Putih yang tegas agar nyaman dibaca per bagian: blok gelap elegan (`#09090B`) memakai permukaan kaca halus ala Apple (`backdrop-blur-xl`, sorotan spekular tipis di sisi atas, tanpa neon glow menyilaukan), bergantian dengan blok putih bersih (`#FFFFFF`) dan abu-abu terang (`#F8FAFC`) dengan kartu putih/slate bersudut `rounded-3xl` dan garis tepi crisp (`#E2E8F0`).
 
@@ -35,7 +35,7 @@ Tata letak memadukan ritme kontras Hitam-Putih yang tegas agar nyaman dibaca per
 | `ink-dark` | `#0F172A` | Judul, nama paket, angka harga, teks utama | `17.06:1` di atas `#F8FAFC` |
 | `ink-dark-muted` | `#475569` | Deskripsi, catatan fitur, tautan sekunder | `7.24:1` di atas `#F8FAFC` |
 | `primary` | `#2563EB` | Aksen harga, ikon fitur, border paket populer | `4.94:1` di atas `#F8FAFC` |
-| `success-light` | `#047857` | Label bonus termasuk (Gratis yipanel & SSL) & status unggul tabel | `5.24:1` di atas `#F8FAFC` |
+| `success-light` | `#047857` | Label bonus termasuk (SSL & Manajemen) & status unggul tabel | `5.24:1` di atas `#F8FAFC` |
 
 ## 3. Apple-Style Soft Glass, Specular Lighting & No Neon Glow
 
@@ -59,16 +59,18 @@ Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggun
 
 | File Aset | Lokasi | Dimensi Alami | Rasio |
 |---|---|---|---|
-| `public/images/hero-3d-server.png` | Hero Section | `2624 x 1632 px` | `~16:10` |
+| `Hero` Three.js WebGL Rig (`src/lib/heroScene.ts`) | Hero Full-Screen 3D Canvas | Real-Time Prosedural (`DPR max 2x`) | `100vw x 100vh` |
+| `public/images/hero-3d-server.png` | Fallback non-WebGL Hero | `2624 x 1632 px` | `~16:10` |
 | `public/images/feature-panel.png` | Bento Card 1 (File Manager) | `2624 x 1632 px` | `~16:10` |
 | `public/images/feature-ssl.png` | Bento Card 2 (1-Klik SSL) | `2624 x 1632 px` | `~16:10` |
 | `public/images/feature-db.png` | Bento Card 3 (Database MySQL) | `2624 x 1632 px` | `~16:10` |
 | `public/images/feature-deploy.png` | Bento Card 4 (Jasa Deploy) | `2624 x 1632 px` | `~16:10` |
-| `public/images/security-3d.png` | Seksi Keamanan 24/7 | `2400 x 1792 px` | `~4:3` |
+| `SecurityShowcase` Three.js WebGL Rig (`src/lib/securityScene.ts`) | Full-Screen Sticky Security Vault Canvas | Real-Time Prosedural (`DPR max 2x`, `#09090B`) | `100vw x 100vh` |
+| `public/images/security-3d.png` | Fallback non-WebGL Keamanan 24/7 | `2400 x 1792 px` | `~4:3` |
 | `public/images/node-user-3d.png` | Node User (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
 | `public/images/node-ddos-3d.png` | Node Anti-DDoS (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
 | `public/images/node-yipanel-3d.png` | Node NVMe Server (`WhyYipanel`) | `2048 x 2048 px` | `1:1` |
-| `public/images/feature-panel.png` | Node yipanel sementara (`WhyYipanel`) | `2624 x 1632 px` | `~16:10` |
+| `public/images/feature-panel.png` | Node Cloud Runtime sementara (`WhyYipanel`) | `2624 x 1632 px` | `~16:10` |
 | `public/images/cta-rocket-3d.png` | Bottom CTA Card | `2048 x 2048 px` | `1:1` |
 
 ## 5. Border Radius, Typography & Spacing
@@ -80,12 +82,12 @@ Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggun
 ## 6. Section Order (Alternating Black-White Contrast)
 
 1. `Navbar` (Floating iOS frosted glass adaptif)
-2. `Hero` (`#09090B`, headline, subheadline, & `hero-3d-server.png`)
-3. `PricingSection` (`#FFFFFF`, toggle Bulanan/3 Bulan, badge hemat akurat, sub-grup Spesifikasi & Bonus, Jasa Deploy `#F8FAFC`)
+2. `Hero` (`#09090B`, `h-[400vh]` sticky `w-screen h-screen` Three.js WebGL Modular Server + Exploded View 30-70% + orbit 135 deg + HUD bertahap 0-22% / 28-62% / 68-95%)
+3. `PricingSection` (`#FFFFFF`, toggle Bulanan/3 Bulan, badge hemat akurat, sub-grup Spesifikasi & Bonus infrastruktur, Jasa Deploy `#F8FAFC`)
 4. `TechStackStrip` (`#F8FAFC`, infinite marquee logo brand SVG resmi `react-icons/si` tanpa box putih)
-5. `SecurityShowcase` (`#09090B`, `security-3d.png` & 3 kartu info keamanan)
-6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan aset `feature-*.png`)
-7. `WhyYipanel` (`#F8FAFC`, alur 4 node & 4 kartu keunggulan)
+5. `SecurityShowcase` (`#09090B`, `lg:h-[220vh]` sticky `w-full h-screen` Three.js WebGL Security Vault skala penuh + orbit 105 deg + 3 kartu info kaca gelap)
+6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan aset `feature-*.png`, id `#fitur-server`)
+7. `WhyYipanel` (`#F8FAFC`, Spatial 3D Interactive Pipeline `perspective: 1200px` 4 node dengan mouse tilt + spotlight glare, beam optik plasma, shockwave & conic-gradient border beam via `framer-motion` + 4 kartu keunggulan Cloud Hosting/VPS)
 8. `ComparisonTable` (`#09090B`, `.apple-glass-dark` & sorotan `bg-blue-600/15`)
 9. `UseCases` (`#FFFFFF`, 6 kartu `#F8FAFC`)
 10. `Testimonials` (`#09090B`, Bento grid `.apple-glass-dark` dengan placeholder jujur `[REAL DATA]`)

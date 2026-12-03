@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2, X } from "lucide-react";
 
 interface LoginModalProps {
@@ -14,16 +14,53 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [feedback, setFeedback] = useState("");
 
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      onClose();
+      return;
+    }
+
+    if (backdropRef.current) backdropRef.current.dataset.open = "false";
+    if (panelRef.current) panelRef.current.dataset.open = "false";
+    closeTimerRef.current = window.setTimeout(() => {
+      onClose();
+    }, 200);
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
+    closingRef.current = false;
+
+    const frameId = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (backdropRef.current) backdropRef.current.dataset.open = "true";
+        if (panelRef.current) panelRef.current.dataset.open = "true";
+      });
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        requestClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, requestClose]);
 
   if (!open) return null;
 
@@ -33,7 +70,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
 
     if (!trimmedEmail || !password) {
       setStatus("error");
-      setFeedback("Masukkan email terdaftar dan kata sandi akun yipanel Anda.");
+      setFeedback("Masukkan email terdaftar dan kata sandi Client Area Anda.");
       return;
     }
 
@@ -49,36 +86,42 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     window.setTimeout(() => {
       setStatus("success");
       setFeedback(
-        `Validasi form berhasil untuk ${trimmedEmail}. Portal produksi terhubung ke panel.yihosting.id.`
+        `Validasi form berhasil untuk ${trimmedEmail}. Portal akun terhubung ke client.yihosting.id.`
       );
     }, 450);
   };
 
   return (
     <div
+      ref={backdropRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="login-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/75 backdrop-blur-sm"
+      data-open="false"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/75 backdrop-blur-sm opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-200 ease-out motion-reduce:transition-none"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
-      <div className="bg-[#09090B]/95 backdrop-blur-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_64px_rgba(0,0,0,0.6)] w-full max-w-md rounded-3xl p-gutter-lg sm:p-gutter-xl text-on-surface">
+      <div
+        ref={panelRef}
+        data-open="false"
+        className="bg-[#09090B]/95 backdrop-blur-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_64px_rgba(0,0,0,0.6)] w-full max-w-md rounded-3xl p-gutter-lg sm:p-gutter-xl text-on-surface opacity-0 scale-[0.97] translate-y-2 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      >
         <div className="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-on-surface/10">
           <div>
             <h2 id="login-modal-title" className="font-headline text-headline-sm text-on-surface">
-              Masuk ke yipanel
+              Masuk ke Client Area YiHosting
             </h2>
             <p className="font-body text-body-sm text-on-surface-variant mt-1">
-              Kelola server, database, dan SSL layanan YiHosting Anda.
+              Kelola layanan Cloud Hosting, VPS NVMe, domain, dan tagihan YiHosting Anda.
             </p>
           </div>
 
           <button
             type="button"
             aria-label="Tutup jendela masuk"
-            onClick={onClose}
+            onClick={requestClose}
             className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full bg-on-surface/5 border border-on-surface/10 text-on-surface-variant hover:text-on-surface hover:bg-on-surface/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -142,7 +185,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             {status === "loading" && (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             )}
-            <span>{status === "loading" ? "Memeriksa sesi..." : "Masuk ke Panel"}</span>
+            <span>{status === "loading" ? "Memeriksa sesi..." : "Masuk ke Client Area"}</span>
           </button>
         </form>
       </div>

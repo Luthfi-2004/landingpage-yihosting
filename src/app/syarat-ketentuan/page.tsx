@@ -31,7 +31,7 @@ export default function TermsPage() {
             Syarat &amp; Ketentuan Layanan YiHosting
           </h1>
           <p className="font-body text-body-md text-[#475569]">
-            Ketentuan ini mengatur penggunaan layanan Cloud Hosting, VPS, dan panel kontrol yipanel di lingkungan YiHosting Indonesia.
+            Ketentuan ini mengatur penggunaan layanan Cloud Hosting, VPS NVMe Gen4, dan layanan dukungan di lingkungan YiHosting Indonesia.
           </p>
 
           <section className="flex flex-col gap-2 pt-2">

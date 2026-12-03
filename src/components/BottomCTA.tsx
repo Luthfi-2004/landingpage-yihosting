@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { MediaAsset } from "./MediaAsset";
+import { Reveal } from "./Reveal";
 
 export function BottomCTA() {
   return (
@@ -8,7 +9,8 @@ export function BottomCTA() {
       className="bg-[#09090B] text-white py-16 md:py-section px-gutter-md md:px-page-margin"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="bg-[#121215] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] rounded-3xl p-gutter-lg sm:p-gutter-xl md:p-12">
+        <Reveal delay={0}>
+          <div className="bg-[#121215] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] rounded-3xl p-gutter-lg sm:p-gutter-xl md:p-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-7 flex flex-col items-start gap-gutter-md text-left">
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
@@ -25,10 +27,13 @@ export function BottomCTA() {
               <div className="pt-2 w-full sm:w-auto">
                 <a
                   href="#harga"
-                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                  className="group min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 >
                   <span className="font-label text-label-lg">Mulai Sekarang</span>
-                  <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-[18px] h-[18px] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </div>
@@ -44,7 +49,8 @@ export function BottomCTA() {
               />
             </div>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

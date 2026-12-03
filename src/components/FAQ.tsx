@@ -22,7 +22,7 @@ export function FAQ() {
             Pertanyaan yang Sering Ditanyakan
           </h2>
           <p className="font-body text-body-md md:text-body-lg text-[#475569] text-pretty">
-            Jawaban singkat soal yipanel, promo 3 bulan, jasa deploy, dan cara bayar.
+            Jawaban singkat seputar layanan Cloud Hosting &amp; VPS, stack didukung, jasa deploy, dan pembayaran.
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export function FAQ() {
                       {item.question}
                     </span>
                     <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-transform duration-state-change ${
+                      className={`w-5 h-5 shrink-0 transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         isOpen ? "rotate-180 text-[#2563EB]" : "text-[#475569]"
                       }`}
                       aria-hidden="true"
@@ -58,18 +58,23 @@ export function FAQ() {
                   </button>
                 </h3>
 
-                {isOpen && (
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className="px-gutter-md sm:px-gutter-lg pb-gutter-md sm:pb-gutter-lg pt-0 border-t border-[#E2E8F0]"
-                  >
-                    <p className="font-body text-body-md text-[#475569] pt-gutter-md">
-                      {item.answer}
-                    </p>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-gutter-md sm:px-gutter-lg pb-gutter-md sm:pb-gutter-lg pt-0 border-t border-[#E2E8F0]">
+                      <p className="font-body text-body-md text-[#475569] pt-gutter-md">
+                        {item.answer}
+                      </p>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

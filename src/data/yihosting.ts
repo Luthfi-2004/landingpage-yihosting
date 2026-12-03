@@ -105,7 +105,7 @@ export interface FaqItem {
 
 export const NAV_LINKS: NavLinkItem[] = [
   { label: "Paket Harga", href: "#harga" },
-  { label: "Fitur yipanel", href: "#fitur-yipanel" },
+  { label: "Fitur Server", href: "#fitur-server" },
   { label: "Jasa Deploy", href: "#jasa-deploy" },
   { label: "Perbandingan", href: "#perbandingan" },
   { label: "FAQ", href: "#faq" },
@@ -139,8 +139,8 @@ export const PRICING_TIERS: PricingTier[] = [
       "Bandwidth Unmetered",
     ],
     includedBonuses: [
-      "Gratis Lisensi yipanel",
-      "Gratis SSL Let's Encrypt",
+      "Gratis Sertifikat SSL Otomatis",
+      "Akses Penuh Database & File",
     ],
   },
   {
@@ -172,8 +172,8 @@ export const PRICING_TIERS: PricingTier[] = [
       "Bandwidth Unmetered",
     ],
     includedBonuses: [
-      "Gratis Lisensi yipanel",
-      "Gratis SSL & Auto Backup Mingguan",
+      "Gratis Sertifikat SSL & Auto Backup",
+      "Akses Penuh Database, SSH & File",
     ],
   },
   {
@@ -203,8 +203,8 @@ export const PRICING_TIERS: PricingTier[] = [
       "Bandwidth Unmetered",
     ],
     includedBonuses: [
-      "Gratis Lisensi yipanel",
-      "Gratis SSL & Prioritas Support 24/7",
+      "Garansi Uptime 99.9% & SSL Gratis",
+      "Prioritas Support Teknis 24/7",
     ],
   },
 ];
@@ -253,17 +253,17 @@ export const ARCHITECTURE_NODES: WhyNodeItem[] = [
   },
   {
     title: "NVMe Server",
-    spec: "DDR5 & High-Freq",
+    spec: "NVMe Gen4 & DDR5",
     imageSrc: "/images/node-yipanel-3d.png",
     imageAlt: "Ilustrasi 3D NVMe Server YiHosting",
     imageWidth: 2048,
     imageHeight: 2048,
   },
   {
-    title: "yipanel",
-    spec: "RAM < 150 MB",
+    title: "Cloud Runtime",
+    spec: "Resource Utuh",
     imageSrc: "/images/feature-panel.png",
-    imageAlt: "Ilustrasi 3D panel kontrol yipanel",
+    imageAlt: "Ilustrasi 3D Cloud Hosting dan manajemen server YiHosting",
     imageWidth: 2624,
     imageHeight: 1632,
     highlighted: true,
@@ -272,27 +272,27 @@ export const ARCHITECTURE_NODES: WhyNodeItem[] = [
 
 export const WHY_FEATURES: WhyFeatureItem[] = [
   {
-    title: "Ringan di RAM",
+    title: "Tanpa Biaya Lisensi Tambahan",
     description:
-      "Panel lama makan RAM besar di belakang layar. yipanel jalan di bawah 150 MB supaya resource fokus ke aplikasimu.",
-    iconName: "gauge",
-  },
-  {
-    title: "Familiar ala cPanel",
-    description:
-      "Menu rapi dan gampang dipahami pemula, gak perlu hafal perintah terminal untuk atur file atau database.",
+      "Harga sewa langsung lebih hemat karena tidak ada komponen biaya lisensi panel pihak ketiga di tagihanmu.",
     iconName: "layout-grid",
   },
   {
-    title: "Langsung Aktif",
+    title: "RAM & CPU Utuh untuk Aplikasi",
     description:
-      "Begitu pembayaran masuk, server dan akun yipanel langsung terbuat otomatis dalam hitungan detik.",
+      "Resource server tidak habis termakan sistem latar belakang yang berat, sehingga web dan database tetap responsif.",
+    iconName: "gauge",
+  },
+  {
+    title: "Aktivasi Cepat & Mudah Dikelola",
+    description:
+      "Begitu pembayaran masuk, server langsung siap pakai dalam hitungan detik dengan akses manajemen file, database, dan SSL.",
     iconName: "zap",
   },
   {
-    title: "Dipantau Rutin",
+    title: "Opsi Jasa Bantu Deploy Teknis",
     description:
-      "Server diawasi berkala agar proyek tugas akhir, demo ke klien, sampai web tokomu tetap siap diakses.",
+      "Kesulitan setup environment atau mepet deadline? Tim teknis kami siap bantu deploy aplikasimu sampai online.",
     iconName: "shield-check",
   },
 ];
@@ -302,7 +302,7 @@ export const SECURITY_TABS: SecurityFeatureTab[] = [
     id: "firewall",
     title: "Firewall Aktif",
     summary:
-      "Aturan port ketat dan pemblokiran brute-force otomatis menjaga akses SSH, database, serta panel kontrol dari login mencurigakan.",
+      "Aturan port ketat dan pemblokiran brute-force otomatis menjaga akses SSH, database, serta server aplikasi dari login mencurigakan.",
     badge: "WAF & NFTables",
     engineLabel: "guard-node@id-jkt-04 (Contoh Status)",
     metrics: [
@@ -344,7 +344,7 @@ export const SECURITY_TABS: SecurityFeatureTab[] = [
     metrics: [
       { label: "Jadwal Snapshot", value: "02:00 WIB", tone: "secondary" },
       { label: "Status Enkripsi", value: "Terenkripsi", tone: "success" },
-      { label: "Pemulihan", value: "1-Klik yipanel", tone: "default" },
+      { label: "Pemulihan", value: "1-Klik Restore", tone: "default" },
     ],
     rules: [
       { label: "/home/user/public_html", status: "Tercadang Terjadwal" },
@@ -356,34 +356,34 @@ export const SECURITY_TABS: SecurityFeatureTab[] = [
 
 export const COMPARISON_ROWS: ComparisonRow[] = [
   {
-    feature: "Harga Mulai",
+    feature: "Harga Transparan & Promo",
     yihosting: "Rp 50.000/bln (Rp 100rb / 3 bln)",
     yihostingTone: "default",
-    cpanel: "Rp 100.000 - Rp 250.000+/bln",
+    cpanel: "Mulai Rp 100rb - Rp 250rb+/bln",
   },
   {
-    feature: "Biaya Lisensi Panel",
-    yihosting: "Gratis di Semua Paket",
+    feature: "Efisiensi RAM untuk Aplikasi",
+    yihosting: "Utuh untuk Proyek & DB",
     yihostingTone: "success",
-    cpanel: "Bayar Lisensi Tambahan",
+    cpanel: "Tersita Sistem Berat 1-2 GB",
   },
   {
-    feature: "Konsumsi RAM Panel",
-    yihosting: "Ringan (< 150 MB)",
+    feature: "Storage NVMe Gen4",
+    yihosting: "NVMe Gen4 Murni & DDR5",
     yihostingTone: "secondary",
-    cpanel: "Berat (1-2 GB RAM)",
+    cpanel: "HDD / SATA SSD Standar",
   },
   {
-    feature: "Tampilan UI",
-    yihosting: "Dark Mode & Kaca Bersih",
+    feature: "Dukungan Stack Modern",
+    yihosting: "Node.js, Python, Laravel, Docker",
     yihostingTone: "default",
-    cpanel: "Tampilan Lama & Padat",
+    cpanel: "Terbatas PHP Klasik",
   },
   {
-    feature: "Opsi Jasa Bantu Deploy",
-    yihosting: "Ada (Terima Beres)",
+    feature: "Bantuan Deploy Proyek",
+    yihosting: "Opsi Bantu Deploy (Rp 35rb)",
     yihostingTone: "success",
-    cpanel: "Harus Sewa Jasa Luar",
+    cpanel: "Setup Sendiri / Biaya Jasa Luar",
   },
 ];
 
@@ -435,7 +435,7 @@ export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
     namePlaceholder: "[NAMA MAHASISWA]",
     rolePlaceholder: "[Mahasiswa Informatika / Nama Kampus]",
     quotePlaceholder:
-      "[REAL DATA: Slot ulasan pengalaman memakai promo Rp 100.000/3 bulan untuk hosting tugas akhir dan ringannya dashboard yipanel saat demo sidang.]",
+      "[REAL DATA: Slot ulasan pengalaman memakai promo Rp 100.000/3 bulan untuk hosting tugas akhir dan respons cepat server saat demo sidang.]",
     tag: "Placeholder: Paket 3 Bulan",
     featured: true,
   },
@@ -446,8 +446,8 @@ export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
     namePlaceholder: "[NAMA FREELANCER]",
     rolePlaceholder: "[Freelancer Web Developer]",
     quotePlaceholder:
-      "[REAL DATA: Slot ulasan kecepatan deploy proyek klien Laravel/Next.js serta kemudahan pasang SSL 1-klik di yipanel.]",
-    tag: "Placeholder: yipanel",
+      "[REAL DATA: Slot ulasan kecepatan deploy proyek klien Laravel/Next.js serta kemudahan pasang SSL otomatis pada server YiHosting.]",
+    tag: "Placeholder: Cloud Hosting",
   },
   {
     id: "slot-umkm",
@@ -466,7 +466,7 @@ export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
     namePlaceholder: "[NAMA DEVELOPER]",
     rolePlaceholder: "[Backend & Bot Developer]",
     quotePlaceholder:
-      "[REAL DATA: Slot ulasan pemakaian RAM panel di bawah 150 MB yang menyisakan memori lega untuk bot Node.js dan API.]",
+      "[REAL DATA: Slot ulasan penggunaan RAM server yang efisien dan menyisakan memori lega untuk bot Node.js serta REST API.]",
     tag: "Placeholder: Paket Developer",
   },
   {
@@ -484,28 +484,34 @@ export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    id: "yipanel-vs-cpanel",
-    question: "Apa bedanya yipanel dengan cPanel?",
+    id: "cocok-untuk-proyek",
+    question: "Apakah layanan ini cocok untuk tugas kuliah, skripsi, atau proyek komersial?",
     answer:
-      "yipanel jauh lebih enteng karena cuma memakai RAM di bawah 150 MB, sedangkan cPanel biasa menghabiskan 1-2 GB RAM sendiri. Di YiHosting, lisensi yipanel sudah gratis di semua paket dengan tampilan gelap yang tetap gampang dipahami pengguna cPanel.",
+      "Cocok untuk keduanya. Paket Mahasiswa sangat pas untuk tugas kuliah, demo skripsi, dan portofolio, sementara Paket Developer dan Pro siap menopang website UMKM, toko online, REST API, maupun aplikasi komersial.",
   },
   {
-    id: "klaim-promo-3-bulan",
-    question: "Bagaimana cara ambil promo 3 bulan Rp 100.000?",
+    id: "stack-yang-didukung",
+    question: "Framework dan bahasa pemrograman apa saja yang didukung?",
     answer:
-      'Pilih tab "3 Bulan" di bagian Paket Harga, lalu klik tombol pada Paket Mahasiswa atau Paket Developer. Harga promo Rp 100.000 langsung aktif tanpa perlu memasukkan kode kupon.',
+      "Server YiHosting mendukung penuh PHP 8.3, Laravel, CodeIgniter, WordPress, Node.js, Next.js, Python, Docker, Nginx, serta database MySQL dan MariaDB di atas storage NVMe Gen4.",
   },
   {
     id: "jasa-bantu-deploy",
-    question: "Apa saja yang dikerjakan di Jasa Bantu Deploy?",
+    question: "Bagaimana cara kerja Jasa Bantu Deploy Rp 35.000?",
     answer:
-      "Tim engineer kami mengerjakan setup runtime (PHP, Node.js, Python, atau Docker), impor database, isi file .env, arahkan DNS domain, sampai pasang SSL HTTPS agar web kamu siap diakses.",
+      "Tinggal sertakan link repository atau arsip file proyek serta catatan konfigurasi saat pemesanan. Tim teknis kami menangani setup environment, impor database, pengisian file .env, DNS domain, sampai SSL HTTPS aktif.",
+  },
+  {
+    id: "upgrade-paket",
+    question: "Apakah saya bisa upgrade paket kapan saja jika trafik meningkat?",
+    answer:
+      "Bisa. Kamu dapat meningkatkan kapasitas vCPU, RAM DDR5, maupun storage NVMe ke paket yang lebih tinggi kapan saja tanpa harus memindahkan file proyek dari nol.",
   },
   {
     id: "metode-pembayaran",
-    question: "Bayarnya bisa pakai apa saja?",
+    question: "Metode pembayaran apa saja yang tersedia?",
     answer:
-      "Kamu bisa bayar lewat QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), serta e-wallet (GoPay, DANA, OVO). Server langsung aktif otomatis begitu pembayaran terkonfirmasi.",
+      "Kamu bisa bayar lewat QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), serta e-wallet (GoPay, DANA, OVO). Layanan Cloud Hosting & VPS segera aktif otomatis setelah pembayaran terkonfirmasi.",
   },
 ];
 

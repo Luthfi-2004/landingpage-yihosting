@@ -45,10 +45,10 @@ export default function PrivacyPage() {
 
           <section className="flex flex-col gap-2">
             <h2 className="font-title text-title-lg text-[#0F172A]">
-              2. Keamanan Data Aplikasi &amp; Panel
+              2. Keamanan Data Aplikasi &amp; Server
             </h2>
             <p className="font-body text-body-md text-[#475569]">
-              File proyek, database MySQL, dan variabel lingkungan pada yipanel tidak dibagikan kepada pihak ketiga. Akses teknis oleh tim support hanya dilakukan atas izin pengguna saat menangani tiket bantuan atau Jasa Bantu Deploy.
+              File proyek, database MySQL, dan variabel lingkungan di server pengguna tidak dibagikan kepada pihak ketiga. Akses teknis oleh tim support hanya dilakukan atas izin pengguna saat menangani tiket bantuan atau Jasa Bantu Deploy.
             </p>
           </section>
 

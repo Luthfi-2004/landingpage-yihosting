@@ -213,3 +213,72 @@
     transform: none;
   }
 }
+
+/* Scroll-reveal elevation aligned with MOTION 1 and prefers-reduced-motion */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition-property: opacity, transform;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-item[data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}
+
+/* Spatial 3D conic-gradient border beam for WhyYipanel pipeline */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spatial-border-spin {
+  from {
+    --beam-angle: 0deg;
+  }
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.spatial-border-beam {
+  padding: 2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 220deg,
+    rgba(56, 189, 248, 0.35) 258deg,
+    #38bdf8 298deg,
+    #2563eb 332deg,
+    rgba(239, 246, 255, 0.98) 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: spatial-border-spin 1.85s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spatial-border-beam {
+    animation: none;
+  }
+}

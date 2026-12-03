@@ -18,7 +18,7 @@ export function Footer() {
               </span>
             </a>
             <p className="font-body text-body-sm text-[#475569]">
-              Cloud Hosting &amp; VPS harga mahasiswa dan developer Indonesia, lengkap dengan panel kontrol ringan yipanel.
+              Cloud Hosting &amp; VPS NVMe berperforma tinggi dengan harga ramah mahasiswa dan developer Indonesia.
             </p>
           </div>
 
@@ -65,10 +65,10 @@ export function Footer() {
             <ul className="flex flex-col gap-2">
               <li>
                 <a
-                  href="#fitur-yipanel"
+                  href="#fitur-server"
                   className="inline-flex items-center min-h-[36px] font-body text-body-sm text-[#475569] hover:text-[#0F172A] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-sm"
                 >
-                  Kontrol Panel yipanel
+                  Fitur Server
                 </a>
               </li>
               <li>
