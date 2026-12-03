@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { MediaAsset } from "./MediaAsset";
 import { Reveal } from "./Reveal";
 
@@ -23,19 +22,6 @@ export function BottomCTA() {
                 <span className="text-white font-mono tabular-nums">Rp 100.000</span>.
                 Gak sempat setup? Tim kami bantu deploy sampai beres.
               </p>
-
-              <div className="pt-2 w-full sm:w-auto">
-                <a
-                  href="#harga"
-                  className="group min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                >
-                  <span className="font-label text-label-lg">Mulai Sekarang</span>
-                  <ArrowRight
-                    className="w-[18px] h-[18px] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 motion-reduce:transform-none"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
             </div>
 
             <div className="lg:col-span-5 max-w-sm w-full mx-auto lg:ml-auto">

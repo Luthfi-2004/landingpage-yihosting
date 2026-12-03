@@ -21,7 +21,8 @@ interface OrderModalProps {
 const PAYMENT_OPTIONS = [
   "QRIS (Otomatis)",
   "Virtual Account (BCA / Mandiri / BNI / BRI)",
-  "Dompet Digital (GoPay / DANA / OVO)",
+  "Dompet Digital (GoPay / DANA / OVO / ShopeePay)",
+  "Kartu Kredit / Debit (Visa / Mastercard / JCB)",
 ] as const;
 
 function formatRupiah(amount: number): string {

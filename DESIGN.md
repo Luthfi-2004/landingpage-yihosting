@@ -15,7 +15,7 @@ Tata letak memadukan ritme kontras Hitam-Putih yang tegas agar nyaman dibaca per
 
 ## 2. Color System (Black & White Contrast Rhythm)
 
-### Dark Blocks (`#09090B`: Navbar, Hero, Security 24/7, Bottom CTA)
+### Dark Blocks (`#09090B`: Navbar, Hero, Security 24/7, Comparison, Use Cases, Bottom CTA)
 
 | Token | Hex | Peran | Rasio Kontras Terukur |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Tata letak memadukan ritme kontras Hitam-Putih yang tegas agar nyaman dibaca per
 | `primary` | `#2563EB` | Tombol aksi utama solid (`hover: #1D4ED8`) | `5.17:1` dengan teks `#FFFFFF` |
 | `secondary` | `#38BDF8` | Aksen badge ekstensi & indikator ikon gelap | High contrast on `#09090B` |
 
-### Light Blocks (`#FFFFFF` / `#F8FAFC`: Pricing, Tech Stack, Bento, WhyYipanel, Comparison, Use Cases, Testimonials, FAQ, Footer)
+### Light Blocks (`#FFFFFF` / `#F8FAFC`: Pricing, Tech Stack, Bento, WhyYipanel, FAQ, Footer)
 
 | Token | Hex | Peran | Rasio Kontras Terukur |
 |---|---|---|---|
@@ -87,10 +87,9 @@ Ilustrasi visual halaman dirender langsung melalui komponen `MediaAsset` menggun
 4. `TechStackStrip` (`#F8FAFC`, infinite marquee logo brand SVG resmi `react-icons/si` tanpa box putih)
 5. `SecurityShowcase` (`#09090B`, `lg:h-[220vh]` sticky `w-full h-screen` Three.js WebGL Security Vault skala penuh + orbit 105 deg + 3 kartu info kaca gelap)
 6. `BentoFeatures` (`#FFFFFF`, 4 kartu `#F8FAFC` dengan aset `feature-*.png`, id `#fitur-server`)
-7. `WhyYipanel` (`#F8FAFC`, Spatial 3D Interactive Pipeline `perspective: 1200px` 4 node dengan mouse tilt + spotlight glare, beam optik plasma, shockwave & conic-gradient border beam via `framer-motion` + 4 kartu keunggulan Cloud Hosting/VPS)
-8. `ComparisonTable` (`#09090B`, `.apple-glass-dark` & sorotan `bg-blue-600/15`)
-9. `UseCases` (`#FFFFFF`, 6 kartu `#F8FAFC`)
-10. `Testimonials` (`#09090B`, Bento grid `.apple-glass-dark` dengan placeholder jujur `[REAL DATA]`)
-11. `FAQ` (`#FFFFFF`, akordeon `#F8FAFC`)
-12. `BottomCTA` (`#09090B`, permukaan solid `#121215`, 1 CTA penutup & `cta-rocket-3d.png`)
-13. `Footer` (`#F8FAFC`)
+7. `ComparisonTable` (`#09090B`, perbandingan split asimetris 2 panel interaktif di desktop + 2 kolom tablet + kartu berpasangan mobile)
+8. `WhyYipanel` (`#F8FAFC`, Spatial 3D Interactive Pipeline `perspective: 1200px` 4 node dengan mouse tilt + spotlight glare, beam optik plasma, shockwave & conic-gradient border beam via `framer-motion` + 4 kartu keunggulan Cloud Hosting/VPS)
+9. `UseCases` (`#09090B`, 6 kartu `.apple-glass-dark` dengan `data-nav-theme="dark"`)
+10. `FAQ` (`#FFFFFF`, akordeon `.apple-card-slate` `#F8FAFC`)
+11. `BottomCTA` (`#09090B`, permukaan solid `#121215`, ringkasan penawaran penutup & `cta-rocket-3d.png`)
+12. `Footer` (`#F8FAFC`)

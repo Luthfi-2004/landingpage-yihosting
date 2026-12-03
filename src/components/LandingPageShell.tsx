@@ -14,7 +14,6 @@ import { OrderModal, type OrderTarget } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
 import { SecurityShowcase } from "./SecurityShowcase";
 import { TechStackStrip } from "./TechStackStrip";
-import { Testimonials } from "./Testimonials";
 import { UseCases } from "./UseCases";
 import { WhyYipanel } from "./WhyYipanel";
 
@@ -46,10 +45,9 @@ export function LandingPageShell() {
         <TechStackStrip />
         <SecurityShowcase />
         <BentoFeatures />
-        <WhyYipanel />
         <ComparisonTable />
+        <WhyYipanel />
         <UseCases />
-        <Testimonials />
         <FAQ />
         <BottomCTA />
       </main>

@@ -125,7 +125,11 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenLogin}
-            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] whitespace-nowrap"
+            className={`hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full active:scale-[0.98] font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] whitespace-nowrap ${
+              isLightSurface
+                ? "bg-[#09090B] text-white hover:bg-[#27272A]"
+                : "bg-white text-[#09090B] hover:bg-[#E4E4E7]"
+            }`}
           >
             Client Area
           </button>
@@ -185,7 +189,11 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
                 setMobileOpen(false);
                 onOpenLogin();
               }}
-              className="w-full min-h-[44px] px-4 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+              className={`w-full min-h-[44px] px-4 rounded-full active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+                isLightSurface
+                  ? "bg-[#09090B] text-white hover:bg-[#27272A]"
+                  : "bg-white text-[#09090B] hover:bg-[#E4E4E7]"
+              }`}
             >
               Client Area
             </button>

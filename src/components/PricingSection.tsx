@@ -76,9 +76,9 @@ export function PricingSection({
               aria-selected={billingCycle === "quarterly"}
               onClick={() => onBillingCycleChange("quarterly")}
               onKeyDown={handleTabKeyDown}
-              className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full inline-flex items-center gap-2 font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+              className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full inline-flex items-center gap-2 font-label text-label-md active:scale-[0.98] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B] ${
                 billingCycle === "quarterly"
-                  ? "bg-[#2563EB] text-white"
+                  ? "bg-[#09090B] text-white"
                   : "text-[#475569] hover:text-[#0F172A]"
               }`}
             >
@@ -86,8 +86,8 @@ export function PricingSection({
               <span
                 className={`font-label text-label-sm px-2.5 py-0.5 rounded-full whitespace-nowrap ${
                   billingCycle === "quarterly"
-                    ? "bg-white text-[#2563EB]"
-                    : "bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]"
+                    ? "bg-white/15 text-white"
+                    : "bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]"
                 }`}
               >
                 Hemat Rp 50rb!
@@ -114,7 +114,7 @@ export function PricingSection({
                 <div className="flex flex-col gap-gutter-md">
                   <div className="flex items-start justify-between gap-2 min-h-[28px]">
                     {isPopular && tier.popularBadge ? (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB] text-white">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#09090B] text-white">
                         <Star className="w-3.5 h-3.5" aria-hidden="true" />
                         <span className="font-label text-label-sm">
                           {tier.popularBadge}
@@ -257,7 +257,7 @@ export function PricingSection({
             <button
               type="button"
               onClick={onSelectDeployAddon}
-              className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-[#09090B] text-white hover:bg-[#27272A] active:scale-[0.98] font-label text-label-lg transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <Rocket
                 className="w-[18px] h-[18px] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 motion-reduce:transform-none"

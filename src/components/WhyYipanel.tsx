@@ -496,7 +496,7 @@ export function WhyYipanel() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="bg-[#F8FAFC] text-[#0F172A] py-16 md:py-section px-gutter-md md:px-page-margin border-y border-[#E2E8F0] overflow-x-clip">
+      <section className="bg-[#F8FAFC] text-[#0F172A] py-16 md:py-section px-gutter-md md:px-page-margin overflow-x-clip">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-xl">
           <Reveal delay={0}>
             <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">

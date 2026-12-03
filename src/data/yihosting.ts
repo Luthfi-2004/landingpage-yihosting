@@ -86,21 +86,18 @@ export interface UseCaseItem {
   description: string;
 }
 
-export interface TestimonialPlaceholderItem {
-  id: string;
-  initials: string;
-  avatarTone: string;
-  namePlaceholder: string;
-  rolePlaceholder: string;
-  quotePlaceholder: string;
-  tag: string;
-  featured?: boolean;
-}
-
 export interface FaqItem {
   id: string;
   question: string;
   answer: string;
+}
+
+export interface PaymentMethodItem {
+  id: string;
+  name: string;
+  logoSrc: string;
+  width: number;
+  height: number;
 }
 
 export const NAV_LINKS: NavLinkItem[] = [
@@ -426,62 +423,6 @@ export const USE_CASES: UseCaseItem[] = [
   },
 ];
 
-/* Honest placeholders per R-18, R-23, R-38 until real customer quotes are provided */
-export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholderItem[] = [
-  {
-    id: "slot-mahasiswa-if",
-    initials: "M1",
-    avatarTone: "bg-primary/25 text-secondary border-primary-bright/40",
-    namePlaceholder: "[NAMA MAHASISWA]",
-    rolePlaceholder: "[Mahasiswa Informatika / Nama Kampus]",
-    quotePlaceholder:
-      "[REAL DATA: Slot ulasan pengalaman memakai promo Rp 100.000/3 bulan untuk hosting tugas akhir dan respons cepat server saat demo sidang.]",
-    tag: "Placeholder: Paket 3 Bulan",
-    featured: true,
-  },
-  {
-    id: "slot-freelancer",
-    initials: "FW",
-    avatarTone: "bg-secondary/20 text-secondary border-secondary/35",
-    namePlaceholder: "[NAMA FREELANCER]",
-    rolePlaceholder: "[Freelancer Web Developer]",
-    quotePlaceholder:
-      "[REAL DATA: Slot ulasan kecepatan deploy proyek klien Laravel/Next.js serta kemudahan pasang SSL otomatis pada server YiHosting.]",
-    tag: "Placeholder: Cloud Hosting",
-  },
-  {
-    id: "slot-umkm",
-    initials: "UM",
-    avatarTone: "bg-success/20 text-success border-success/35",
-    namePlaceholder: "[NAMA PEMILIK USAHA]",
-    rolePlaceholder: "[Pemilik UMKM / Toko Online]",
-    quotePlaceholder:
-      "[REAL DATA: Slot ulasan penggunaan Jasa Bantu Deploy Rp 35.000 untuk memindahkan website katalog UMKM sampai online.]",
-    tag: "Placeholder: Jasa Deploy",
-  },
-  {
-    id: "slot-backend",
-    initials: "BD",
-    avatarTone: "bg-primary/20 text-primary-bright border-primary-bright/35",
-    namePlaceholder: "[NAMA DEVELOPER]",
-    rolePlaceholder: "[Backend & Bot Developer]",
-    quotePlaceholder:
-      "[REAL DATA: Slot ulasan penggunaan RAM server yang efisien dan menyisakan memori lega untuk bot Node.js serta REST API.]",
-    tag: "Placeholder: Paket Developer",
-  },
-  {
-    id: "slot-tim-startup",
-    initials: "ST",
-    avatarTone: "bg-secondary/20 text-on-surface border-white/20",
-    namePlaceholder: "[NAMA TIM / LEAD]",
-    rolePlaceholder: "[Tim Startup / Project Staging]",
-    quotePlaceholder:
-      "[REAL DATA: Slot ulasan pemanfaatan server staging dan paket 3 bulan hemat Rp 100rb untuk uji coba rilis aplikasi tim.]",
-    tag: "Placeholder: Paket Pro",
-    featured: true,
-  },
-];
-
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "cocok-untuk-proyek",
@@ -511,17 +452,21 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "metode-pembayaran",
     question: "Metode pembayaran apa saja yang tersedia?",
     answer:
-      "Kamu bisa bayar lewat QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), serta e-wallet (GoPay, DANA, OVO). Layanan Cloud Hosting & VPS segera aktif otomatis setelah pembayaran terkonfirmasi.",
+      "Kamu bisa bayar lewat QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), e-wallet (GoPay, DANA, OVO, ShopeePay), maupun kartu Visa, Mastercard, dan JCB. Layanan Cloud Hosting & VPS segera aktif otomatis setelah pembayaran terkonfirmasi.",
   },
 ];
 
-export const PAYMENT_BADGES = [
-  "QRIS",
-  "BCA",
-  "Mandiri",
-  "BNI",
-  "BRI",
-  "GoPay",
-  "DANA",
-  "OVO",
-] as const;
+export const PAYMENT_METHODS: PaymentMethodItem[] = [
+  { id: "qris", name: "QRIS", logoSrc: "/images/payments/qris.svg", width: 80, height: 30 },
+  { id: "bca", name: "BCA", logoSrc: "/images/payments/bca.svg", width: 80, height: 26 },
+  { id: "mandiri", name: "Mandiri", logoSrc: "/images/payments/mandiri.svg", width: 80, height: 25 },
+  { id: "bni", name: "BNI", logoSrc: "/images/payments/bni.svg", width: 80, height: 24 },
+  { id: "bri", name: "BRI", logoSrc: "/images/payments/bri.svg", width: 80, height: 31 },
+  { id: "gopay", name: "GoPay", logoSrc: "/images/payments/gopay.svg", width: 80, height: 18 },
+  { id: "dana", name: "DANA", logoSrc: "/images/payments/dana.svg", width: 80, height: 23 },
+  { id: "ovo", name: "OVO", logoSrc: "/images/payments/ovo.svg", width: 80, height: 26 },
+  { id: "shopeepay", name: "ShopeePay", logoSrc: "/images/payments/shopeepay.svg", width: 80, height: 36 },
+  { id: "visa", name: "Visa", logoSrc: "/images/payments/visa.svg", width: 80, height: 26 },
+  { id: "mastercard", name: "Mastercard", logoSrc: "/images/payments/mastercard.svg", width: 80, height: 50 },
+  { id: "jcb", name: "JCB", logoSrc: "/images/payments/jcb.svg", width: 80, height: 62 },
+];
