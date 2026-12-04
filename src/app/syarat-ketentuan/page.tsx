@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+
+export const metadata: Metadata = {
+  title: "Syarat & Ketentuan",
+  description:
+    "Syarat dan ketentuan layanan Web Hosting berbasis akun YiHosting.",
+};
 
 export default function TermsPage() {
   return (
@@ -31,33 +38,33 @@ export default function TermsPage() {
             Syarat &amp; Ketentuan Layanan YiHosting
           </h1>
           <p className="font-body text-body-md text-[#A1A1AA]">
-            Ketentuan ini mengatur penggunaan Cloud Hosting, VPS NVMe Gen4, dan Jasa Bantu Deploy di YiHosting Indonesia.
+            Ketentuan ini mengatur penggunaan layanan Web Hosting berbasis akun di YiHosting.
           </p>
 
           <section className="flex flex-col gap-2 pt-2">
             <h2 className="font-title text-title-lg text-white">
-              1. Penggunaan yang Diizinkan
+              1. Ruang Lingkup Layanan
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Layanan ditujukan untuk website, tugas kuliah, API, bot resmi, dan aplikasi bisnis yang sah. Mining kripto, phishing, distribusi malware, dan serangan jaringan dilarang.
+              YiHosting menyediakan layanan Web Hosting berbasis akun yang dikelola melalui antarmuka browser. Infrastruktur hosting dikelola oleh YiHosting, dan akses SSH atau terminal server tidak tersedia untuk pelanggan.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="font-title text-title-lg text-white">
-              2. Paket Promo &amp; Perpanjangan Flat
+              2. Penggunaan yang Diizinkan
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Tarif promo 3 bulan berlaku sesuai siklus pemesanan, dan perpanjangan bulanan mengikuti tarif normal tetap tanpa lonjakan harga tersembunyi.
+              Layanan ditujukan untuk website personal, portofolio, tugas kuliah, proyek akademik, website klien, dan website bisnis yang sah. Aktivitas ilegal, phishing, distribusi malware, spam, atau penyalahgunaan sistem dilarang.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="font-title text-title-lg text-white">
-              3. Jasa Bantu Deploy
+              3. Backup &amp; Tanggung Jawab Data
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Mencakup setup runtime, impor database, pengisian .env, DNS domain, dan aktivasi SSL HTTPS. Kredensial dan source code pengguna dijaga kerahasiaannya.
+              YiHosting menyediakan backup otomatis mingguan sesuai ketentuan layanan. Pelanggan tetap disarankan menyimpan salinan cadangan data website secara mandiri sebelum melakukan pembaruan besar.
             </p>
           </section>
         </main>

@@ -133,23 +133,6 @@
   transition-timing-function: ease-out;
 }
 
-/* Luxury Monochrome Hero Grid & Radial Silver Glow */
-.hero-radial-glow {
-  background: radial-gradient(
-    ellipse 70% 55% at 50% 0%,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.025) 45%,
-    rgba(5, 5, 5, 0) 75%
-  );
-}
-
-.hero-grid-lines {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
 /* Metallic Liquid Chrome Headline Gradient (WCAG AA contrast safe across all stops) */
 .text-liquid-chrome {
   background-image: linear-gradient(
@@ -164,28 +147,25 @@
   color: transparent;
 }
 
-/* Dark Liquid Glass Surface (Control Center iOS style) */
+/* Dark Liquid Glass Surface (Seamless, borderless frosted depth) */
 .liquid-glass-card {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgba(255, 255, 255, 0.032);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
-    0 16px 40px -24px rgba(0, 0, 0, 0.9);
+    inset 0 0 32px 0 rgba(255, 255, 255, 0.03),
+    0 22px 48px -26px rgba(0, 0, 0, 0.92);
   transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    box-shadow 200ms ease-out,
-    transform 200ms ease-out;
+    background-color 220ms ease-out,
+    box-shadow 220ms ease-out,
+    transform 220ms ease-out;
 }
 
 .liquid-glass-card:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.26);
+  background-color: rgba(255, 255, 255, 0.052);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-    0 20px 44px -22px rgba(255, 255, 255, 0.1);
+    inset 0 0 36px 0 rgba(255, 255, 255, 0.05),
+    0 24px 52px -24px rgba(0, 0, 0, 0.95);
 }
 
 /* Liquid Chrome Primary Button, Obsidian Chrome Button & Frosted Glass Secondary Button */
@@ -335,15 +315,15 @@
 .btn-liquid-glass {
   position: relative;
   overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  box-shadow:
+    inset 0 0 20px 0 rgba(255, 255, 255, 0.04),
+    0 10px 26px -14px rgba(0, 0, 0, 0.8);
   transition:
     background-color 180ms ease-out,
-    border-color 180ms ease-out,
     box-shadow 180ms ease-out,
     transform 180ms ease-out;
 }
@@ -359,37 +339,10 @@
 
 .btn-liquid-glass:hover {
   transform: translateY(-1px);
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    0 10px 26px -12px rgba(255, 255, 255, 0.16);
-}
-
-/* Smooth Blur-Fade-Up Scroll Reveal (clears filter when settled to preserve backdrop-blur) */
-.reveal-blur-up {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  filter: blur(8px);
-  will-change: opacity, transform, filter;
-  transition:
-    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 680ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal-blur-up[data-visible="true"] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: blur(0px);
-}
-
-.reveal-blur-up[data-settled="true"] {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  will-change: auto;
-  transition: none;
+    inset 0 0 24px 0 rgba(255, 255, 255, 0.07),
+    0 12px 28px -12px rgba(255, 255, 255, 0.14);
 }
 
 /* Interactive Cursor Spotlight Overlays */
@@ -468,74 +421,12 @@
   animation: drawer-fluid-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Soft breathing silver aura behind Liquid Chrome */
-@keyframes chrome-aura-pulse {
-  0%,
-  100% {
-    opacity: 0.75;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-}
-
-@utility animate-chrome-aura {
-  animation: chrome-aura-pulse 6s ease-in-out infinite;
-}
-
-@keyframes liquid-svg-morph {
-  0%,
-  100% {
-    transform: rotate(0deg) scale(0.98);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.03);
-  }
-}
-
-@utility animate-liquid-svg-morph {
-  animation: liquid-svg-morph 18s ease-in-out infinite;
-}
-
-/* Smooth GPU-composited tech stack marquee with hover pause & reduced-motion fallback */
-@keyframes tech-marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@utility animate-tech-marquee {
-  animation: tech-marquee 30s linear infinite;
-  will-change: transform;
-}
-
-.tech-marquee-viewport:hover .animate-tech-marquee,
-.tech-marquee-viewport:focus-within .animate-tech-marquee {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-tech-marquee,
-  .animate-chrome-aura,
-  .animate-liquid-svg-morph,
   .animate-price-fluid,
   .animate-drawer-fluid {
     animation: none;
     transform: none;
     filter: none;
-    will-change: auto;
-  }
-
-  .reveal-blur-up {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
     will-change: auto;
   }
 

@@ -53,12 +53,6 @@ export function SpotlightCard({
             : "spotlight-overlay-glass"
         }`}
       />
-      {variant === "glass" && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] transition-opacity duration-300 ease-out spotlight-border-ring"
-        />
-      )}
       {children}
     </Tag>
   );

@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+
+export const metadata: Metadata = {
+  title: "Kebijakan Privasi",
+  description:
+    "Kebijakan privasi pengelolaan data akun dan website pelanggan YiHosting.",
+};
 
 export default function PrivacyPage() {
   return (
@@ -31,7 +38,7 @@ export default function PrivacyPage() {
             Kebijakan Privasi YiHosting
           </h1>
           <p className="font-body text-body-md text-[#A1A1AA]">
-            YiHosting menjaga privasi data akun, konfigurasi server, dan file proyek setiap pengguna.
+            YiHosting menjaga privasi data akun, file website, dan database setiap pengguna layanan Web Hosting.
           </p>
 
           <section className="flex flex-col gap-2 pt-2">
@@ -39,16 +46,16 @@ export default function PrivacyPage() {
               1. Data yang Dikumpulkan
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Kami hanya menyimpan data yang dibutuhkan untuk aktivasi server dan tagihan, termasuk nama, kontak aktif, serta catatan deploy saat pemesanan.
+              Kami hanya mengumpulkan informasi yang dibutuhkan untuk aktivasi akun hosting, administrasi tagihan, dan komunikasi layanan, termasuk nama, alamat email aktif, dan nama domain yang didaftarkan.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="font-title text-title-lg text-white">
-              2. Keamanan File &amp; Database
+              2. Kerahasiaan File &amp; Database
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Source code, database MariaDB, dan file .env tidak dibagikan ke pihak ketiga. Tim teknis hanya mengakses akun atas izin pengguna saat menangani bantuan deploy atau tiket support.
+              File website, database MySQL/MariaDB, dan email pengguna tidak dibagikan kepada pihak ketiga. Akses teknis hanya dilakukan apabila diperlukan untuk pemeliharaan layanan atau penanganan bantuan atas izin pengguna.
             </p>
           </section>
 
@@ -57,7 +64,7 @@ export default function PrivacyPage() {
               3. Penghapusan Data
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
-              Pengguna dapat meminta penghapusan akun dan data server terkait setelah layanan dihentikan.
+              Pengguna dapat mengajukan permintaan penghapusan akun dan data hosting terkait setelah layanan dihentikan sesuai ketentuan yang berlaku.
             </p>
           </section>
         </main>

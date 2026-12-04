@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import BlurText from "./BlurText";
 import RotatingText from "./RotatingText";
+import ShinyText from "./ShinyText";
 import { SpotlightCard } from "./SpotlightCard";
 
 const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
@@ -16,10 +18,10 @@ const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
   ),
 });
 
-const HERO_METRICS = [
-  { value: "Rp 100rb", label: "Promo 3 Bln" },
-  { value: "~3.500 MB/s", label: "NVMe Gen4 I/O" },
-  { value: "YiPanel Rp 0", label: "Lisensi Panel" },
+const HERO_PILLARS = [
+  { value: "Berbasis Akun", label: "Kelola lewat browser" },
+  { value: "SSL Gratis", label: "Aktif otomatis" },
+  { value: "Backup Mingguan", label: "Otomatis & terjadwal" },
 ] as const;
 
 export function Hero() {
@@ -107,7 +109,7 @@ export function Hero() {
       {/* Top left open for Navbar refraction; subtle side fades, center contrast scrim & tall bottom melt */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.72)_0%,rgba(5,5,5,0.34)_52%,rgba(5,5,5,0.75)_100%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.74)_0%,rgba(5,5,5,0.36)_52%,rgba(5,5,5,0.78)_100%)]"
       />
       <div
         aria-hidden="true"
@@ -122,19 +124,37 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-52 sm:h-64 z-[1] bg-gradient-to-b from-transparent via-[#050505]/75 to-[#050505]"
       />
 
-      {/* Foreground Hero Content (Always Crisp on z-10 with gentle scroll sink) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[300px] rounded-full bg-zinc-400/[0.08] blur-3xl z-[2]"
+      />
+
+      {/* Foreground Hero Content */}
       <div
         ref={contentLayerRef}
         className="relative z-10 max-w-5xl mx-auto w-full px-gutter-lg pt-28 pb-24 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
       >
         <h1 className="font-headline text-display-xl-mobile md:text-display-xl text-balance max-w-4xl pb-1 flex flex-col items-center gap-1 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
-          <span className="text-liquid-chrome">Cloud Hosting &amp; VPS</span>
+          <ShinyText
+            text="Your Website Deserves"
+            color="#d4d4d8"
+            shineColor="#ffffff"
+            speed={3.2}
+            delay={1.4}
+            shineWidth={36}
+            glow={0.22}
+          />
           <span className="inline-flex items-center justify-center min-h-[1.18em] w-full">
             <RotatingText
-              texts={["NVMe Gen4.", "Tanpa cPanel.", "Node Jakarta.", "Super Cepat."]}
+              texts={[
+                "Better Hosting.",
+                "Simple Control.",
+                "Free Auto SSL.",
+                "Weekly Backup.",
+              ]}
               effect="blur"
               blur={6}
-              rotationInterval={2800}
+              rotationInterval={3000}
               staggerDuration={0.025}
               staggerFrom="first"
               splitBy="characters"
@@ -145,16 +165,24 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-xl text-pretty drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]">
-          Cepat, murah, tanpa biaya lisensi cPanel. Node Jakarta IIX dan Singapore dengan isolasi Cgroup v2.
-        </p>
+        <BlurText
+          text="Web hosting yang mudah dikelola untuk mahasiswa, developer, dan bisnis. Jalankan website-mu tanpa harus repot mengurus server."
+          animateBy="words"
+          direction="bottom"
+          delay={40}
+          blur={6}
+          distance={14}
+          stepDuration={0.32}
+          trigger="load"
+          className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl justify-center text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]"
+        />
 
         <div className="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs w-full sm:w-auto">
           <a
-            href="#harga"
+            href="#hosting"
             className="group min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-DEFAULT btn-liquid-primary px-gutter-lg py-3 font-label text-label-lg active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
           >
-            <span>Lihat Harga</span>
+            <span>Lihat Paket Hosting</span>
             <ArrowRight
               className="w-4 h-4 shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
               strokeWidth={1.75}
@@ -163,27 +191,23 @@ export function Hero() {
           </a>
 
           <a
-            href="#kontak"
+            href="#fitur"
             className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-DEFAULT btn-liquid-glass px-gutter-lg py-3 font-label text-label-lg active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
           >
-            <span>Chat WhatsApp</span>
+            <span>Pelajari Fitur</span>
           </a>
         </div>
 
         <SpotlightCard
           as="div"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-gutter-md rounded-2xl liquid-glass-card bg-[#050505]/55 backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25),0_20px_48px_-20px_rgba(0,0,0,0.9)] p-4 sm:px-6 sm:py-4 mt-2 w-full max-w-xl"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-gutter-lg rounded-2xl liquid-glass-card bg-[#050505]/55 backdrop-blur-2xl shadow-[inset_0_0_28px_0_rgba(255,255,255,0.04),0_22px_52px_-20px_rgba(0,0,0,0.92)] p-5 sm:px-7 sm:py-5 mt-2 w-full max-w-2xl"
         >
-          {HERO_METRICS.map((item, index) => (
+          {HERO_PILLARS.map((item) => (
             <div
               key={item.label}
-              className={`relative z-10 flex flex-col items-center gap-0.5 ${
-                index > 0
-                  ? "border-t border-white/10 pt-3 sm:border-t-0 sm:pt-0 sm:border-l sm:pl-gutter-md"
-                  : ""
-              }`}
+              className="relative z-10 flex flex-col items-center gap-0.5"
             >
-              <span className="font-headline text-title-md sm:text-title-lg text-white tabular-nums">
+              <span className="font-headline text-title-md text-white">
                 {item.value}
               </span>
               <span className="font-body text-body-sm text-[#A1A1AA]">

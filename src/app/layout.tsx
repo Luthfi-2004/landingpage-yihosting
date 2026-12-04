@@ -23,10 +23,28 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const SITE_TITLE = "YiHosting | Affordable Web Hosting for Developers & Businesses";
+const SITE_DESCRIPTION =
+  "Temukan layanan web hosting terjangkau untuk mahasiswa, developer, dan bisnis. Kelola website dengan mudah, nikmati SSL gratis otomatis, email hosting, dan backup mingguan.";
+
 export const metadata: Metadata = {
-  title: "YiHosting: Cloud Hosting & VPS NVMe Tanpa Biaya Lisensi",
-  description:
-    "Cloud Hosting & VPS NVMe Gen4 cepat dan hemat. Setup instan lewat YiPanel tanpa biaya lisensi cPanel.",
+  title: {
+    default: SITE_TITLE,
+    template: "%s | YiHosting",
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "YiHosting",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
