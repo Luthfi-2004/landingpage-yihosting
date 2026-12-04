@@ -2,11 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
 import BlurText from "./BlurText";
 import RotatingText from "./RotatingText";
 import ShinyText from "./ShinyText";
-import { SpotlightCard } from "./SpotlightCard";
 
 const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
   ssr: false,
@@ -17,12 +15,6 @@ const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
     />
   ),
 });
-
-const HERO_PILLARS = [
-  { value: "Berbasis Akun", label: "Kelola lewat browser" },
-  { value: "SSL Gratis", label: "Aktif otomatis" },
-  { value: "Backup Mingguan", label: "Otomatis & terjadwal" },
-] as const;
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -87,19 +79,19 @@ export function Hero() {
         <div className="relative w-full h-full">
           <LiquidChrome
             color="#ffffff"
-            speed={0.2}
-            amplitude={0.3}
-            detail={4}
-            thickness={1}
+            speed={0.14}
+            amplitude={0.34}
+            detail={5}
+            thickness={1.15}
             interactive
-            frequencyX={3}
-            frequencyY={3}
-            depth={1}
-            roughness={0.3}
-            exposure={1}
-            rippleStrength={1}
-            rippleSize={1}
-            tilt={1}
+            frequencyX={2.8}
+            frequencyY={2.8}
+            depth={1.2}
+            roughness={0.18}
+            exposure={1.08}
+            rippleStrength={1.25}
+            rippleSize={1.1}
+            tilt={1.2}
             intro
             lightMode={false}
           />
@@ -109,7 +101,7 @@ export function Hero() {
       {/* Top left open for Navbar refraction; subtle side fades, center contrast scrim & tall bottom melt */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.74)_0%,rgba(5,5,5,0.36)_52%,rgba(5,5,5,0.78)_100%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.68)_0%,rgba(5,5,5,0.28)_52%,rgba(5,5,5,0.72)_100%)]"
       />
       <div
         aria-hidden="true"
@@ -176,46 +168,6 @@ export function Hero() {
           trigger="load"
           className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl justify-center text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]"
         />
-
-        <div className="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs w-full sm:w-auto">
-          <a
-            href="#hosting"
-            className="group min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-DEFAULT btn-liquid-primary px-gutter-lg py-3 font-label text-label-lg active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
-          >
-            <span>Lihat Paket Hosting</span>
-            <ArrowRight
-              className="w-4 h-4 shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </a>
-
-          <a
-            href="#fitur"
-            className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-DEFAULT btn-liquid-glass px-gutter-lg py-3 font-label text-label-lg active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
-          >
-            <span>Pelajari Fitur</span>
-          </a>
-        </div>
-
-        <SpotlightCard
-          as="div"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-gutter-lg rounded-2xl liquid-glass-card bg-[#050505]/55 backdrop-blur-2xl shadow-[inset_0_0_28px_0_rgba(255,255,255,0.04),0_22px_52px_-20px_rgba(0,0,0,0.92)] p-5 sm:px-7 sm:py-5 mt-2 w-full max-w-2xl"
-        >
-          {HERO_PILLARS.map((item) => (
-            <div
-              key={item.label}
-              className="relative z-10 flex flex-col items-center gap-0.5"
-            >
-              <span className="font-headline text-title-md text-white">
-                {item.value}
-              </span>
-              <span className="font-body text-body-sm text-[#A1A1AA]">
-                {item.label}
-              </span>
-            </div>
-          ))}
-        </SpotlightCard>
       </div>
     </section>
   );

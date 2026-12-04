@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { HOSTING_PLANS, type HostingPlan } from "@/data/yihosting";
 import AnimatedContent from "./AnimatedContent";
+import Magnet from "./Magnet";
 import PixelCard from "./PixelCard";
 
 interface PricingSectionProps {
@@ -181,17 +182,25 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlan(plan)}
-                      className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        isRecommended
-                          ? "btn-liquid-primary"
-                          : "btn-liquid-glass"
-                      }`}
+                    <Magnet
+                      padding={36}
+                      magnetStrength={5}
+                      maxOffset={8}
+                      wrapperClassName="w-full"
+                      innerClassName="w-full"
                     >
-                      {plan.ctaLabel}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlan(plan)}
+                        className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                          isRecommended
+                            ? "btn-liquid-primary"
+                            : "btn-liquid-glass"
+                        }`}
+                      >
+                        {plan.ctaLabel}
+                      </button>
+                    </Magnet>
                   </article>
                 </PixelCard>
               </div>

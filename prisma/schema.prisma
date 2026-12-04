@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum DomainMode {
+  EXISTING
+  GUIDANCE
+  LATER
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  fullName    String   @map("full_name") @db.VarChar(100)
+  email       String   @unique @db.VarChar(254)
+  whatsapp    String   @db.VarChar(20)
+  countryCode String   @default("ID") @map("country_code") @db.VarChar(2)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@map("customers")
+}
+
+model HostingPlan {
+  id        String   @id @db.VarChar(32)
+  name      String   @db.VarChar(64)
+  priceIdr  Int      @map("price_idr")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@index([isActive])
+  @@map("hosting_plans")
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique @map("order_number") @db.VarChar(32)
+  idempotencyKey    String      @unique @map("idempotency_key") @db.VarChar(128)
+  accessTokenHash   String      @map("access_token_hash") @db.Char(64)
+  customerId        String      @map("customer_id")
+  planId            String      @map("plan_id") @db.VarChar(32)
+  domainMode        DomainMode  @map("domain_mode")
+  domainName        String?     @map("domain_name") @db.VarChar(253)
+  websiteName       String      @map("website_name") @db.VarChar(80)
+  hostingUsername   String      @map("hosting_username") @db.VarChar(32)
+  appType           String?     @map("app_type") @db.VarChar(32)
+  durationMonths    Int?        @map("duration_months")
+  subtotalIdr       Int         @map("subtotal_idr")
+  additionalFeeIdr  Int         @default(0) @map("additional_fee_idr")
+  totalIdr          Int         @map("total_idr")
+  status            OrderStatus @default(PENDING_PAYMENT)
+  acceptedTermsAt   DateTime    @map("accepted_terms_at")
+  acceptedPrivacyAt DateTime    @map("accepted_privacy_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  customer Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plan     HostingPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  logs     OrderLog[]
+
+  @@index([customerId])
+  @@index([planId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderLog {
+  id             String       @id @default(cuid())
+  orderId        String       @map("order_id")
+  eventType      String       @map("event_type") @db.VarChar(64)
+  previousStatus OrderStatus? @map("previous_status")
+  nextStatus     OrderStatus  @map("next_status")
+  metadata       Json?
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([createdAt])
+  @@map("order_logs")
+}

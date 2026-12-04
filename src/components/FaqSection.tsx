@@ -44,7 +44,16 @@ export function FaqSection() {
           </div>
         </AnimatedContent>
 
-        <div className="flex flex-col gap-3">
+        <AnimatedContent
+          distance={40}
+          direction="vertical"
+          duration={0.7}
+          ease="power3.out"
+          blur={3}
+          stagger={0.05}
+          threshold={0.1}
+          className="flex flex-col gap-3"
+        >
           {FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
@@ -118,7 +127,7 @@ export function FaqSection() {
               </div>
             );
           })}
-        </div>
+        </AnimatedContent>
       </div>
     </section>
   );

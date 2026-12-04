@@ -67,15 +67,19 @@ export function TechStackStrip() {
             logos={techLogos}
             speed={64}
             direction="left"
-            logoHeight={40}
+            logoHeight={42}
             gap={64}
             hoverSpeed={0}
             scaleOnHover
+            magnify={0.35}
+            muted={0.45}
+            labels="hover"
+            draggable
+            scrollBoost={0.25}
             fadeOut
-            fadeOutColor="#050505"
-            fadeOutWidth={0.12}
+            fadeOutWidth={0.14}
             ariaLabel="Teknologi yang didukung YiHosting"
-            className="text-zinc-400"
+            className="text-zinc-300"
           />
         </div>
       </AnimatedContent>

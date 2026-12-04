@@ -484,3 +484,39 @@
   color: #050505;
   box-shadow: 0 10px 24px -10px rgba(255, 255, 255, 0.35);
 }
+
+/* OrderModal Compact Monochrome Stepper (allows GlideSelect menus to overflow cleanly) */
+.stepper.yihosting-order-stepper {
+  --stepper-well: rgba(255, 255, 255, 0.04);
+  --stepper-tile: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  --stepper-tile-edge: transparent;
+  --stepper-tile-highlight: transparent;
+  --stepper-tile-shadow: 0 6px 16px -8px rgba(255, 255, 255, 0.18);
+  --stepper-ink: #ffffff;
+  --stepper-muted: #a1a1aa;
+  --stepper-faint: rgba(255, 255, 255, 0.18);
+  --stepper-solid: #ffffff;
+  --stepper-solid-ink: #050505;
+  --stepper-hover-fill: rgba(255, 255, 255, 0.05);
+}
+
+.stepper.yihosting-order-stepper .stepper__body {
+  padding: 16px 0 0;
+}
+
+.stepper.yihosting-order-stepper .stepper__viewport {
+  margin: 0;
+  overflow: visible;
+}
+
+.stepper.yihosting-order-stepper .stepper__pane {
+  padding: 0;
+}
+
+.stepper.yihosting-order-stepper .stepper__glider {
+  box-shadow: var(--stepper-tile-shadow);
+}

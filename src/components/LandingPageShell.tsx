@@ -5,10 +5,10 @@ import type { HostingPlan } from "@/data/yihosting";
 import { BentoFeatures } from "./BentoFeatures";
 import { DetailedFeatures } from "./DetailedFeatures";
 import { FaqSection } from "./FaqSection";
+import { FloatingSideRail } from "./FloatingSideRail";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
-import { Navbar } from "./Navbar";
 import { OrderModal } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
 import { TechStackStrip } from "./TechStackStrip";
@@ -29,7 +29,7 @@ export function LandingPageShell() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip flex flex-col bg-[#050505] text-white">
-      <Navbar />
+      <FloatingSideRail />
 
       <main id="main-content" className="flex-1 flex flex-col">
         <Hero />
