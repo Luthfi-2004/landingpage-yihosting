@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2, X } from "lucide-react";
 import {
   DEPLOY_ADDON,
+  PAYMENT_METHODS,
   PRICING_TIERS,
   type BillingCycle,
+  type PaymentCategory,
   type PricingTier,
 } from "@/data/yihosting";
 
@@ -18,12 +21,15 @@ interface OrderModalProps {
   onClose: () => void;
 }
 
-const PAYMENT_OPTIONS = [
-  "QRIS (Otomatis)",
-  "Virtual Account (BCA / Mandiri / BNI / BRI)",
-  "Dompet Digital (GoPay / DANA / OVO / ShopeePay)",
-  "Kartu Kredit / Debit (Visa / Mastercard / JCB)",
-] as const;
+const PAYMENT_OPTIONS: ReadonlyArray<{
+  category: PaymentCategory;
+  label: string;
+}> = [
+  { category: "qris", label: "QRIS (Otomatis)" },
+  { category: "va", label: "Virtual Account (BCA / Mandiri / BNI / BRI)" },
+  { category: "ewallet", label: "Dompet Digital (GoPay / DANA / OVO / ShopeePay)" },
+  { category: "card", label: "Kartu Kredit / Debit (Visa / Mastercard / JCB)" },
+];
 
 function formatRupiah(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
@@ -42,7 +48,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
   const [fullName, setFullName] = useState("");
   const [contact, setContact] = useState("");
   const [projectNote, setProjectNote] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_OPTIONS[0]);
+  const [paymentCategory, setPaymentCategory] = useState<PaymentCategory>("qris");
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [orderCode, setOrderCode] = useState("");
@@ -66,7 +72,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
     if (panelRef.current) panelRef.current.dataset.open = "false";
     closeTimerRef.current = window.setTimeout(() => {
       onClose();
-    }, 200);
+    }, 240);
   }, [onClose]);
 
   useEffect(() => {
@@ -105,6 +111,11 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
   const totalAmount = isDeployOnly
     ? DEPLOY_ADDON.numericPrice
     : tierPrice + (includeDeploy ? DEPLOY_ADDON.numericPrice : 0);
+  const selectedPaymentOption =
+    PAYMENT_OPTIONS.find((item) => item.category === paymentCategory) ?? PAYMENT_OPTIONS[0];
+  const matchingLogos = PAYMENT_METHODS.filter(
+    (item) => item.category === paymentCategory
+  );
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -130,7 +141,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
       const code = `YI-${Math.floor(100000 + Math.random() * 900000)}`;
       setOrderCode(code);
       setStatus("success");
-    }, 500);
+    }, 450);
   };
 
   return (
@@ -140,7 +151,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
       aria-modal="true"
       aria-labelledby="order-modal-title"
       data-open="false"
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/75 backdrop-blur-sm overflow-y-auto opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-200 ease-out motion-reduce:transition-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-[#050505]/85 backdrop-blur-md overflow-y-auto opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-250 ease-out motion-reduce:transition-none"
       onClick={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}
@@ -148,17 +159,23 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
       <div
         ref={panelRef}
         data-open="false"
-        className="bg-[#09090B]/95 backdrop-blur-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_64px_rgba(0,0,0,0.6)] w-full max-w-lg rounded-3xl p-gutter-lg sm:p-gutter-xl text-on-surface relative my-auto opacity-0 scale-[0.97] translate-y-2 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-[#09090B]/85 backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3),0_32px_80px_-20px_rgba(0,0,0,0.95)] p-gutter-lg sm:p-gutter-xl text-white relative my-auto opacity-0 scale-95 translate-y-3 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
       >
-        <div className="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-on-surface/10">
+        {/* Subtle top liquid silver sheen inside modal */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-36 rounded-full bg-zinc-300/12 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-white/10">
           <div>
-            <h2 id="order-modal-title" className="font-headline text-headline-sm text-on-surface">
-              {isDeployOnly ? "Pesan Jasa Bantu Deploy" : `Pesan ${activeTier.name}`}
+            <h2 id="order-modal-title" className="font-headline text-title-lg text-liquid-chrome">
+              {isDeployOnly ? "Jasa Bantu Deploy & Konsultasi" : `Pesan ${activeTier.name}`}
             </h2>
-            <p className="font-body text-body-sm text-on-surface-variant mt-1">
+            <p className="font-body text-body-sm text-[#A1A1AA] mt-1">
               {isDeployOnly
-                ? "Isi detail aplikasi agar tim engineer YiHosting bisa segera memproses deploy."
-                : "Lengkapi data pemesan untuk aktivasi layanan Cloud Hosting & VPS YiHosting."}
+                ? "Kirim kontak aktif agar tim kami bantu setup sampai online."
+                : "Lengkapi data pemesan untuk aktivasi layanan YiHosting."}
             </p>
           </div>
 
@@ -166,25 +183,24 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
             type="button"
             aria-label="Tutup jendela pemesanan"
             onClick={requestClose}
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full bg-on-surface/5 border border-on-surface/10 text-on-surface-variant hover:text-on-surface hover:bg-on-surface/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT btn-liquid-glass text-[#E4E4E7] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
         {status === "success" ? (
-          <div className="pt-gutter-lg flex flex-col gap-gutter-md">
-            <div className="rounded-lg bg-success/15 border border-success/30 p-gutter-md flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="relative z-10 pt-gutter-lg flex flex-col gap-gutter-md">
+            <div className="rounded-xl bg-white/[0.03] backdrop-blur-md border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)] p-gutter-md flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-white shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <div className="flex flex-col gap-1">
-                <p className="font-title text-title-md text-on-surface">
-                  Permintaan Pesanan Tercatat ({orderCode})
+                <p className="font-title text-title-md text-white">
+                  Permintaan Tercatat ({orderCode})
                 </p>
-                <p className="font-body text-body-sm text-on-surface-variant">
-                  Ringkasan tagihan sebesar{" "}
-                  <span className="font-mono text-on-surface">{formatRupiah(totalAmount)}</span>{" "}
-                  via {paymentMethod} siap dikirim ke {contact}. Ini adalah simulasi checkout
-                  pratinjau landing page.
+                <p className="font-body text-body-sm text-[#A1A1AA]">
+                  Ringkasan tagihan{" "}
+                  <span className="font-mono text-white">{formatRupiah(totalAmount)}</span>{" "}
+                  via {selectedPaymentOption.label} siap dikirim ke {contact}. (Simulasi checkout pratinjau.)
                 </p>
               </div>
             </div>
@@ -192,27 +208,33 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
             <button
               type="button"
               onClick={requestClose}
-              className="min-h-[48px] w-full rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="min-h-[48px] w-full rounded-DEFAULT btn-liquid-primary active:scale-[0.98] font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               Selesai
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="pt-gutter-lg flex flex-col gap-gutter-md" noValidate>
+          <form onSubmit={handleSubmit} className="relative z-10 pt-gutter-lg flex flex-col gap-gutter-md pb-2" noValidate>
             {!isDeployOnly && (
-              <div className="rounded-lg bg-surface-container/80 border border-on-surface/10 p-gutter-md flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-label text-label-md text-on-surface">
+              <div className="rounded-xl bg-white/[0.03] backdrop-blur-md border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65),inset_0_-1px_0_rgba(255,255,255,0.08)] p-gutter-md flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-label text-label-lg text-white">
                     Siklus Penagihan
                   </span>
-                  <div className="inline-flex rounded-full bg-on-surface/5 p-1 border border-on-surface/10">
+                  <div className="relative grid grid-cols-2 rounded-full bg-white/[0.04] p-1 border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-b from-white via-[#F4F4F5] to-[#D4D4D8] shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_4px_14px_-4px_rgba(255,255,255,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                        cycle === "quarterly" ? "translate-x-full" : "translate-x-0"
+                      }`}
+                    />
                     <button
                       type="button"
                       onClick={() => setCycle("monthly")}
-                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm active:scale-[0.98] transition-all ${
+                      className={`relative z-10 min-h-[44px] px-3.5 rounded-full font-label text-label-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                         cycle === "monthly"
-                          ? "bg-primary text-on-primary"
-                          : "text-on-surface-variant hover:text-on-surface"
+                          ? "text-black"
+                          : "text-[#A1A1AA] hover:text-white"
                       }`}
                     >
                       Bulanan
@@ -220,10 +242,10 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                     <button
                       type="button"
                       onClick={() => setCycle("quarterly")}
-                      className={`min-h-[36px] px-3 rounded-full font-label text-label-sm active:scale-[0.98] transition-all ${
+                      className={`relative z-10 min-h-[44px] px-3.5 rounded-full font-label text-label-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                         cycle === "quarterly"
-                          ? "bg-primary text-on-primary"
-                          : "text-on-surface-variant hover:text-on-surface"
+                          ? "text-black"
+                          : "text-[#A1A1AA] hover:text-white"
                       }`}
                     >
                       3 Bulan
@@ -231,19 +253,19 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                   </div>
                 </div>
 
-                <label className="flex items-center justify-between gap-3 pt-2 border-t border-on-surface/10 cursor-pointer min-h-[44px]">
+                <label className="flex items-center justify-between gap-3 pt-2 border-t border-white/10 cursor-pointer min-h-[44px]">
                   <span className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={includeDeploy}
                       onChange={(event) => setIncludeDeploy(event.target.checked)}
-                      className="w-4 h-4 rounded-sm accent-primary"
+                      className="w-4 h-4 rounded-sm accent-white"
                     />
-                    <span className="font-body text-body-sm text-on-surface">
+                    <span className="font-body text-body-sm text-white">
                       Tambah Jasa Bantu Deploy
                     </span>
                   </span>
-                  <span className="font-mono text-mono-sm text-secondary">
+                  <span className="font-mono text-mono-sm text-[#E4E4E7]">
                     +{DEPLOY_ADDON.price}
                   </span>
                 </label>
@@ -251,7 +273,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
             )}
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="order-name" className="font-label text-label-md text-on-surface">
+              <label htmlFor="order-name" className="font-label text-label-lg text-white">
                 Nama Lengkap
               </label>
               <input
@@ -260,12 +282,12 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
                 placeholder="Nama Anda"
-                className="min-h-[44px] px-3.5 rounded-DEFAULT bg-surface-container border border-outline text-on-surface placeholder:text-on-surface-variant/70 font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="input-recessed-glass min-h-[44px] px-3.5 rounded-DEFAULT bg-white/[0.03] border border-white/10 backdrop-blur-md text-white placeholder:text-[#A1A1AA] font-body text-body-md scroll-mb-24 focus:border-white/40 focus:ring-2 focus:ring-white/15"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="order-contact" className="font-label text-label-md text-on-surface">
+              <label htmlFor="order-contact" className="font-label text-label-lg text-white">
                 Email atau WhatsApp Aktif
               </label>
               <input
@@ -274,30 +296,55 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                 value={contact}
                 onChange={(event) => setContact(event.target.value)}
                 placeholder="email@example.com atau 08xxxxxxxxxx"
-                className="min-h-[44px] px-3.5 rounded-DEFAULT bg-surface-container border border-outline text-on-surface placeholder:text-on-surface-variant/70 font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="input-recessed-glass min-h-[44px] px-3.5 rounded-DEFAULT bg-white/[0.03] border border-white/10 backdrop-blur-md text-white placeholder:text-[#A1A1AA] font-body text-body-md scroll-mb-24 focus:border-white/40 focus:ring-2 focus:ring-white/15"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="order-payment" className="font-label text-label-md text-on-surface">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="order-payment" className="font-label text-label-lg text-white">
                 Metode Pembayaran
               </label>
               <select
                 id="order-payment"
-                value={paymentMethod}
-                onChange={(event) => setPaymentMethod(event.target.value)}
-                className="min-h-[44px] px-3.5 rounded-DEFAULT bg-surface-container border border-outline text-on-surface font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                value={paymentCategory}
+                onChange={(event) =>
+                  setPaymentCategory(event.target.value as PaymentCategory)
+                }
+                className="input-recessed-glass min-h-[44px] px-3.5 rounded-DEFAULT bg-white/[0.03] border border-white/10 backdrop-blur-md text-white font-body text-body-md scroll-mb-24 focus:border-white/40 focus:ring-2 focus:ring-white/15"
               >
                 {PAYMENT_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="bg-surface-container text-on-surface">
-                    {option}
+                  <option
+                    key={option.category}
+                    value={option.category}
+                    className="bg-[#09090B] text-white"
+                  >
+                    {option.label}
                   </option>
                 ))}
               </select>
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {matchingLogos.map((method) => (
+                  <span
+                    key={method.id}
+                    title={method.name}
+                    className="h-9 min-w-[64px] rounded-lg border border-white/15 bg-white/[0.03] backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] px-2.5 flex items-center justify-center"
+                  >
+                    <Image
+                      src={method.src}
+                      alt={method.name}
+                      width={method.width}
+                      height={method.height}
+                      unoptimized
+                      className={`${method.heightClass} w-auto max-w-full object-contain grayscale invert brightness-110 opacity-90`}
+                    />
+                  </span>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="order-note" className="font-label text-label-md text-on-surface">
+              <label htmlFor="order-note" className="font-label text-label-lg text-white">
                 Catatan Proyek (Opsional)
               </label>
               <textarea
@@ -305,27 +352,30 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
                 rows={2}
                 value={projectNote}
                 onChange={(event) => setProjectNote(event.target.value)}
-                placeholder="Contoh: Laravel 11 + MySQL atau domain tugasakhir.my.id"
-                className="p-3.5 rounded-DEFAULT bg-surface-container border border-outline text-on-surface placeholder:text-on-surface-variant/70 font-body text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                placeholder="Contoh: Laravel 11 + MariaDB atau domain proyekku.id"
+                className="input-recessed-glass p-3.5 rounded-DEFAULT bg-white/[0.03] border border-white/10 backdrop-blur-md text-white placeholder:text-[#A1A1AA] font-body text-body-md scroll-mb-24 focus:border-white/40 focus:ring-2 focus:ring-white/15"
               />
             </div>
 
             {status === "error" && (
               <div
                 role="alert"
-                className="rounded-DEFAULT bg-error/15 border border-error/40 px-3.5 py-2.5 flex items-center gap-2 text-on-surface"
+                className="rounded-DEFAULT bg-white/[0.05] backdrop-blur-md border border-white/20 px-3.5 py-2.5 flex items-center gap-2 text-white"
               >
-                <AlertCircle className="w-4 h-4 text-error shrink-0" aria-hidden="true" />
+                <AlertCircle className="w-4 h-4 text-[#E4E4E7] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-body text-body-sm">{errorMessage}</span>
               </div>
             )}
 
-            <div className="pt-2 border-t border-on-surface/10 flex items-center justify-between gap-gutter-md">
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-gutter-md">
               <div className="flex flex-col">
-                <span className="font-label text-label-sm text-on-surface-variant">
+                <span className="font-label text-label-sm text-[#A1A1AA]">
                   Total Tagihan
                 </span>
-                <span className="font-mono text-headline-sm text-on-surface tabular-nums">
+                <span
+                  key={`${totalAmount}-${cycle}-${String(includeDeploy)}`}
+                  className="animate-price-fluid font-mono text-headline-sm text-white tabular-nums"
+                >
                   {formatRupiah(totalAmount)}
                 </span>
               </div>
@@ -333,12 +383,12 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="min-h-[48px] px-6 py-3 rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="min-h-[48px] px-6 py-3 rounded-DEFAULT btn-liquid-primary active:scale-[0.98] disabled:opacity-70 inline-flex items-center justify-center gap-2 font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {status === "loading" && (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{status === "loading" ? "Memproses..." : "Buat Ringkasan Pesanan"}</span>
+                <span>{status === "loading" ? "Memproses..." : "Lanjut ke Pembayaran"}</span>
               </button>
             </div>
           </form>

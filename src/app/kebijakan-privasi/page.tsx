@@ -4,60 +4,60 @@ import { BrandMark } from "@/components/BrandMark";
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] px-gutter-md md:px-page-margin py-12 md:py-16">
+    <div className="min-h-screen bg-[#050505] text-white px-gutter-md md:px-page-margin py-12 md:py-16">
       <div className="max-w-3xl mx-auto flex flex-col gap-gutter-lg">
-        <header className="flex items-center justify-between gap-4 pb-gutter-md border-b border-[#E2E8F0]">
+        <header className="flex items-center justify-between gap-4 pb-gutter-md border-b border-[#262626]">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-sm"
+            className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
           >
             <BrandMark />
-            <span className="font-headline text-title-lg text-[#0F172A]">
+            <span className="font-headline text-title-lg text-white">
               YiHosting
             </span>
           </Link>
 
           <Link
             href="/"
-            className="bg-[#F8FAFC] border border-[#E2E8F0] inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full font-label text-label-md text-[#0F172A] hover:bg-[#F1F5F9] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="btn-liquid-glass inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full font-label text-label-md text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Kembali ke Beranda</span>
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>Kembali</span>
           </Link>
         </header>
 
-        <main className="apple-card-slate rounded-3xl p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
-          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-[#0F172A]">
+        <main className="rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
+          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
             Kebijakan Privasi YiHosting
           </h1>
-          <p className="font-body text-body-md text-[#475569]">
-            YiHosting menghormati privasi data akun, konfigurasi server, dan file aplikasi milik setiap mahasiswa maupun developer yang menggunakan layanan kami.
+          <p className="font-body text-body-md text-[#A1A1AA]">
+            YiHosting menjaga privasi data akun, konfigurasi server, dan file proyek setiap pengguna.
           </p>
 
           <section className="flex flex-col gap-2 pt-2">
-            <h2 className="font-title text-title-lg text-[#0F172A]">
-              1. Data yang Kami Kumpulkan
+            <h2 className="font-title text-title-lg text-white">
+              1. Data yang Dikumpulkan
             </h2>
-            <p className="font-body text-body-md text-[#475569]">
-              Kami hanya mengumpulkan informasi yang dibutuhkan untuk aktivasi akun dan tagihan, seperti nama lengkap, alamat email atau kontak WhatsApp aktif, serta catatan teknis yang Anda kirim saat memesan layanan.
+            <p className="font-body text-body-md text-[#A1A1AA]">
+              Kami hanya menyimpan data yang dibutuhkan untuk aktivasi server dan tagihan, termasuk nama, kontak aktif, serta catatan deploy saat pemesanan.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="font-title text-title-lg text-[#0F172A]">
-              2. Keamanan Data Aplikasi &amp; Server
+            <h2 className="font-title text-title-lg text-white">
+              2. Keamanan File &amp; Database
             </h2>
-            <p className="font-body text-body-md text-[#475569]">
-              File proyek, database MySQL, dan variabel lingkungan di server pengguna tidak dibagikan kepada pihak ketiga. Akses teknis oleh tim support hanya dilakukan atas izin pengguna saat menangani tiket bantuan atau Jasa Bantu Deploy.
+            <p className="font-body text-body-md text-[#A1A1AA]">
+              Source code, database MariaDB, dan file .env tidak dibagikan ke pihak ketiga. Tim teknis hanya mengakses akun atas izin pengguna saat menangani bantuan deploy atau tiket support.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="font-title text-title-lg text-[#0F172A]">
+            <h2 className="font-title text-title-lg text-white">
               3. Penghapusan Data
             </h2>
-            <p className="font-body text-body-md text-[#475569]">
-              Pengguna dapat meminta penghapusan akun beserta data server terkait setelah layanan berhenti digunakan.
+            <p className="font-body text-body-md text-[#A1A1AA]">
+              Pengguna dapat meminta penghapusan akun dan data server terkait setelah layanan dihentikan.
             </p>
           </section>
         </main>

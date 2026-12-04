@@ -3,19 +3,13 @@
 import { useState } from "react";
 import type { BillingCycle, PricingTier } from "@/data/yihosting";
 import { BentoFeatures } from "./BentoFeatures";
-import { BottomCTA } from "./BottomCTA";
-import { ComparisonTable } from "./ComparisonTable";
-import { FAQ } from "./FAQ";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { LoginModal } from "./LoginModal";
 import { Navbar } from "./Navbar";
 import { OrderModal, type OrderTarget } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
-import { SecurityShowcase } from "./SecurityShowcase";
 import { TechStackStrip } from "./TechStackStrip";
-import { UseCases } from "./UseCases";
-import { WhyYipanel } from "./WhyYipanel";
 
 export function LandingPageShell() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
@@ -31,10 +25,10 @@ export function LandingPageShell() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip flex flex-col">
+    <div className="relative min-h-screen w-full overflow-x-clip flex flex-col bg-[#050505] text-white">
       <Navbar onOpenLogin={() => setLoginOpen(true)} />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 flex flex-col">
         <Hero />
         <PricingSection
           billingCycle={billingCycle}
@@ -43,16 +37,10 @@ export function LandingPageShell() {
           onSelectDeployAddon={handleSelectDeployAddon}
         />
         <TechStackStrip />
-        <SecurityShowcase />
         <BentoFeatures />
-        <ComparisonTable />
-        <WhyYipanel />
-        <UseCases />
-        <FAQ />
-        <BottomCTA />
       </main>
 
-      <Footer />
+      <Footer onOpenDeploy={handleSelectDeployAddon} />
 
       {orderTarget && (
         <OrderModal
