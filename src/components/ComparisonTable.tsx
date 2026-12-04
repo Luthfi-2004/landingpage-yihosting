@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Minus } from "lucide-react";
 import { COMPARISON_ROWS, type ComparisonRow } from "@/data/yihosting";
+import { LicenseSavingsCalculator } from "./LicenseSavingsCalculator";
 import { Reveal } from "./Reveal";
 
 function getToneClass(tone?: ComparisonRow["yihostingTone"]) {
@@ -42,14 +43,18 @@ export function ComparisonTable() {
     >
       <div className="max-w-6xl mx-auto flex flex-col gap-gutter-xl">
         <Reveal delay={0}>
-          <div className="text-center flex flex-col items-center gap-gutter-sm max-w-2xl mx-auto">
+          <div className="flex flex-col items-start gap-gutter-sm max-w-2xl text-left">
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
-              Bandingkan YiHosting dengan Hosting Konvensional
+              YiHosting (YiPanel Rp 0) vs Hosting Konvensional + cPanel
             </h2>
             <p className="font-body text-body-md md:text-body-lg text-[#A1A1AA] text-pretty">
-              Lihat selisih efisiensi biaya, alokasi RAM, dan kecepatan NVMe Gen4 sebelum memilih layanan server.
+              Bandingkan langsung pengeluaran tahunan lisensi panel, kebijakan harga renewal, dan isolasi resource sebelum memutuskan pindah server.
             </p>
           </div>
+        </Reveal>
+
+        <Reveal delay={40}>
+          <LicenseSavingsCalculator />
         </Reveal>
 
         {/* Mobile (<640px: 1 col) and Tablet (640px-1023px: 2 col) paired cards */}
@@ -176,7 +181,7 @@ export function ComparisonTable() {
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.1] min-h-[60px]">
                 <div className="flex flex-col gap-0.5">
                   <span className="font-label text-label-sm text-[#38BDF8]">
-                    NVMe Gen4 &amp; Resource Utuh
+                    YiPanel Rp 0 · Isolasi Cgroup v2
                   </span>
                   <h3 className="font-headline text-title-lg text-white">
                     YiHosting (Cloud &amp; VPS)

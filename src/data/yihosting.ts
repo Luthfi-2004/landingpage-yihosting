@@ -50,17 +50,35 @@ export interface TechStackItem {
 export interface WhyNodeItem {
   title: string;
   spec: string;
-  imageSrc: string;
-  imageAlt: string;
-  imageWidth: number;
-  imageHeight: number;
+  iconName: "globe" | "shield" | "hard-drive" | "cpu";
   highlighted?: boolean;
 }
 
 export interface WhyFeatureItem {
   title: string;
+  metric: string;
   description: string;
   iconName: "gauge" | "layout-grid" | "zap" | "shield-check";
+}
+
+export interface LatencyNodeOption {
+  id: "jakarta" | "singapore";
+  code: string;
+  city: string;
+  network: string;
+  baseMs: number;
+  jitterSpread: number;
+  slaTarget: string;
+}
+
+export interface LicenseCalculatorPreset {
+  sites: 1 | 5 | 15 | 30;
+  label: string;
+  yihostingPlanName: string;
+  yihostingMonthly: number;
+  cpanelTierName: string;
+  cpanelServerMonthly: number;
+  cpanelLicenseMonthly: number;
 }
 
 export interface SecurityFeatureTab {
@@ -130,14 +148,14 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Ambil Paket Mahasiswa 3 Bulan",
     },
     serverSpecs: [
-      "1 vCPU High-Freq",
+      "1 vCPU Dedicated (Cgroup v2)",
       "1 GB RAM DDR5",
-      "20 GB NVMe SSD",
-      "Bandwidth Unmetered",
+      "20 GB NVMe Gen4 (250.000 Inode)",
+      "PHP 8.3, Node.js 22 & Python 3.12",
     ],
     includedBonuses: [
-      "Gratis Sertifikat SSL Otomatis",
-      "Akses Penuh Database & File",
+      "YiPanel (Rp 0 Lisensi) & SSL Otomatis",
+      "Harga Perpanjangan Flat (Tetap)",
     ],
   },
   {
@@ -163,20 +181,20 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Ambil Promo 3 Bulan",
     },
     serverSpecs: [
-      "2 vCPU High-Freq",
+      "2 vCPU Dedicated (Cgroup v2)",
       "2 GB RAM DDR5",
-      "40 GB NVMe SSD",
-      "Bandwidth Unmetered",
+      "40 GB NVMe Gen4 (350.000 Inode)",
+      "PHP 8.3, Node.js 22, Python 3.12 & Docker",
     ],
     includedBonuses: [
-      "Gratis Sertifikat SSL & Auto Backup",
-      "Akses Penuh Database, SSH & File",
+      "YiPanel (Rp 0 Lisensi) & Auto-Backup",
+      "Akses SSH, Database MariaDB 11 & SSL",
     ],
   },
   {
     id: "pro",
     name: "Paket Pro / Startup",
-    tagline: "Resource lega buat aplikasi ramai dan tim kecil",
+    tagline: "Isolasi CPU & RAM lega untuk aplikasi trafik aktif dan tim kecil",
     monthly: {
       price: "Rp 150.000",
       numericPrice: 150000,
@@ -194,14 +212,14 @@ export const PRICING_TIERS: PricingTier[] = [
       ctaLabel: "Ambil Paket Pro 3 Bulan",
     },
     serverSpecs: [
-      "4 vCPU High-Freq",
+      "4 vCPU Dedicated (Cgroup v2)",
       "4 GB RAM DDR5",
-      "80 GB NVMe SSD",
-      "Bandwidth Unmetered",
+      "80 GB NVMe Gen4 (500.000 Inode)",
+      "Full Stack + Docker + SSH Root/Sudo",
     ],
     includedBonuses: [
-      "Garansi Uptime 99.9% & SSL Gratis",
-      "Prioritas Support Teknis 24/7",
+      "Target SLA Uptime 99.99% & Auto-Backup",
+      "YiPanel (Rp 0 Lisensi) & Support Teknis 24/7",
     ],
   },
 ];
@@ -231,65 +249,117 @@ export const TECH_STACKS: TechStackItem[] = [
   { id: "nginx", name: "Nginx", brandColor: "#009639" },
 ];
 
+export const LATENCY_NODES: LatencyNodeOption[] = [
+  {
+    id: "jakarta",
+    code: "ID-JKT-01",
+    city: "Jakarta",
+    network: "IIX / OpenIXP (Domestik Indonesia)",
+    baseMs: 11,
+    jitterSpread: 4,
+    slaTarget: "99.99%",
+  },
+  {
+    id: "singapore",
+    code: "SG-SIN-01",
+    city: "Singapore",
+    network: "Equinix SG (Regional Asia Tenggara)",
+    baseMs: 26,
+    jitterSpread: 5,
+    slaTarget: "99.99%",
+  },
+];
+
+export const LICENSE_CALCULATOR_PRESETS: LicenseCalculatorPreset[] = [
+  {
+    sites: 1,
+    label: "1 Website",
+    yihostingPlanName: "Paket Mahasiswa + YiPanel",
+    yihostingMonthly: 50000,
+    cpanelTierName: "cPanel Solo (1 Akun)",
+    cpanelServerMonthly: 120000,
+    cpanelLicenseMonthly: 285000,
+  },
+  {
+    sites: 5,
+    label: "5 Website",
+    yihostingPlanName: "Paket Developer + YiPanel",
+    yihostingMonthly: 75000,
+    cpanelTierName: "cPanel Admin (5 Akun)",
+    cpanelServerMonthly: 180000,
+    cpanelLicenseMonthly: 480000,
+  },
+  {
+    sites: 15,
+    label: "15 Website",
+    yihostingPlanName: "Paket Pro + YiPanel",
+    yihostingMonthly: 150000,
+    cpanelTierName: "cPanel Pro (30 Akun)",
+    cpanelServerMonthly: 280000,
+    cpanelLicenseMonthly: 685000,
+  },
+  {
+    sites: 30,
+    label: "30 Website",
+    yihostingPlanName: "2x Node Pro + YiPanel",
+    yihostingMonthly: 300000,
+    cpanelTierName: "cPanel Pro (30 Akun)",
+    cpanelServerMonthly: 450000,
+    cpanelLicenseMonthly: 685000,
+  },
+];
+
 export const ARCHITECTURE_NODES: WhyNodeItem[] = [
   {
-    title: "User",
-    spec: "HTTPS / TLS 1.3",
-    imageSrc: "/images/node-user-3d.png",
-    imageAlt: "Ilustrasi 3D akses pengguna ke server YiHosting",
-    imageWidth: 2048,
-    imageHeight: 2048,
+    title: "Pengunjung",
+    spec: "HTTPS TLS 1.3",
+    iconName: "globe",
   },
   {
-    title: "Anti-DDoS",
-    spec: "Filter L3/L4/L7",
-    imageSrc: "/images/node-ddos-3d.png",
-    imageAlt: "Ilustrasi 3D perlindungan Anti-DDoS YiHosting",
-    imageWidth: 2048,
-    imageHeight: 2048,
+    title: "Edge Filter",
+    spec: "NFTables L3/L4/L7",
+    iconName: "shield",
   },
   {
-    title: "NVMe Server",
-    spec: "NVMe Gen4 & DDR5",
-    imageSrc: "/images/node-yipanel-3d.png",
-    imageAlt: "Ilustrasi 3D NVMe Server YiHosting",
-    imageWidth: 2048,
-    imageHeight: 2048,
+    title: "Node NVMe Gen4",
+    spec: "I/O hingga 3.500 MB/s",
+    iconName: "hard-drive",
   },
   {
-    title: "Cloud Runtime",
-    spec: "Resource Utuh",
-    imageSrc: "/images/feature-panel.png",
-    imageAlt: "Ilustrasi 3D Cloud Hosting dan manajemen server YiHosting",
-    imageWidth: 2624,
-    imageHeight: 1632,
+    title: "YiPanel Container",
+    spec: "Isolasi Cgroup v2",
+    iconName: "cpu",
     highlighted: true,
   },
 ];
 
 export const WHY_FEATURES: WhyFeatureItem[] = [
   {
-    title: "Tanpa Biaya Lisensi Tambahan",
+    title: "Bebas Lisensi cPanel karena Memakai YiPanel",
+    metric: "YiPanel Rp 0 / bln",
     description:
-      "Harga sewa langsung lebih hemat karena tidak ada komponen biaya lisensi panel pihak ketiga di tagihanmu.",
+      "Lisensi cPanel terus naik tiap tahun dan menagih biaya per akun. Di YiHosting, manajemen domain, database MariaDB, file manager, dan cron memakai YiPanel bawaan tanpa biaya lisensi tambahan.",
     iconName: "layout-grid",
   },
   {
-    title: "RAM & CPU Utuh untuk Aplikasi",
+    title: "Tarif Perpanjangan Flat, Tidak Mendadak Naik",
+    metric: "Renewal Sama Persis",
     description:
-      "Resource server tidak habis termakan sistem latar belakang yang berat, sehingga web dan database tetap responsif.",
-    iconName: "gauge",
-  },
-  {
-    title: "Aktivasi Cepat & Mudah Dikelola",
-    description:
-      "Begitu pembayaran masuk, server langsung siap pakai dalam hitungan detik dengan akses manajemen file, database, dan SSL.",
+      "Banyak hosting murah di Indonesia memasang promo awal lalu melipatgandakan tagihan tahun kedua. Di sini, tarif perpanjangan bulanan mengikuti harga normal yang tertera sejak hari pertama.",
     iconName: "zap",
   },
   {
-    title: "Opsi Jasa Bantu Deploy Teknis",
+    title: "Isolasi Resource Cgroup v2 per Akun",
+    metric: "Anti Noisy Neighbor",
     description:
-      "Kesulitan setup environment atau mepet deadline? Tim teknis kami siap bantu deploy aplikasimu sampai online.",
+      "Jatah vCPU, RAM DDR5, dan kecepatan baca-tulis disk dikunci pada level kontainer. Lonjakan trafik atau bug loop pada website tetangga di node yang sama tidak ikut menyeret turun web kamu.",
+    iconName: "gauge",
+  },
+  {
+    title: "Batas Inode Lega & Opsi Bantu Deploy Rp 35rb",
+    metric: "250K - 500K Inode",
+    description:
+      "Proyek Laravel atau Node.js dengan folder vendor dan node_modules besar tetap muat lega. Kalau mepet deadline sidang atau rilis klien, kirim repo Git dan tim kami deploy sampai SSL aktif.",
     iconName: "shield-check",
   },
 ];
@@ -297,90 +367,90 @@ export const WHY_FEATURES: WhyFeatureItem[] = [
 export const SECURITY_TABS: SecurityFeatureTab[] = [
   {
     id: "firewall",
-    title: "Firewall Aktif",
+    title: "Firewall & Fail2Ban",
     summary:
-      "Aturan port ketat dan pemblokiran brute-force otomatis menjaga akses SSH, database, serta server aplikasi dari login mencurigakan.",
+      "Port database ditutup dari akses publik secara bawaan. Login SSH yang gagal berulang kali otomatis diblokir lewat NFTables dan Fail2Ban.",
     badge: "WAF & NFTables",
-    engineLabel: "guard-node@id-jkt-04 (Contoh Status)",
+    engineLabel: "guard-node@id-jkt-01 (Konfigurasi Standar)",
     metrics: [
-      { label: "Status Firewall", value: "Aktif", tone: "success" },
-      { label: "Port Terbuka", value: "80 / 443", tone: "secondary" },
-      { label: "Akses MySQL", value: "Localhost Only", tone: "default" },
+      { label: "Port Publik", value: "80 / 443", tone: "secondary" },
+      { label: "Port MariaDB 3306", value: "Localhost Only", tone: "success" },
+      { label: "Brute-Force SSH", value: "Auto-Ban 5x Gagal", tone: "default" },
     ],
     rules: [
-      { label: "443/TCP (HTTPS TLS 1.3)", status: "Diizinkan" },
-      { label: "22/TCP (SSH Rate-Limited)", status: "Dilindungi Fail2Ban" },
-      { label: "3306/TCP (MariaDB Port)", status: "Tertutup dari Publik" },
+      { label: "443/TCP (HTTPS TLS 1.3)", status: "Diizinkan Publik" },
+      { label: "22/TCP (SSH Rate-Limited)", status: "Fail2Ban Aktif" },
+      { label: "3306/TCP (MariaDB 11 / MySQL)", status: "Terkunci Lokal" },
     ],
   },
   {
     id: "ddos",
-    title: "Proteksi DDoS",
+    title: "Filter DDoS L3/L4/L7",
     summary:
-      "Trafik banjir paket pada lapisan jaringan hingga permintaan HTTP berlebih disaring sebelum membebani CPU server aplikasimu.",
+      "Banjir paket SYN, UDP reflection, maupun lonjakan request HTTP yang tidak wajar ditahan di layer edge sebelum membakar jatah CPU proyekmu.",
     badge: "Filter L3/L4/L7",
-    engineLabel: "mitigation-edge@id-jkt-04 (Contoh Status)",
+    engineLabel: "edge-scrub@id-jkt-01 (Konfigurasi Standar)",
     metrics: [
-      { label: "Filter Jaringan", value: "Siaga", tone: "success" },
-      { label: "Lapisan Perlindungan", value: "L3 / L4 / L7", tone: "secondary" },
-      { label: "Rate Limiter HTTP", value: "Aktif", tone: "default" },
+      { label: "Penyaringan Edge", value: "L3 / L4 / L7", tone: "secondary" },
+      { label: "HTTP Rate Limiter", value: "Aktif per IP", tone: "success" },
+      { label: "Target Uptime SLA", value: "99.99%", tone: "default" },
     ],
     rules: [
-      { label: "SYN Flood & UDP Reflection", status: "Disaring di Edge" },
-      { label: "HTTP Request Spike Guard", status: "Auto-Throttle Aktif" },
-      { label: "IP Reputation Blocklist", status: "Sinkron Otomatis" },
+      { label: "SYN Flood & UDP Amplification", status: "Drop di Edge" },
+      { label: "HTTP Request Spike Guard", status: "Auto-Throttle" },
+      { label: "IP Reputation Blocklist", status: "Sinkron Berkala" },
     ],
   },
   {
     id: "backup",
-    title: "Auto-Backup Harian",
+    title: "Snapshot Harian Terjadwal",
     summary:
-      "Cadangan file web dan database tersimpan terjadwal supaya kamu bisa memulihkan kondisi sebelumnya jika ada kesalahan saat update.",
-    badge: "Snapshot Terjadwal",
-    engineLabel: "backup-vault@id-jkt-04 (Contoh Status)",
+      "Salah jalankan migrasi database atau file .env tertimpa saat rilis malam? Pulihkan file web dan dump SQL ke snapshot harian dari YiPanel.",
+    badge: "Snapshot 02:00 WIB",
+    engineLabel: "backup-vault@id-jkt-01 (Konfigurasi Standar)",
     metrics: [
       { label: "Jadwal Snapshot", value: "02:00 WIB", tone: "secondary" },
-      { label: "Status Enkripsi", value: "Terenkripsi", tone: "success" },
-      { label: "Pemulihan", value: "1-Klik Restore", tone: "default" },
+      { label: "Penyimpanan Backup", value: "Node Terpisah", tone: "success" },
+      { label: "Pemulihan File & DB", value: "1-Klik YiPanel", tone: "default" },
     ],
     rules: [
-      { label: "/home/user/public_html", status: "Tercadang Terjadwal" },
-      { label: "Dump Database MySQL / MariaDB", status: "Konsisten Otomatis" },
-      { label: "Konfigurasi VHost & SSL", status: "Ikut Tersimpan" },
+      { label: "/home/user/public_html", status: "Tercadang Harian" },
+      { label: "Dump Database MariaDB / MySQL", status: "Konsisten Otomatis" },
+      { label: "Konfigurasi Nginx VHost & SSL", status: "Ikut Tersimpan" },
     ],
   },
 ];
 
 export const COMPARISON_ROWS: ComparisonRow[] = [
   {
-    feature: "Harga Transparan & Promo",
-    yihosting: "Rp 50.000/bln (Rp 100rb / 3 bln)",
-    yihostingTone: "default",
-    cpanel: "Mulai Rp 100rb - Rp 250rb+/bln",
-  },
-  {
-    feature: "Efisiensi RAM untuk Aplikasi",
-    yihosting: "Utuh untuk Proyek & DB",
+    feature: "Biaya Lisensi Panel Kontrol",
+    yihosting: "YiPanel Rp 0 (Termasuk di Paket)",
     yihostingTone: "success",
-    cpanel: "Tersita Sistem Berat 1-2 GB",
+    cpanel: "cPanel Rp 285rb - Rp 685rb+/bln",
   },
   {
-    feature: "Storage NVMe Gen4",
-    yihosting: "NVMe Gen4 Murni & DDR5",
+    feature: "Harga Perpanjangan (Renewal)",
+    yihosting: "Flat sesuai tarif bulanan normal",
+    yihostingTone: "default",
+    cpanel: "Sering naik 2x - 3x setelah promo",
+  },
+  {
+    feature: "Isolasi RAM & CPU per Akun",
+    yihosting: "Cgroup v2 Dedicated (Bebas Tetangga)",
+    yihostingTone: "success",
+    cpanel: "Shared RAM & overhead daemon 1-2 GB",
+  },
+  {
+    feature: "Kecepatan Storage & Batas Inode",
+    yihosting: "NVMe Gen4 (hingga 3.500 MB/s) & 250K-500K Inode",
     yihostingTone: "secondary",
-    cpanel: "HDD / SATA SSD Standar",
+    cpanel: "SATA SSD / batasan I/O & inode ketat",
   },
   {
-    feature: "Dukungan Stack Modern",
-    yihosting: "Node.js, Python, Laravel, Docker",
+    feature: "Versi Runtime & Opsi Deploy",
+    yihosting: "PHP 8.3, Node 22, Python 3.12 + Bantu Deploy Rp 35rb",
     yihostingTone: "default",
-    cpanel: "Terbatas PHP Klasik",
-  },
-  {
-    feature: "Bantuan Deploy Proyek",
-    yihosting: "Opsi Bantu Deploy (Rp 35rb)",
-    yihostingTone: "success",
-    cpanel: "Setup Sendiri / Biaya Jasa Luar",
+    cpanel: "Fokus PHP klasik, setup manual sendiri",
   },
 ];
 
