@@ -8,7 +8,7 @@ import {
   type BillingCycle,
   type PricingTier,
 } from "@/data/yihosting";
-import { RevealOnScroll } from "./RevealOnScroll";
+import AnimatedContent from "./AnimatedContent";
 import { SpotlightCard } from "./SpotlightCard";
 
 interface PricingSectionProps {
@@ -60,7 +60,7 @@ export function PricingSection({
   return (
     <section
       id="harga"
-      className="relative z-10 -mt-12 md:-mt-16 overflow-hidden border-b border-white/10 bg-gradient-to-b from-transparent via-[#050505]/95 via-12% to-[#050505] text-white scroll-mt-24"
+      className="relative z-10 -mt-12 md:-mt-16 overflow-hidden bg-gradient-to-b from-transparent via-[#050505]/95 via-12% to-[#050505] text-white scroll-mt-24"
     >
       {/* Strategic Ambient Silver Glow behind Dark Liquid Glass pricing cards */}
       <div
@@ -73,7 +73,15 @@ export function PricingSection({
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
-        <RevealOnScroll>
+        <AnimatedContent
+          distance={60}
+          direction="vertical"
+          duration={0.8}
+          ease="power3.out"
+          blur={4}
+          stagger={0.08}
+          threshold={0.1}
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
             <div className="flex flex-col gap-2">
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
@@ -131,9 +139,18 @@ export function PricingSection({
               </button>
             </div>
           </div>
-        </RevealOnScroll>
+        </AnimatedContent>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <AnimatedContent
+          distance={60}
+          direction="vertical"
+          duration={0.8}
+          ease="power3.out"
+          blur={4}
+          stagger={0.08}
+          threshold={0.1}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
+        >
           {PRICING_TIERS.map((tier, index) => {
             const activePricing =
               billingCycle === "monthly" ? tier.monthly : tier.quarterly;
@@ -141,9 +158,8 @@ export function PricingSection({
             const isThirdCard = index === 2;
 
             return (
-              <RevealOnScroll
+              <div
                 key={tier.id}
-                delay={index * 90}
                 className={`h-full ${isThirdCard ? "md:col-span-2 lg:col-span-1" : ""}`}
               >
                 <SpotlightCard
@@ -262,13 +278,21 @@ export function PricingSection({
                     {activePricing.ctaLabel}
                   </button>
                 </SpotlightCard>
-              </RevealOnScroll>
+              </div>
             );
           })}
-        </div>
+        </AnimatedContent>
 
-        {/* Glossy Dark Liquid Glass capsule add-on bar with spotlight & scroll reveal */}
-        <RevealOnScroll delay={220}>
+        {/* Glossy Dark Liquid Glass capsule add-on bar with spotlight & AnimatedContent */}
+        <AnimatedContent
+          distance={60}
+          direction="vertical"
+          duration={0.8}
+          ease="power3.out"
+          blur={4}
+          stagger={0.08}
+          threshold={0.1}
+        >
           <SpotlightCard
             as="div"
             id="jasa-deploy"
@@ -296,7 +320,7 @@ export function PricingSection({
               {DEPLOY_ADDON.ctaLabel}
             </button>
           </SpotlightCard>
-        </RevealOnScroll>
+        </AnimatedContent>
       </div>
     </section>
   );

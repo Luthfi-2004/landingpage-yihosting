@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import RotatingText from "./RotatingText";
 import { SpotlightCard } from "./SpotlightCard";
 
 const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
@@ -24,32 +25,44 @@ const HERO_METRICS = [
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const liquidLayerRef = useRef<HTMLDivElement>(null);
+  const contentLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const liquidLayer = liquidLayerRef.current;
-    if (!section || !liquidLayer) return;
+    const contentLayer = contentLayerRef.current;
+    if (!section || !liquidLayer || !contentLayer) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) return;
 
     let rafId = 0;
 
-    const syncScrollFade = () => {
+    const syncScrollParallax = () => {
       rafId = 0;
-      const height = Math.max(section.offsetHeight, 500);
-      const progress = Math.min(1, Math.max(0, window.scrollY / (height * 0.85)));
-      const opacity = 1 - progress * 0.86;
-      liquidLayer.style.opacity = opacity.toFixed(3);
+      const scrollY = window.scrollY;
+      const height = Math.max(section.offsetHeight, 620);
+      const progress = Math.min(1, Math.max(0, scrollY / (height * 0.85)));
+
+      const liquidOpacity = 1 - progress * 0.86;
+      const liquidShift = Math.min(scrollY * 0.2, 120);
+      const liquidScale = 1 + progress * 0.04;
+      liquidLayer.style.opacity = liquidOpacity.toFixed(3);
+      liquidLayer.style.transform = `translate3d(0, ${liquidShift.toFixed(1)}px, 0) scale(${liquidScale.toFixed(3)})`;
+
+      const contentOpacity = 1 - progress * 0.78;
+      const contentShift = Math.min(scrollY * 0.1, 64);
+      contentLayer.style.opacity = contentOpacity.toFixed(3);
+      contentLayer.style.transform = `translate3d(0, ${contentShift.toFixed(1)}px, 0)`;
     };
 
     const onScroll = () => {
       if (!rafId) {
-        rafId = window.requestAnimationFrame(syncScrollFade);
+        rafId = window.requestAnimationFrame(syncScrollParallax);
       }
     };
 
-    syncScrollFade();
+    syncScrollParallax();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -61,15 +74,15 @@ export function Hero() {
     <section
       id="top"
       ref={sectionRef}
-      className="relative min-h-[540px] md:min-h-[640px] flex items-center bg-[#050505] overflow-hidden"
+      className="relative min-h-[640px] md:min-h-[760px] flex items-center bg-[#050505] overflow-hidden"
     >
-      {/* Interactive React Bits LiquidChrome WebGL Stage (fades smoothly on scroll) */}
+      {/* Full-Bleed LiquidChrome extending all the way to top-0 behind the floating z-50 Navbar */}
       <div
         ref={liquidLayerRef}
         aria-hidden="true"
-        className="absolute inset-0 z-0 flex items-center justify-center transition-opacity duration-150 ease-out will-change-[opacity]"
+        className="pointer-events-auto absolute inset-0 -top-24 z-0 w-full h-[115%] will-change-transform"
       >
-        <div className="relative w-full h-[500px] md:h-[600px]">
+        <div className="relative w-full h-full">
           <LiquidChrome
             color="#ffffff"
             speed={0.2}
@@ -91,32 +104,45 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Seamless #050505 Edge Vignette, Side Fades & Tall Bottom Melt (pointer-events-none) */}
+      {/* Top left open for Navbar refraction; subtle side fades, center contrast scrim & tall bottom melt */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_62%_58%_at_50%_44%,rgba(5,5,5,0.74)_0%,rgba(5,5,5,0.42)_52%,rgba(5,5,5,0.96)_100%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.72)_0%,rgba(5,5,5,0.34)_52%,rgba(5,5,5,0.75)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-20 sm:w-32 md:w-44 z-[1] bg-gradient-to-r from-[#050505] via-[#050505]/70 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 md:w-40 z-[1] bg-gradient-to-r from-[#050505] via-[#050505]/55 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-20 sm:w-32 md:w-44 z-[1] bg-gradient-to-l from-[#050505] via-[#050505]/70 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 md:w-40 z-[1] bg-gradient-to-l from-[#050505] via-[#050505]/55 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 z-[1] bg-gradient-to-b from-[#050505] via-[#050505]/70 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-56 z-[1] bg-gradient-to-b from-transparent via-[#050505]/80 to-[#050505]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-52 sm:h-64 z-[1] bg-gradient-to-b from-transparent via-[#050505]/75 to-[#050505]"
       />
 
-      {/* Foreground Hero Content (Always Crisp on z-10) */}
-      <div className="relative z-10 max-w-5xl mx-auto w-full px-gutter-lg pt-16 pb-24 sm:pt-20 sm:pb-28 md:pt-24 md:pb-32 flex flex-col items-center text-center gap-gutter-lg">
-        <h1 className="font-headline text-display-xl-mobile md:text-display-xl text-liquid-chrome text-balance max-w-3xl pb-1 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
-          Cloud Hosting &amp; VPS NVMe.
+      {/* Foreground Hero Content (Always Crisp on z-10 with gentle scroll sink) */}
+      <div
+        ref={contentLayerRef}
+        className="relative z-10 max-w-5xl mx-auto w-full px-gutter-lg pt-28 pb-24 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
+      >
+        <h1 className="font-headline text-display-xl-mobile md:text-display-xl text-balance max-w-4xl pb-1 flex flex-col items-center gap-1 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
+          <span className="text-liquid-chrome">Cloud Hosting &amp; VPS</span>
+          <span className="inline-flex items-center justify-center min-h-[1.18em] w-full">
+            <RotatingText
+              texts={["NVMe Gen4.", "Tanpa cPanel.", "Node Jakarta.", "Super Cepat."]}
+              effect="blur"
+              blur={6}
+              rotationInterval={2800}
+              staggerDuration={0.025}
+              staggerFrom="first"
+              splitBy="characters"
+              mainClassName="justify-center overflow-hidden py-0.5"
+              splitLevelClassName="overflow-hidden"
+              elementLevelClassName="text-liquid-chrome"
+            />
+          </span>
         </h1>
 
         <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-xl text-pretty drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]">

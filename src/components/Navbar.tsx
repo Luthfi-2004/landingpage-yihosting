@@ -24,7 +24,7 @@ export function Navbar({ onOpenLogin }: NavbarProps) {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-gutter-md sm:px-gutter-lg pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-50 pt-3 sm:pt-4 px-gutter-md sm:px-gutter-lg pointer-events-none">
       <div className="pointer-events-auto max-w-5xl mx-auto rounded-full bg-white/[0.03] backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25),0_18px_40px_-18px_rgba(0,0,0,0.9)] px-4 sm:px-6 py-2 flex items-center justify-between gap-gutter-md">
         <a
           href="#top"

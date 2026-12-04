@@ -11,6 +11,18 @@ import { OrderModal, type OrderTarget } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
 import { TechStackStrip } from "./TechStackStrip";
 
+function SectionBridge() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative w-full bg-gradient-to-b from-[#050505] via-zinc-500/[0.04] to-[#050505] py-3 flex items-center justify-center overflow-hidden"
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-16 bg-[radial-gradient(ellipse_50%_100%_at_50%_50%,rgba(255,255,255,0.045)_0%,transparent_75%)]" />
+      <div className="h-px w-full max-w-5xl mx-auto bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+    </div>
+  );
+}
+
 export function LandingPageShell() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("quarterly");
   const [orderTarget, setOrderTarget] = useState<OrderTarget | null>(null);
@@ -36,8 +48,11 @@ export function LandingPageShell() {
           onSelectPlan={handleSelectPlan}
           onSelectDeployAddon={handleSelectDeployAddon}
         />
+        <SectionBridge />
         <TechStackStrip />
+        <SectionBridge />
         <BentoFeatures />
+        <SectionBridge />
       </main>
 
       <Footer onOpenDeploy={handleSelectDeployAddon} />

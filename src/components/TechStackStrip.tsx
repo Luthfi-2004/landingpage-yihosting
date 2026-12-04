@@ -1,4 +1,5 @@
-import type { IconType } from "react-icons";
+"use client";
+
 import {
   SiDocker,
   SiLaravel,
@@ -11,76 +12,65 @@ import {
   SiPython,
   SiWordpress,
 } from "react-icons/si";
-import { TECH_STACKS, type TechStackId } from "@/data/yihosting";
+import AnimatedContent from "./AnimatedContent";
+import LogoLoop, { type LogoItem } from "./LogoLoop";
 
-const STACK_LOGOS: Record<TechStackId, IconType> = {
-  php: SiPhp,
-  laravel: SiLaravel,
-  wordpress: SiWordpress,
-  nodejs: SiNodedotjs,
-  nextjs: SiNextdotjs,
-  python: SiPython,
-  docker: SiDocker,
-  mariadb: SiMariadb,
-  mysql: SiMysql,
-  nginx: SiNginx,
-};
-
-function TechStackTrack({ hidden = false }: { hidden?: boolean }) {
-  return (
-    <div
-      aria-hidden={hidden || undefined}
-      className={`flex shrink-0 items-center gap-3.5 sm:gap-4 pr-3.5 sm:pr-4 ${
-        hidden
-          ? "motion-reduce:hidden"
-          : "motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0"
-      }`}
-    >
-      {TECH_STACKS.map((item) => {
-        const BrandLogo = STACK_LOGOS[item.id];
-        return (
-          <div
-            key={item.id}
-            className="group inline-flex items-center gap-3 shrink-0 rounded-xl bg-white/[0.03] backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] px-4 py-2.5 select-none transition-all duration-200 ease-out hover:-translate-y-1 hover:bg-white/[0.06] hover:border-white/30 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.42),0_12px_28px_-12px_rgba(255,255,255,0.24)]"
-          >
-            <BrandLogo
-              className="w-6 h-6 shrink-0 text-[#A1A1AA] transition-all duration-200 ease-out group-hover:text-white group-hover:scale-110 group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.55)]"
-              aria-hidden="true"
-            />
-            <span className="font-headline text-title-md text-[#E4E4E7] transition-colors duration-200 group-hover:text-white whitespace-nowrap">
-              {item.name}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+const techLogos: LogoItem[] = [
+  { node: <SiPhp aria-hidden="true" />, title: "PHP", hoverColor: "#777BB4" },
+  { node: <SiLaravel aria-hidden="true" />, title: "Laravel", hoverColor: "#FF2D20" },
+  { node: <SiWordpress aria-hidden="true" />, title: "WordPress", hoverColor: "#21759B" },
+  { node: <SiNodedotjs aria-hidden="true" />, title: "Node.js", hoverColor: "#339933" },
+  { node: <SiNextdotjs aria-hidden="true" />, title: "Next.js", hoverColor: "#ffffff" },
+  { node: <SiPython aria-hidden="true" />, title: "Python", hoverColor: "#3776AB" },
+  { node: <SiDocker aria-hidden="true" />, title: "Docker", hoverColor: "#2496ED" },
+  { node: <SiMariadb aria-hidden="true" />, title: "MariaDB", hoverColor: "#003545" },
+  { node: <SiMysql aria-hidden="true" />, title: "MySQL", hoverColor: "#4479A1" },
+  { node: <SiNginx aria-hidden="true" />, title: "Nginx", hoverColor: "#009639" },
+];
 
 export function TechStackStrip() {
   return (
     <section
       aria-label="Stack dan framework yang didukung"
-      className="relative overflow-hidden border-b border-white/10 bg-[#050505] text-white py-10 sm:py-12 md:py-14"
+      className="relative overflow-hidden bg-gradient-to-b from-[#050505] via-zinc-500/[0.04] to-[#050505] text-white py-10 sm:py-12 md:py-14"
     >
-      {/* Ambient Silver Glow behind TechStackStrip frosted glass pills */}
+      {/* Ambient Silver Glow behind LogoLoop */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[140px] rounded-full bg-zinc-400/10 blur-3xl"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col items-center gap-6">
+      <AnimatedContent
+        distance={60}
+        direction="vertical"
+        duration={0.8}
+        ease="power3.out"
+        blur={4}
+        stagger={0.08}
+        threshold={0.1}
+        className="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col items-center gap-6"
+      >
         <p className="font-label text-label-md text-[#A1A1AA] text-center">
           Langsung jalan untuk stack favoritmu di YiPanel
         </p>
 
-        <div className="tech-marquee-viewport w-full overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:[mask-image:none]">
-          <div className="animate-tech-marquee flex w-max motion-reduce:w-full">
-            <TechStackTrack />
-            <TechStackTrack hidden />
-          </div>
+        <div className="w-full py-2">
+          <LogoLoop
+            logos={techLogos}
+            speed={80}
+            direction="left"
+            logoHeight={40}
+            gap={56}
+            hoverSpeed={0}
+            scaleOnHover
+            fadeOut
+            fadeOutColor="#050505"
+            fadeOutWidth={0.12}
+            ariaLabel="Tech stack yang didukung YiPanel"
+            className="text-zinc-400"
+          />
         </div>
-      </div>
+      </AnimatedContent>
     </section>
   );
 }

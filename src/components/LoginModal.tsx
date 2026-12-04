@@ -98,7 +98,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
       aria-modal="true"
       aria-labelledby="login-modal-title"
       data-open="false"
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-[#050505]/85 backdrop-blur-md opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-250 ease-out motion-reduce:transition-none"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-gutter-md bg-[#050505]/85 backdrop-blur-md opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-250 ease-out motion-reduce:transition-none"
       onClick={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}

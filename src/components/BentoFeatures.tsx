@@ -11,8 +11,8 @@ import {
   SiPython,
 } from "react-icons/si";
 import { DISK_BENCHMARK_BARS } from "@/data/yihosting";
+import AnimatedContent from "./AnimatedContent";
 import MagicBento, { type MagicBentoItem } from "./MagicBento";
-import { RevealOnScroll } from "./RevealOnScroll";
 
 const RUNTIME_STACKS = [
   { label: "PHP 8.3", icon: SiPhp },
@@ -242,7 +242,7 @@ export function BentoFeatures() {
   return (
     <section
       id="fitur"
-      className="relative overflow-hidden border-b border-white/10 bg-[#050505] text-white scroll-mt-24"
+      className="relative overflow-hidden bg-[#050505] text-white scroll-mt-24"
     >
       {/* Strategic Ambient Silver Glow behind MagicBento Dark Liquid Glass Grid */}
       <div
@@ -251,7 +251,15 @@ export function BentoFeatures() {
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
-        <RevealOnScroll>
+        <AnimatedContent
+          distance={60}
+          direction="vertical"
+          duration={0.8}
+          ease="power3.out"
+          blur={4}
+          stagger={0.08}
+          threshold={0.1}
+        >
           <div className="flex flex-col gap-2">
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5 self-start">
               Fitur Utama
@@ -260,7 +268,7 @@ export function BentoFeatures() {
               Kebutuhan inti developer dalam satu panel ringan.
             </p>
           </div>
-        </RevealOnScroll>
+        </AnimatedContent>
 
         <MagicBento
           items={items}

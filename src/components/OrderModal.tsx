@@ -11,6 +11,7 @@ import {
   type PaymentCategory,
   type PricingTier,
 } from "@/data/yihosting";
+import GlideSelect, { type GlideSelectOption } from "./GlideSelect";
 
 export type OrderTarget =
   | { kind: "plan"; tier: PricingTier; cycle: BillingCycle }
@@ -24,11 +25,23 @@ interface OrderModalProps {
 const PAYMENT_OPTIONS: ReadonlyArray<{
   category: PaymentCategory;
   label: string;
+  tag: string;
 }> = [
-  { category: "qris", label: "QRIS (Otomatis)" },
-  { category: "va", label: "Virtual Account (BCA / Mandiri / BNI / BRI)" },
-  { category: "ewallet", label: "Dompet Digital (GoPay / DANA / OVO / ShopeePay)" },
-  { category: "card", label: "Kartu Kredit / Debit (Visa / Mastercard / JCB)" },
+  { category: "qris", label: "QRIS (Otomatis)", tag: "Instan" },
+  { category: "va", label: "Virtual Account (BCA / Mandiri / BNI / BRI)", tag: "4 Bank" },
+  { category: "ewallet", label: "Dompet Digital (GoPay / DANA / OVO / ShopeePay)", tag: "E-Wallet" },
+  { category: "card", label: "Kartu Kredit / Debit (Visa / Mastercard / JCB)", tag: "Global" },
+];
+
+const PAYMENT_GLIDE_OPTIONS: GlideSelectOption[] = PAYMENT_OPTIONS.map((item) => ({
+  value: item.category,
+  label: item.label,
+  tag: item.tag,
+}));
+
+const NODE_GLIDE_OPTIONS: GlideSelectOption[] = [
+  { value: "jakarta", label: "Jakarta IIX (Domestik Indonesia)", tag: "ID-JKT" },
+  { value: "singapore", label: "Singapore (Internasional)", tag: "SG-SIN" },
 ];
 
 function formatRupiah(amount: number): string {
@@ -36,12 +49,13 @@ function formatRupiah(amount: number): string {
 }
 
 export function OrderModal({ target, onClose }: OrderModalProps) {
-  const [selectedTierId] = useState<string>(
+  const [selectedTierId, setSelectedTierId] = useState<string>(
     target?.kind === "plan" ? target.tier.id : PRICING_TIERS[1].id
   );
   const [cycle, setCycle] = useState<BillingCycle>(
     target?.kind === "plan" ? target.cycle : "quarterly"
   );
+  const [serverNode, setServerNode] = useState<string>("jakarta");
   const [includeDeploy, setIncludeDeploy] = useState(
     target?.kind === "deploy"
   );
@@ -87,7 +101,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         requestClose();
       }
     };
@@ -116,6 +130,12 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
   const matchingLogos = PAYMENT_METHODS.filter(
     (item) => item.category === paymentCategory
   );
+
+  const tierGlideOptions: GlideSelectOption[] = PRICING_TIERS.map((tier) => ({
+    value: tier.id,
+    label: tier.name,
+    tag: cycle === "monthly" ? tier.monthly.price : tier.quarterly.price,
+  }));
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -151,7 +171,7 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
       aria-modal="true"
       aria-labelledby="order-modal-title"
       data-open="false"
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-[#050505]/85 backdrop-blur-md overflow-y-auto opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-250 ease-out motion-reduce:transition-none"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-gutter-md bg-[#050505]/85 backdrop-blur-md overflow-y-auto opacity-0 data-[open=true]:opacity-100 motion-reduce:opacity-100 transition-opacity duration-250 ease-out motion-reduce:transition-none"
       onClick={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}
@@ -159,13 +179,15 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
       <div
         ref={panelRef}
         data-open="false"
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-[#09090B]/85 backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3),0_32px_80px_-20px_rgba(0,0,0,0.95)] p-gutter-lg sm:p-gutter-xl text-white relative my-auto opacity-0 scale-95 translate-y-3 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+        className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#09090B]/85 backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3),0_32px_80px_-20px_rgba(0,0,0,0.95)] p-gutter-lg sm:p-gutter-xl text-white relative my-auto opacity-0 scale-95 translate-y-3 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
       >
-        {/* Subtle top liquid silver sheen inside modal */}
+        {/* Subtle top liquid silver sheen clipped inside its own layer so GlideSelect menus never clip */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-36 rounded-full bg-zinc-300/12 blur-3xl"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        >
+          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-36 rounded-full bg-zinc-300/12 blur-3xl" />
+        </div>
 
         <div className="relative z-10 flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-white/10">
           <div>
@@ -217,7 +239,39 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
           <form onSubmit={handleSubmit} className="relative z-10 pt-gutter-lg flex flex-col gap-gutter-md pb-2" noValidate>
             {!isDeployOnly && (
               <div className="rounded-xl bg-white/[0.03] backdrop-blur-md border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65),inset_0_-1px_0_rgba(255,255,255,0.08)] p-gutter-md flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="order-tier" className="font-label text-label-sm text-[#A1A1AA]">
+                      Paket Server
+                    </label>
+                    <GlideSelect
+                      id="order-tier"
+                      ariaLabel="Pilih paket server"
+                      options={tierGlideOptions}
+                      value={selectedTierId}
+                      onChange={(nextValue) => setSelectedTierId(nextValue)}
+                      size="lg"
+                      className="w-full"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="order-node" className="font-label text-label-sm text-[#A1A1AA]">
+                      Lokasi Server
+                    </label>
+                    <GlideSelect
+                      id="order-node"
+                      ariaLabel="Pilih lokasi server"
+                      options={NODE_GLIDE_OPTIONS}
+                      value={serverNode}
+                      onChange={(nextValue) => setServerNode(nextValue)}
+                      size="lg"
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
                   <span className="font-label text-label-lg text-white">
                     Siklus Penagihan
                   </span>
@@ -304,24 +358,17 @@ export function OrderModal({ target, onClose }: OrderModalProps) {
               <label htmlFor="order-payment" className="font-label text-label-lg text-white">
                 Metode Pembayaran
               </label>
-              <select
+              <GlideSelect
                 id="order-payment"
+                ariaLabel="Pilih metode pembayaran"
+                options={PAYMENT_GLIDE_OPTIONS}
                 value={paymentCategory}
-                onChange={(event) =>
-                  setPaymentCategory(event.target.value as PaymentCategory)
+                onChange={(nextValue) =>
+                  setPaymentCategory(nextValue as PaymentCategory)
                 }
-                className="input-recessed-glass min-h-[44px] px-3.5 rounded-DEFAULT bg-white/[0.03] border border-white/10 backdrop-blur-md text-white font-body text-body-md scroll-mb-24 focus:border-white/40 focus:ring-2 focus:ring-white/15"
-              >
-                {PAYMENT_OPTIONS.map((option) => (
-                  <option
-                    key={option.category}
-                    value={option.category}
-                    className="bg-[#09090B] text-white"
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                size="lg"
+                className="w-full"
+              />
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {matchingLogos.map((method) => (
