@@ -6,7 +6,6 @@ import {
   Home,
   Layers,
   LayoutGrid,
-  ShoppingBag,
 } from "lucide-react";
 import { NAV_LINKS } from "@/data/yihosting";
 import { BrandMark } from "./BrandMark";
@@ -114,22 +113,6 @@ export function FloatingSideRail() {
             className="gooey-nav--rail"
           />
         </div>
-
-        {/* Primary CTA */}
-        <a
-          href="#hosting"
-          aria-label="Pesan Sekarang"
-          onClick={() => setActiveHref("#hosting")}
-          className="group relative w-11 h-11 rounded-full btn-liquid-primary inline-flex items-center justify-center active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-          <span
-            aria-hidden="true"
-            className="hidden lg:block pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-white text-[#050505] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.92)] font-label text-label-md whitespace-nowrap opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200"
-          >
-            Pesan Sekarang
-          </span>
-        </a>
       </div>
     </aside>
   );
