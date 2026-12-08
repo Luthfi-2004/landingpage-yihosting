@@ -422,6 +422,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .stepper__bar-fill,
   .stepper__dot-mark,
   .stepper__footer-wrap {
@@ -429,7 +430,6 @@
   }
 }
 
-/* YiHosting Seamless Monochrome Dark Liquid Glass & Liquid Chrome Stepper Theme */
 .stepper.yihosting-stepper {
   --stepper-frame: rgba(255, 255, 255, 0.032);
   --stepper-frame-edge: transparent;
@@ -438,11 +438,9 @@
     inset 0 0 36px 0 rgba(255, 255, 255, 0.03),
     0 24px 60px -28px rgba(0, 0, 0, 0.92);
   --stepper-well: rgba(255, 255, 255, 0.035);
-  --stepper-tile: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+  --stepper-tile: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 100%);
   --stepper-tile-edge: transparent;
   --stepper-tile-highlight: transparent;
   --stepper-tile-shadow: 0 8px 20px -10px rgba(255, 255, 255, 0.16);
@@ -528,14 +526,11 @@
   box-shadow: 0 10px 24px -10px rgba(255, 255, 255, 0.35);
 }
 
-/* OrderModal Compact Monochrome Stepper (allows GlideSelect menus to overflow cleanly) */
 .stepper.yihosting-order-stepper {
   --stepper-well: rgba(255, 255, 255, 0.04);
-  --stepper-tile: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+  --stepper-tile: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 100%);
   --stepper-tile-edge: transparent;
   --stepper-tile-highlight: transparent;
   --stepper-tile-shadow: 0 6px 16px -8px rgba(255, 255, 255, 0.18);

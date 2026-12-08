@@ -16,7 +16,6 @@
 }
 
 @theme inline {
-  /* 100% Pure Luxury Monochrome Palette (Stitch: YiHosting Monochrome Redesign) */
   --color-primary: #FFFFFF;
   --color-on-primary: #000000;
   --color-secondary: #18181B;
@@ -33,14 +32,12 @@
   --color-silver-muted: #8E8E93;
   --color-silver-bright: #E4E4E7;
 
-  /* Border radius tokens */
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* Layout and gutter spacing */
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
   --spacing-gutter-md: 16px;
@@ -49,7 +46,6 @@
   --spacing-section: 80px;
   --spacing-page-margin: 24px;
 
-  /* Font families wired to next/font CSS variables */
   --font-display: var(--font-space-grotesk), sans-serif;
   --font-headline: var(--font-space-grotesk), sans-serif;
   --font-title: var(--font-geist), sans-serif;
@@ -57,7 +53,6 @@
   --font-label: var(--font-geist), sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
-  /* Fluid responsive type scale tokens (mobile -> tablet -> desktop) */
   --text-display-xl: clamp(2.125rem, 4.8vw, 4rem);
   --text-display-xl--line-height: 1.08;
   --text-display-xl--letter-spacing: -0.024em;
@@ -148,7 +143,6 @@
   transition-timing-function: ease-out;
 }
 
-/* Metallic Liquid Chrome Headline Gradient (WCAG AA contrast safe across all stops) */
 .text-liquid-chrome {
   background-image: linear-gradient(
     180deg,
@@ -162,7 +156,6 @@
   color: transparent;
 }
 
-/* Dark Liquid Glass Surface (Seamless, borderless frosted depth) */
 .liquid-glass-card {
   background-color: rgba(255, 255, 255, 0.032);
   backdrop-filter: blur(24px);
@@ -183,7 +176,6 @@
     0 24px 52px -24px rgba(0, 0, 0, 0.95);
 }
 
-/* Liquid Chrome Primary Button, Obsidian Chrome Button & Frosted Glass Secondary Button */
 .btn-liquid-primary {
   position: relative;
   overflow: hidden;
@@ -285,21 +277,6 @@
   transform: translate3d(380%, 0, 0) skewX(-22deg);
 }
 
-/* Specular Metallic Chrome Border for Featured Card */
-.card-chrome-featured {
-  border: 1.5px solid transparent;
-  background-image:
-    linear-gradient(180deg, #FFFFFF 0%, #F4F4F5 55%, #E4E4E7 100%),
-    linear-gradient(135deg, #FFFFFF 0%, #71717A 32%, #FFFFFF 64%, #A1A1AA 100%);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 1),
-    0 0 0 1px rgba(255, 255, 255, 0.35),
-    0 26px 64px -22px rgba(255, 255, 255, 0.32);
-}
-
-/* Recessed Dark Liquid Glass Input Fields */
 .input-recessed-glass {
   background-color: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(12px);
@@ -360,7 +337,6 @@
     0 12px 28px -12px rgba(255, 255, 255, 0.14);
 }
 
-/* Interactive Cursor Spotlight Overlays */
 .spotlight-card {
   --spot-x: 50%;
   --spot-y: 50%;
@@ -403,53 +379,11 @@
   mask-composite: exclude;
 }
 
-/* Fluid Price Nominal Morph & Mobile Drawer Entrance */
-@keyframes price-fluid-in {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0);
-  }
-}
-
-@utility animate-price-fluid {
-  animation: price-fluid-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes drawer-fluid-in {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0) scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@utility animate-drawer-fluid {
-  animation: drawer-fluid-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-price-fluid,
-  .animate-drawer-fluid {
-    animation: none;
-    transform: none;
-    filter: none;
-    will-change: auto;
-  }
-
   .spotlight-overlay-glass,
   .spotlight-overlay-chrome,
   .spotlight-border-ring,
   .btn-liquid-primary::after,
-  .btn-obsidian-chrome::after,
   .btn-liquid-glass::after {
     display: none;
   }

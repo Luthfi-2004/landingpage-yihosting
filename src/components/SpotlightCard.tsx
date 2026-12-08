@@ -44,7 +44,6 @@ export function SpotlightCard({
       onMouseLeave={handleMouseLeave}
       className={`spotlight-card relative overflow-hidden ${className}`.trim()}
     >
-      {/* Dynamic cursor-following specular spotlight */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ease-out ${

@@ -122,34 +122,28 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
   const [step, setStep] = useState<number>(1);
   const [idempotencyKey] = useState<string>(() => createIdempotencyKey());
 
-  // Step 1: Plan
   const [selectedPlanId, setSelectedPlanId] = useState<HostingPlan["id"]>(
     plan?.id ?? "developer"
   );
 
-  // Step 2: Domain
   const [domainMode, setDomainMode] = useState<DomainModeValue>("EXISTING");
   const [domainName, setDomainName] = useState("");
 
-  // Step 3: Customer
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [countryCode, setCountryCode] = useState("ID");
   const [whatsapp, setWhatsapp] = useState("");
 
-  // Step 4: Website & Account preference
   const [websiteName, setWebsiteName] = useState("");
   const [hostingUsername, setHostingUsername] = useState("");
   const [appType, setAppType] = useState<AppTypeValue>("php");
 
-  // Step 5: Consent & Submission
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Step 6: Confirmed Order from Backend
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(
     null
   );
@@ -347,7 +341,7 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
         }
         setSubmitError(
           payload?.error ||
-            "Gagal menyimpan pesanan. Silakan periksa data Anda dan coba kembali."
+          "Gagal menyimpan pesanan. Silakan periksa data Anda dan coba kembali."
         );
         return;
       }
@@ -398,7 +392,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
         data-open="false"
         className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#09090B]/92 backdrop-blur-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_32px_80px_-20px_rgba(0,0,0,0.95)] p-gutter-lg sm:p-gutter-xl text-white relative my-auto opacity-0 scale-95 translate-y-3 data-[open=true]:opacity-100 data-[open=true]:scale-100 data-[open=true]:translate-y-0 motion-reduce:opacity-100 motion-reduce:scale-100 motion-reduce:translate-y-0 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
       >
-        {/* Subtle top liquid silver sheen clipped inside its own layer so GlideSelect menus never clip */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
@@ -406,7 +399,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
           <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-36 rounded-full bg-zinc-300/12 blur-3xl" />
         </div>
 
-        {/* Header */}
         <div className="relative z-10 flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-white/10">
           <div>
             <p className="font-mono text-mono-sm text-[#A1A1AA]">
@@ -433,7 +425,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
           </button>
         </div>
 
-        {/* React Bits Stepper (Steps 1-5 + Step 6 Confirmation) */}
         <div className="relative z-10 pt-4 flex flex-col gap-gutter-md">
           <Stepper
             step={step}
@@ -515,7 +506,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
               ) : null
             }
           >
-            {/* STEP 1: INFORMASI PAKET */}
             <Step title="Paket">
               <div className="flex flex-col gap-gutter-md">
                 <div className="rounded-xl bg-white/[0.03] backdrop-blur-md border border-white/10 p-gutter-md flex flex-col gap-3">
@@ -571,7 +561,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
               </div>
             </Step>
 
-            {/* STEP 2: INFORMASI DOMAIN */}
             <Step title="Domain">
               <div className="flex flex-col gap-gutter-md">
                 <div className="flex flex-col gap-1.5">
@@ -645,7 +634,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
               </div>
             </Step>
 
-            {/* STEP 3: INFORMASI PELANGGAN */}
             <Step title="Pelanggan">
               <div className="flex flex-col gap-3.5">
                 <div className="flex flex-col gap-1.5">
@@ -758,7 +746,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
               </div>
             </Step>
 
-            {/* STEP 4: INFORMASI WEBSITE & AKUN */}
             <Step title="Website">
               <div className="flex flex-col gap-3.5">
                 <div className="flex flex-col gap-1.5">
@@ -841,7 +828,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
               </div>
             </Step>
 
-            {/* STEP 5: REVIEW PESANAN & PERSETUJUAN LEGAL */}
             <Step title="Review">
               <div className="flex flex-col gap-4">
                 <div className="rounded-xl bg-white/[0.03] border border-white/10 p-gutter-md flex flex-col gap-2.5">
@@ -990,7 +976,6 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
             </Step>
           </Stepper>
 
-          {/* Footer Navigation for Steps 1–5 */}
           {step < 6 && (
             <div className="pt-3 border-t border-white/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               {step > 1 ? (

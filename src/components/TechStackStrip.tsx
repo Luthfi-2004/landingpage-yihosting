@@ -42,19 +42,15 @@ export function TechStackStrip() {
       aria-label="Teknologi website yang didukung YiHosting"
       className="relative overflow-hidden bg-gradient-to-b from-[#050505] via-zinc-500/[0.04] to-[#050505] text-white py-10 sm:py-12 md:py-14"
     >
-      {/* Ambient Silver Glow behind LogoLoop */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[140px] rounded-full bg-zinc-400/10 blur-3xl"
       />
 
       <AnimatedContent
-        distance={60}
+        distance={48}
         direction="vertical"
-        duration={0.8}
-        ease="power3.out"
-        blur={4}
-        stagger={0.08}
+        duration={0.7}
         threshold={0.1}
         className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center gap-6"
       >

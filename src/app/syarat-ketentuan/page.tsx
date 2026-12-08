@@ -13,7 +13,7 @@ export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white px-gutter-md md:px-page-margin py-12 md:py-16">
       <div className="max-w-3xl mx-auto flex flex-col gap-gutter-lg">
-        <header className="flex items-center justify-between gap-4 pb-gutter-md border-b border-[#262626]">
+        <header className="flex items-center justify-between gap-4 pb-gutter-md">
           <Link
             href="/"
             className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
@@ -33,7 +33,7 @@ export default function TermsPage() {
           </Link>
         </header>
 
-        <main className="rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
+        <main className="rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
             Syarat &amp; Ketentuan Layanan YiHosting
           </h1>

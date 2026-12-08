@@ -92,7 +92,6 @@ export function Hero() {
       ref={sectionRef}
       className="relative min-h-[540px] sm:min-h-[640px] md:min-h-[760px] flex items-center bg-[#050505] overflow-hidden"
     >
-      {/* Full-Bleed LiquidChrome extending all the way to top-0 behind the floating z-50 Navbar */}
       <div
         ref={liquidLayerRef}
         aria-hidden="true"
@@ -128,7 +127,6 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Top left open for Navbar refraction; subtle side fades, center contrast scrim & tall bottom melt */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_58%_52%_at_50%_54%,rgba(5,5,5,0.68)_0%,rgba(5,5,5,0.28)_52%,rgba(5,5,5,0.72)_100%)]"
@@ -151,7 +149,6 @@ export function Hero() {
         className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[300px] rounded-full bg-zinc-400/[0.08] blur-3xl z-[2]"
       />
 
-      {/* Foreground Hero Content */}
       <div
         ref={contentLayerRef}
         className="relative z-10 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
@@ -174,14 +171,8 @@ export function Hero() {
                 "Free Auto SSL.",
                 "Weekly Backup.",
               ]}
-              effect="slide"
-              blur={0}
               rotationInterval={3000}
-              staggerDuration={0.025}
-              staggerFrom="first"
-              splitBy="characters"
               mainClassName="justify-center overflow-hidden py-0.5"
-              splitLevelClassName="overflow-hidden"
               elementLevelClassName="text-liquid-chrome"
             />
           </span>

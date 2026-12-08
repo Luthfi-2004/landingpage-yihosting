@@ -67,7 +67,6 @@
   z-index: 1;
 }
 
-/* YiHosting Dark Liquid Glass & Liquid Chrome Pricing Card Integration (Borderless & Seamless) */
 .pixel-card.pixel-card--pricing {
   --pixel-card-surface: rgba(255, 255, 255, 0.032);
   --pixel-card-edge: transparent;

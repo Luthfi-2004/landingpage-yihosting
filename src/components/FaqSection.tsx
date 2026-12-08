@@ -21,11 +21,9 @@ export function FaqSection() {
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
         <AnimatedContent
-          distance={60}
+          distance={48}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
+          duration={0.7}
           threshold={0.1}
         >
           <div className="flex flex-col gap-2 text-center items-center">
@@ -45,10 +43,7 @@ export function FaqSection() {
         <AnimatedContent
           distance={40}
           direction="vertical"
-          duration={0.7}
-          ease="power3.out"
-          blur={3}
-          stagger={0.05}
+          duration={0.65}
           threshold={0.1}
           className="flex flex-col gap-3"
         >

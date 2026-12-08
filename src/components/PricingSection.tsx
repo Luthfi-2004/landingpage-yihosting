@@ -41,7 +41,6 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
       id="hosting"
       className="relative z-10 overflow-hidden bg-[#050505] text-white scroll-mt-24"
     >
-      {/* Strategic Ambient Silver Glow behind Dark Liquid Glass pricing cards */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[380px] rounded-full bg-zinc-400/12 blur-3xl"
@@ -53,12 +52,9 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
         <AnimatedContent
-          distance={60}
+          distance={48}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
-          stagger={0.08}
+          duration={0.7}
           threshold={0.1}
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
@@ -77,12 +73,9 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
         </AnimatedContent>
 
         <AnimatedContent
-          distance={60}
+          distance={48}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
-          stagger={0.08}
+          duration={0.7}
           threshold={0.1}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
         >

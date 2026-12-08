@@ -4,14 +4,8 @@ import { useEffect, useState } from "react";
 
 export interface RotatingTextProps {
   texts: string[];
-  effect?: string;
-  blur?: number;
   rotationInterval?: number;
-  staggerDuration?: number;
-  staggerFrom?: string;
-  splitBy?: string;
   mainClassName?: string;
-  splitLevelClassName?: string;
   elementLevelClassName?: string;
   loop?: boolean;
   auto?: boolean;

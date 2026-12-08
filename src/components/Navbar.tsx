@@ -84,18 +84,15 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none transition-[padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        scrolled ? "px-4 pt-3 sm:pt-4" : "px-4 sm:px-6 pt-3 sm:pt-5"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none transition-[padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "px-4 pt-3 sm:pt-4" : "px-4 sm:px-6 pt-3 sm:pt-5"
+        }`}
     >
       <div
-        className={`pointer-events-auto w-full flex items-center justify-between transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          scrolled
-            ? "max-w-[740px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
-            : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
-        }`}
+        className={`pointer-events-auto w-full flex items-center justify-between transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
+          ? "max-w-[740px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
+          : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
+          }`}
       >
-        {/* Brand */}
         <a
           href="#top"
           aria-label="YiHosting Beranda"
@@ -109,15 +106,13 @@ export function Navbar() {
             <BrandMark />
           </span>
           <span
-            className={`font-headline font-semibold tracking-tight text-white transition-[font-size,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
-            }`}
+            className={`font-headline font-semibold tracking-tight text-white transition-[font-size,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
+              }`}
           >
             YiHosting
           </span>
         </a>
 
-        {/* Desktop GooeyNav (mounted only on md+ so mobile avoids hidden WebGL2 work) */}
         <div className="hidden md:flex items-center">
           {isDesktop ? (
             <GooeyNav
@@ -147,11 +142,10 @@ export function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`px-[13px] py-[7px] rounded-full text-[13px] font-medium leading-[1.2] ${
-                    index === activeIndex
-                      ? "bg-white text-[#050505]"
-                      : "text-[#f4f4f5]/65"
-                  }`}
+                  className={`px-[13px] py-[7px] rounded-full text-[13px] font-medium leading-[1.2] ${index === activeIndex
+                    ? "bg-white text-[#050505]"
+                    : "text-[#f4f4f5]/65"
+                    }`}
                 >
                   {link.label}
                 </a>
@@ -160,7 +154,6 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Toggle (labeled for clear discoverability on touch devices) */}
         <button
           type="button"
           aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
@@ -180,15 +173,13 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
       <nav
         id="mobile-nav-drawer"
         aria-label="Navigasi mobile"
-        className={`md:hidden pointer-events-auto w-full max-w-[740px] mt-2 overflow-y-auto rounded-3xl bg-[#09090B]/55 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_24px_56px_-18px_rgba(0,0,0,0.9)] transition-[max-height,opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          mobileOpen
-            ? "max-h-[calc(100dvh-5.5rem)] opacity-100 translate-y-0"
-            : "max-h-0 opacity-0 -translate-y-2 pointer-events-none overflow-hidden"
-        }`}
+        className={`md:hidden pointer-events-auto w-full max-w-[740px] mt-2 overflow-y-auto rounded-3xl bg-[#09090B]/55 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_24px_56px_-18px_rgba(0,0,0,0.9)] transition-[max-height,opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileOpen
+          ? "max-h-[calc(100dvh-5.5rem)] opacity-100 translate-y-0"
+          : "max-h-0 opacity-0 -translate-y-2 pointer-events-none overflow-hidden"
+          }`}
       >
         <ul className="flex flex-col gap-1 p-2">
           {NAV_LINKS.map((link) => {
@@ -202,11 +193,10 @@ export function Navbar() {
                     selectHref(link.href);
                     setMobileOpen(false);
                   }}
-                  className={`min-h-[44px] px-4 rounded-2xl flex items-center font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                    isActive
-                      ? "bg-white text-[#050505] font-semibold"
-                      : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]"
-                  }`}
+                  className={`min-h-[44px] px-4 rounded-2xl flex items-center font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isActive
+                    ? "bg-white text-[#050505] font-semibold"
+                    : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]"
+                    }`}
                 >
                   {link.label}
                 </a>

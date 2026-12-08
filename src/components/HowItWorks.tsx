@@ -41,11 +41,9 @@ export function HowItWorks() {
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
         <AnimatedContent
-          distance={60}
+          distance={48}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
+          duration={0.7}
           threshold={0.1}
         >
           <div className="flex flex-col gap-2 max-w-2xl">
@@ -65,11 +63,9 @@ export function HowItWorks() {
         </AnimatedContent>
 
         <AnimatedContent
-          distance={50}
+          distance={44}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
+          duration={0.7}
           threshold={0.1}
         >
           <Stepper

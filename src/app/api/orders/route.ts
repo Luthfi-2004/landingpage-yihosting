@@ -81,7 +81,6 @@ export async function POST(request: Request) {
     data.domainMode === "EXISTING" && data.domainName ? data.domainName : null;
 
   try {
-    // 1. Idempotency check: prevent duplicate order creation on retries/double-submit
     const existingOrder = await prisma.order.findUnique({
       where: { idempotencyKey: data.idempotencyKey },
       include: {
@@ -112,7 +111,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Fetch official plan from database (never trust frontend price)
     const officialPlan = await prisma.hostingPlan.findUnique({
       where: { id: data.planId },
     });
@@ -139,7 +137,6 @@ export async function POST(request: Request) {
     const accessToken = crypto.randomBytes(24).toString("hex");
     const accessTokenHash = hashToken(accessToken);
 
-    // 3. Atomic transaction: upsert customer + create order + write order_log
     const createdOrder = await prisma.$transaction(async (tx) => {
       const customer = await tx.customer.upsert({
         where: { email: data.email },

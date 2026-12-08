@@ -9,7 +9,6 @@ export function Footer() {
       id="kontak"
       className="relative bg-[#050505] text-white pt-12 sm:pt-16 md:pt-20 pb-gutter-lg overflow-hidden scroll-mt-20"
     >
-      {/* Ambient Silver Glow behind Footer */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-1/5 top-12 w-[420px] h-[220px] rounded-full bg-zinc-400/10 blur-3xl"
@@ -21,16 +20,12 @@ export function Footer() {
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col gap-10 md:gap-gutter-xl">
         <AnimatedContent
-          distance={60}
+          distance={48}
           direction="vertical"
-          duration={0.8}
-          ease="power3.out"
-          blur={4}
-          stagger={0.08}
+          duration={0.7}
           threshold={0.1}
           className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-gutter-xl"
         >
-          {/* Brand Identity */}
           <div className="md:col-span-5 flex flex-col gap-gutter-md">
             <a
               href="#top"
@@ -46,7 +41,6 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Navigation */}
           <div className="md:col-span-3 flex flex-col gap-2">
             <h3 className="font-title text-title-md text-white">Navigasi</h3>
             <ul className="flex flex-col gap-0.5 font-body text-body-sm text-[#A1A1AA]">
@@ -63,7 +57,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Service Info */}
           <div className="md:col-span-4 flex flex-col gap-2">
             <h3 className="font-title text-title-md text-white">
               Layanan Hosting
@@ -86,7 +79,6 @@ export function Footer() {
           </div>
         </AnimatedContent>
 
-        {/* Bottom Copyright & Legal */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-center sm:text-left font-body text-body-sm text-[#A1A1AA]">
           <span>© 2026 YiHosting. Seluruh hak cipta dilindungi.</span>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-gutter-lg gap-y-1">
@@ -105,7 +97,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Oversized Liquid Chrome Metallic Gradient Brand Wordmark */}
         <div className="pt-gutter-sm select-none" aria-hidden="true">
           <svg viewBox="0 0 1200 180" className="w-full h-auto">
             <defs>
