@@ -1139,10 +1139,11 @@ const MagicBento = ({
           '--mb-inner-radius': `${Math.round(clamp(corner * 0.5, 6, 12))}px`,
           '--mb-pad': `${Math.round(clamp(corner * 0.85, 14, 20))}px`,
           '--mb-spot-size': `${Math.max(40, spotlightRadius)}px`,
-          '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`
+          '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`,
+          '--mb-cols': `${span}`,
+          '--mb-row-height': `${rowHeight}px`,
+          '--mb-auto-rows': span === 1 ? `minmax(${rowHeight}px, auto)` : `${rowHeight}px`
         }),
-        gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`,
-        gridAutoRows: span === 1 ? `minmax(${rowHeight}px, auto)` : `${rowHeight}px`,
         gap: `${Math.max(0, gap)}px`,
         ...style
       }}

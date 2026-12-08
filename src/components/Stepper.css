@@ -468,6 +468,37 @@
   max-width: 38%;
 }
 
+@media (max-width: 639px) {
+  .stepper.yihosting-stepper.stepper--vertical {
+    flex-direction: column;
+  }
+
+  .stepper.yihosting-stepper.stepper--vertical .stepper__header {
+    width: 100%;
+    max-width: none;
+  }
+
+  .stepper.yihosting-stepper.stepper--vertical .stepper__track--vertical {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .stepper.yihosting-stepper.stepper--vertical .stepper__segment--vertical {
+    flex: 1 1 auto;
+    height: 40px;
+    padding: 0 6px;
+    justify-content: center;
+  }
+
+  .stepper.yihosting-stepper.stepper--vertical .stepper__text {
+    display: none;
+  }
+
+  .stepper.yihosting-stepper.stepper--vertical .stepper__body {
+    padding: 20px 16px 16px;
+  }
+}
+
 .stepper.yihosting-stepper .stepper__body {
   justify-content: space-between;
   padding: 24px 28px 20px;

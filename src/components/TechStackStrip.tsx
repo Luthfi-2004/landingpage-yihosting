@@ -7,7 +7,7 @@ import {
   SiMysql,
   SiPhp,
   SiWordpress,
-} from "react-icons/si";
+} from "./StackIcons";
 import AnimatedContent from "./AnimatedContent";
 import LogoLoop, { type LogoItem } from "./LogoLoop";
 

@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import BlurText from "./BlurText";
 import RotatingText from "./RotatingText";
 import ShinyText from "./ShinyText";
 
@@ -81,7 +80,7 @@ export function Hero() {
             color="#ffffff"
             speed={0.14}
             amplitude={0.34}
-            detail={5}
+            detail={4}
             thickness={1.15}
             interactive
             frequencyX={2.8}
@@ -94,6 +93,7 @@ export function Hero() {
             tilt={1.2}
             intro
             lightMode={false}
+            maxDevicePixelRatio={1.5}
           />
         </div>
       </div>
@@ -144,8 +144,8 @@ export function Hero() {
                 "Free Auto SSL.",
                 "Weekly Backup.",
               ]}
-              effect="blur"
-              blur={6}
+              effect="slide"
+              blur={0}
               rotationInterval={3000}
               staggerDuration={0.025}
               staggerFrom="first"
@@ -157,17 +157,9 @@ export function Hero() {
           </span>
         </h1>
 
-        <BlurText
-          text="Web hosting yang mudah dikelola untuk mahasiswa, developer, dan bisnis. Jalankan website-mu tanpa harus repot mengurus server."
-          animateBy="words"
-          direction="bottom"
-          delay={40}
-          blur={6}
-          distance={14}
-          stepDuration={0.32}
-          trigger="load"
-          className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl justify-center text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]"
-        />
+        <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]">
+          Web hosting yang mudah dikelola untuk mahasiswa, developer, dan bisnis. Jalankan website-mu tanpa harus repot mengurus server.
+        </p>
       </div>
     </section>
   );

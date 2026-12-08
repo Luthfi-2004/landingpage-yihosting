@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { HostingPlan } from "@/data/yihosting";
 import { BentoFeatures } from "./BentoFeatures";
@@ -9,9 +10,13 @@ import { FloatingSideRail } from "./FloatingSideRail";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
-import { OrderModal } from "./OrderModal";
 import { PricingSection } from "./PricingSection";
 import { TechStackStrip } from "./TechStackStrip";
+
+const OrderModal = dynamic(
+  () => import("./OrderModal").then((mod) => mod.OrderModal),
+  { ssr: false }
+);
 
 function SectionBridge() {
   return (

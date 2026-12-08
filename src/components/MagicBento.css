@@ -3,11 +3,31 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: repeat(var(--mb-cols, 4), minmax(0, 1fr));
+  grid-auto-rows: var(--mb-auto-rows, 200px);
   grid-auto-flow: row dense;
   width: 100%;
   color: var(--mb-ink);
   font-feature-settings: 'tnum' 0;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 639px) {
+  .magic-bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(var(--mb-row-height, 200px), auto);
+  }
+
+  .magic-bento .magic-bento__cell {
+    grid-column: span 1 !important;
+    grid-row: span 1 !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .magic-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @supports (transition-timing-function: linear(0, 1)) {

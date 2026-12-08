@@ -12,7 +12,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { SiLaravel, SiMariadb, SiMysql, SiPhp, SiWordpress } from "react-icons/si";
+import { SiLaravel, SiMariadb, SiMysql, SiPhp, SiWordpress } from "./StackIcons";
 import AnimatedContent from "./AnimatedContent";
 import MagicBento, { type MagicBentoItem } from "./MagicBento";
 
