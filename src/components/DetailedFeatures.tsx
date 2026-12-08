@@ -43,7 +43,7 @@ export function DetailedFeatures() {
         className="pointer-events-none absolute left-1/4 top-1/3 w-[520px] h-[280px] rounded-full bg-zinc-400/[0.07] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg py-12 sm:py-16 md:py-24 flex flex-col gap-16 md:gap-20">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-16 md:gap-20">
         {/* Detailed Capabilities */}
         <div className="flex flex-col gap-gutter-xl">
           <AnimatedContent

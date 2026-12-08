@@ -56,7 +56,7 @@ export function TechStackStrip() {
         blur={4}
         stagger={0.08}
         threshold={0.1}
-        className="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col items-center gap-6"
+        className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center gap-6"
       >
         <p className="font-label text-label-md text-[#A1A1AA] text-center">
           Mendukung teknologi website yang kompatibel: PHP, Laravel, WordPress, MySQL, MariaDB, dan SSL Otomatis

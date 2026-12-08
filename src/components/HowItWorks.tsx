@@ -39,7 +39,7 @@ export function HowItWorks() {
         className="pointer-events-none absolute right-1/4 top-1/2 -translate-y-1/2 w-[540px] h-[280px] rounded-full bg-zinc-400/[0.08] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-gutter-lg py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
         <AnimatedContent
           distance={60}
           direction="vertical"

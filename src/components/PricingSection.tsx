@@ -51,7 +51,7 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
         className="pointer-events-none absolute bottom-6 right-1/4 w-[380px] h-[160px] rounded-full bg-zinc-300/[0.07] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
         <AnimatedContent
           distance={60}
           direction="vertical"

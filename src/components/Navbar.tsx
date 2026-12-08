@@ -92,7 +92,7 @@ export function Navbar() {
         className={`pointer-events-auto w-full flex items-center justify-between transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           scrolled
             ? "max-w-[740px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
-            : "max-w-7xl rounded-full bg-transparent px-2 sm:px-4 py-2"
+            : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
         }`}
       >
         {/* Brand */}

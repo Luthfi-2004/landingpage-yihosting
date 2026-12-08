@@ -19,7 +19,7 @@ export function Footer() {
         className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[720px] h-[160px] rounded-full bg-zinc-400/[0.07] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col gap-10 md:gap-gutter-xl">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col gap-10 md:gap-gutter-xl">
         <AnimatedContent
           distance={60}
           direction="vertical"
