@@ -60,14 +60,6 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              <li>
-                <a
-                  href="#cara-kerja"
-                  className="inline-flex items-center min-h-[44px] hover:text-white hover:translate-x-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
-                >
-                  Cara Kerja
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -95,9 +87,9 @@ export function Footer() {
         </AnimatedContent>
 
         {/* Bottom Copyright & Legal */}
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-gutter-md font-body text-body-sm text-[#A1A1AA]">
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-center sm:text-left font-body text-body-sm text-[#A1A1AA]">
           <span>© 2026 YiHosting. Seluruh hak cipta dilindungi.</span>
-          <div className="flex items-center gap-gutter-lg">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-gutter-lg gap-y-1">
             <Link
               href="/syarat-ketentuan"
               className="inline-flex items-center min-h-[44px] hover:text-white transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"

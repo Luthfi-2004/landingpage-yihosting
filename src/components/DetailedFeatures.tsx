@@ -34,8 +34,9 @@ const AUDIENCE_ICONS = {
 export function DetailedFeatures() {
   return (
     <section
+      id="layanan"
       aria-labelledby="detailed-features-heading"
-      className="relative overflow-hidden bg-[#050505] text-white"
+      className="relative overflow-hidden bg-[#050505] text-white scroll-mt-24"
     >
       <div
         aria-hidden="true"
@@ -152,17 +153,20 @@ export function DetailedFeatures() {
             blur={4}
             stagger={0.08}
             threshold={0.1}
-            className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg"
           >
-            {AUDIENCE_SEGMENTS.map((segment) => {
+            {AUDIENCE_SEGMENTS.map((segment, index) => {
               const Icon =
                 AUDIENCE_ICONS[segment.id as keyof typeof AUDIENCE_ICONS] ??
                 Briefcase;
+              const isThirdCard = index === 2;
               return (
                 <SpotlightCard
                   key={segment.id}
                   as="article"
-                  className="h-full flex flex-col gap-4 rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl p-gutter-lg"
+                  className={`h-full min-w-0 flex flex-col gap-4 rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl p-gutter-lg ${
+                    isThirdCard ? "md:col-span-2 lg:col-span-1" : ""
+                  }`}
                 >
                   <div className="relative z-10 flex flex-col gap-3.5 h-full">
                     <div className="flex items-center gap-3">

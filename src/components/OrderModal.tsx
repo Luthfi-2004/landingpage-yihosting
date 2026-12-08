@@ -992,19 +992,19 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
 
           {/* Footer Navigation for Steps 1–5 */}
           {step < 6 && (
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-white/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               {step > 1 ? (
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleBack}
-                  className="min-h-[46px] px-4 rounded-DEFAULT btn-liquid-glass inline-flex items-center gap-2 font-label text-label-md disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="w-full sm:w-auto min-h-[46px] px-4 rounded-DEFAULT btn-liquid-glass inline-flex items-center justify-center gap-2 font-label text-label-md whitespace-nowrap disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Kembali</span>
                 </button>
               ) : (
-                <div className="flex flex-col">
+                <div className="flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2 sm:gap-0">
                   <span className="font-label text-label-sm text-[#A1A1AA]">
                     Total Paket
                   </span>
@@ -1018,21 +1018,21 @@ export function OrderModal({ plan, onClose }: OrderModalProps) {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="min-h-[46px] px-5 rounded-DEFAULT btn-liquid-primary active:scale-[0.98] inline-flex items-center gap-2 font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="w-full sm:w-auto min-h-[46px] px-5 rounded-DEFAULT btn-liquid-primary active:scale-[0.98] inline-flex items-center justify-center gap-2 font-label text-label-lg whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Lanjut</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleSubmitOrder}
-                  className="min-h-[46px] px-6 rounded-DEFAULT btn-liquid-primary active:scale-[0.98] disabled:opacity-60 inline-flex items-center justify-center gap-2 font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="w-full sm:w-auto min-h-[46px] px-6 rounded-DEFAULT btn-liquid-primary active:scale-[0.98] disabled:opacity-60 inline-flex items-center justify-center gap-2 font-label text-label-lg whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   {isSubmitting && (
                     <Loader2
-                      className="w-4 h-4 animate-spin"
+                      className="w-4 h-4 shrink-0 animate-spin"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />

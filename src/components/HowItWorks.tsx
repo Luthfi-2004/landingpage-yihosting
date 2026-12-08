@@ -103,14 +103,14 @@ export function HowItWorks() {
                     Pilih paket Mahasiswa, Developer, atau Pro yang paling sesuai dengan kebutuhan website Anda dan kelola semuanya melalui browser.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                   <a
                     href="#hosting"
-                    className="group min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full btn-liquid-primary px-6 py-2.5 font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="group w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full btn-liquid-primary px-6 py-2.5 font-label text-label-lg whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span>Pilih Paket Hosting</span>
                     <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
@@ -118,9 +118,9 @@ export function HowItWorks() {
                   <button
                     type="button"
                     onClick={() => setActiveStep(1)}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full btn-liquid-glass px-5 py-2.5 font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full btn-liquid-glass px-5 py-2.5 font-label text-label-md whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Ulangi Langkah</span>
                   </button>
                 </div>

@@ -47,6 +47,8 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "Beranda", href: "#top" },
   { label: "Hosting", href: "#hosting" },
   { label: "Fitur", href: "#fitur" },
+  { label: "Layanan", href: "#layanan" },
+  { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "FAQ", href: "#faq" },
 ];
 

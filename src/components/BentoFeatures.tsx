@@ -77,13 +77,13 @@ export function BentoFeatures() {
         colSpan: 2,
         rowSpan: 2,
         visual: (
-          <div className="rounded-xl bg-black/45 p-3.5 flex flex-col gap-2 font-mono text-mono-sm w-full">
+          <div className="rounded-xl bg-black/45 p-2.5 sm:p-3.5 flex flex-col gap-2 font-mono text-xs sm:text-mono-sm w-full">
             {FILE_MANAGER_ROWS.map((row) => {
               const Icon = row.icon;
               return (
                 <div
                   key={row.name}
-                  className="group flex items-center justify-between gap-2 rounded-lg bg-white/[0.04] px-3 py-2 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-1 hover:bg-white/[0.08]"
+                  className="group flex items-center justify-between gap-2 rounded-lg bg-white/[0.04] px-2.5 sm:px-3 py-2 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-1 hover:bg-white/[0.08]"
                 >
                   <span className="inline-flex items-center gap-2 min-w-0">
                     <Icon
@@ -93,7 +93,7 @@ export function BentoFeatures() {
                     />
                     <span className="text-white truncate">{row.name}</span>
                   </span>
-                  <span className="text-[#A1A1AA] shrink-0 transition-colors duration-200 group-hover:text-white">
+                  <span className="text-[#A1A1AA] text-[11px] sm:text-mono-sm shrink-0 transition-colors duration-200 group-hover:text-white">
                     {row.meta}
                   </span>
                 </div>

@@ -497,6 +497,18 @@
   .stepper.yihosting-stepper.stepper--vertical .stepper__body {
     padding: 20px 16px 16px;
   }
+
+  .stepper.yihosting-stepper .stepper__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .stepper.yihosting-stepper .stepper__button {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap;
+  }
 }
 
 .stepper.yihosting-stepper .stepper__body {

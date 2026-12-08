@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import RotatingText from "./RotatingText";
 import ShinyText from "./ShinyText";
 
@@ -19,6 +19,29 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const liquidLayerRef = useRef<HTMLDivElement>(null);
   const contentLayerRef = useRef<HTMLDivElement>(null);
+  const [mountChrome, setMountChrome] = useState(false);
+
+  useEffect(() => {
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const delayMs = isMobile ? 1600 : 120;
+    let idleId: number | null = null;
+    const timerId = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setMountChrome(true), {
+          timeout: 1000,
+        });
+      } else {
+        setMountChrome(true);
+      }
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (idleId !== null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -67,7 +90,7 @@ export function Hero() {
     <section
       id="top"
       ref={sectionRef}
-      className="relative min-h-[640px] md:min-h-[760px] flex items-center bg-[#050505] overflow-hidden"
+      className="relative min-h-[540px] sm:min-h-[640px] md:min-h-[760px] flex items-center bg-[#050505] overflow-hidden"
     >
       {/* Full-Bleed LiquidChrome extending all the way to top-0 behind the floating z-50 Navbar */}
       <div
@@ -76,25 +99,32 @@ export function Hero() {
         className="pointer-events-auto absolute inset-0 -top-24 z-0 w-full h-[115%] will-change-transform"
       >
         <div className="relative w-full h-full">
-          <LiquidChrome
-            color="#ffffff"
-            speed={0.14}
-            amplitude={0.34}
-            detail={4}
-            thickness={1.15}
-            interactive
-            frequencyX={2.8}
-            frequencyY={2.8}
-            depth={1.2}
-            roughness={0.18}
-            exposure={1.08}
-            rippleStrength={1.25}
-            rippleSize={1.1}
-            tilt={1.2}
-            intro
-            lightMode={false}
-            maxDevicePixelRatio={1.5}
-          />
+          {mountChrome ? (
+            <LiquidChrome
+              color="#ffffff"
+              speed={0.14}
+              amplitude={0.34}
+              detail={4}
+              thickness={1.15}
+              interactive
+              frequencyX={2.8}
+              frequencyY={2.8}
+              depth={1.2}
+              roughness={0.18}
+              exposure={1.08}
+              rippleStrength={1.25}
+              rippleSize={1.1}
+              tilt={1.2}
+              intro
+              lightMode={false}
+              maxDevicePixelRatio={1.5}
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="w-full h-full bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(5,5,5,0)_72%)]"
+            />
+          )}
         </div>
       </div>
 
@@ -124,7 +154,7 @@ export function Hero() {
       {/* Foreground Hero Content */}
       <div
         ref={contentLayerRef}
-        className="relative z-10 max-w-5xl mx-auto w-full px-gutter-lg pt-28 pb-24 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
+        className="relative z-10 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
       >
         <h1 className="font-headline text-display-xl-mobile md:text-display-xl text-balance max-w-4xl pb-1 flex flex-col items-center gap-1 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
           <ShinyText

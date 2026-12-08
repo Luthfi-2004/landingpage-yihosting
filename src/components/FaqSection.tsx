@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FAQ_ITEMS } from "@/data/yihosting";
 import AnimatedContent from "./AnimatedContent";
 
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
-  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
@@ -89,41 +87,25 @@ export function FaqSection() {
                     />
                   </button>
                 </h3>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      initial={
-                        prefersReducedMotion
-                          ? { opacity: 1 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      animate={
-                        prefersReducedMotion
-                          ? { opacity: 1 }
-                          : { height: "auto", opacity: 1 }
-                      }
-                      exit={
-                        prefersReducedMotion
-                          ? { opacity: 0 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      transition={{
-                        duration: prefersReducedMotion ? 0.01 : 0.28,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-gutter-lg pb-5 pt-0">
-                        <p className="font-body text-body-md text-[#A1A1AA] pt-1 leading-relaxed">
-                          {item.answer}
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-gutter-lg pb-5 pt-0">
+                      <p className="font-body text-body-md text-[#A1A1AA] pt-1 leading-relaxed">
+                        {item.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}
