@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { HOSTING_PLANS, NAV_LINKS } from "@/data/yihosting";
+import { PACKAGE_LIST } from "@/config/packages";
+import { NAV_LINKS } from "@/data/yihosting";
 import AnimatedContent from "./AnimatedContent";
 import { BrandMark } from "./BrandMark";
 
@@ -62,17 +63,17 @@ export function Footer() {
               Layanan Hosting
             </h3>
             <ul className="flex flex-col gap-0.5 font-body text-body-sm text-[#A1A1AA]">
-              {HOSTING_PLANS.map((plan) => (
-                <li key={plan.id}>
-                  <a
-                    href="#hosting"
+              {PACKAGE_LIST.map((pkg) => (
+                <li key={pkg.slug}>
+                  <Link
+                    href={`/order?paket=${pkg.slug}`}
                     className="inline-flex items-center justify-between gap-4 min-h-[44px] w-full max-w-xs hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
                   >
-                    <span>Paket {plan.name}</span>
+                    <span>{pkg.name}</span>
                     <span className="font-mono text-mono-sm text-[#E4E4E7] tabular-nums">
-                      {plan.price}
+                      {pkg.shortMonthlyLabel}
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -132,7 +133,7 @@ export function Footer() {
               fill="url(#metallic-wordmark)"
               stroke="url(#metallic-wordmark-stroke)"
               strokeWidth="1"
-              fontFamily="var(--font-space-grotesk), sans-serif"
+              fontFamily="var(--font-schibsted), ui-sans-serif, system-ui, sans-serif"
               fontWeight="700"
               fontSize="172"
               letterSpacing="12"

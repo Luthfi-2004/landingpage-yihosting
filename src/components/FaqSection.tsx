@@ -30,7 +30,7 @@ export function FaqSection() {
             <p className="font-label text-label-md text-[#A1A1AA]">FAQ</p>
             <h2
               id="faq-heading"
-              className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
+              className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
             >
               Pertanyaan yang Sering Diajukan
             </h2>

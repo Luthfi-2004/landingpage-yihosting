@@ -57,7 +57,7 @@ export function DetailedFeatures() {
               </p>
               <h2
                 id="detailed-features-heading"
-                className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
+                className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
               >
                 Dirancang untuk Kemudahan dan Transparansi
               </h2>
@@ -130,7 +130,7 @@ export function DetailedFeatures() {
               <p className="font-label text-label-md text-[#A1A1AA]">
                 Cocok Untuk Siapa
               </p>
-              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
+              <h2 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
                 Solusi Hosting untuk Setiap Tahap Proyekmu
               </h2>
             </div>

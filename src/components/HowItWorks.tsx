@@ -52,7 +52,7 @@ export function HowItWorks() {
             </p>
             <h2
               id="how-it-works-heading"
-              className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
+              className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
             >
               Dari Pilih Paket Hingga Website Online
             </h2>

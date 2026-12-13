@@ -34,7 +34,7 @@ export default function TermsPage() {
         </header>
 
         <main className="rounded-2xl liquid-glass-card bg-white/[0.03] backdrop-blur-xl p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
-          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
+          <h1 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
             Syarat &amp; Ketentuan Layanan YiHosting
           </h1>
           <p className="font-body text-body-md text-[#A1A1AA]">
@@ -42,7 +42,7 @@ export default function TermsPage() {
           </p>
 
           <section className="flex flex-col gap-2 pt-2">
-            <h2 className="font-title text-title-lg text-white">
+            <h2 className="font-title tracking-tight text-title-lg text-white">
               1. Ruang Lingkup Layanan
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
@@ -51,7 +51,7 @@ export default function TermsPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="font-title text-title-lg text-white">
+            <h2 className="font-title tracking-tight text-title-lg text-white">
               2. Penggunaan yang Diizinkan
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">
@@ -60,7 +60,7 @@ export default function TermsPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="font-title text-title-lg text-white">
+            <h2 className="font-title tracking-tight text-title-lg text-white">
               3. Backup &amp; Tanggung Jawab Data
             </h2>
             <p className="font-body text-body-md text-[#A1A1AA]">

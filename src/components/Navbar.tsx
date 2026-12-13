@@ -106,7 +106,7 @@ export function Navbar() {
             <BrandMark />
           </span>
           <span
-            className={`font-headline font-semibold tracking-tight text-white transition-[font-size,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
+            className={`font-headline font-semibold text-white transition-[font-size,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
               }`}
           >
             YiHosting

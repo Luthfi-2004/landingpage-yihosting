@@ -1,8 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useState } from "react";
-import type { HostingPlan } from "@/data/yihosting";
 import { BentoFeatures } from "./BentoFeatures";
 import { DetailedFeatures } from "./DetailedFeatures";
 import { FaqSection } from "./FaqSection";
@@ -12,11 +9,6 @@ import { HowItWorks } from "./HowItWorks";
 import { Navbar } from "./Navbar";
 import { PricingSection } from "./PricingSection";
 import { TechStackStrip } from "./TechStackStrip";
-
-const OrderModal = dynamic(
-  () => import("./OrderModal").then((mod) => mod.OrderModal),
-  { ssr: false }
-);
 
 function SectionBridge() {
   return (
@@ -30,8 +22,6 @@ function SectionBridge() {
 }
 
 export function LandingPageShell() {
-  const [selectedPlan, setSelectedPlan] = useState<HostingPlan | null>(null);
-
   return (
     <div className="relative min-h-screen w-full overflow-x-clip flex flex-col bg-[#050505] text-white">
       <Navbar />
@@ -40,7 +30,7 @@ export function LandingPageShell() {
         <Hero />
         <TechStackStrip />
         <SectionBridge />
-        <PricingSection onSelectPlan={setSelectedPlan} />
+        <PricingSection />
         <SectionBridge />
         <BentoFeatures />
         <SectionBridge />
@@ -53,14 +43,6 @@ export function LandingPageShell() {
       </main>
 
       <Footer />
-
-      {selectedPlan && (
-        <OrderModal
-          key={selectedPlan.id}
-          plan={selectedPlan}
-          onClose={() => setSelectedPlan(null)}
-        />
-      )}
     </div>
   );
 }

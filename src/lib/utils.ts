@@ -1,0 +1,62 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function formatRupiah(amount: number): string {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+export function formatNumberId(amount: number): string {
+  return amount.toLocaleString("id-ID");
+}
+
+export function maskEmail(email: string): string {
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 0) return "***";
+
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  const visibleCount = Math.min(2, local.length);
+  const prefix = local.slice(0, visibleCount);
+  return `${prefix}***@${domain}`;
+}
+
+export function maskWhatsApp(whatsapp: string): string {
+  const digits = whatsapp.replace(/\D/g, "");
+  if (digits.length <= 6) {
+    return `${digits.slice(0, 2)}****`;
+  }
+  const head = digits.slice(0, 5);
+  const tail = digits.slice(-4);
+  return `${head}****${tail}`;
+}
+
+export function buildWhatsAppConfirmationUrl(params: {
+  adminWhatsApp: string;
+  orderCode: string;
+  customerName: string;
+  domainName: string;
+  packageName: string;
+  billingCycle: "monthly" | "yearly";
+  totalAmount: number;
+}): string {
+  const cycleLabel = params.billingCycle === "yearly" ? "Tahunan" : "Bulanan";
+  const message = [
+    "Halo Admin Yihosting, saya ingin konfirmasi pembayaran hosting:",
+    "",
+    `• ID Order: ${params.orderCode}`,
+    `• Nama: ${params.customerName}`,
+    `• Domain: ${params.domainName}`,
+    `• Paket: ${params.packageName} (${cycleLabel})`,
+    `• Total Transfer: Rp ${formatNumberId(params.totalAmount)}`,
+    "",
+    "Berikut saya lampirkan bukti pembayaran QRIS-nya. Mohon segera diproses untuk aktivasi akun Yipanel saya. Terima kasih!",
+  ].join("\n");
+
+  const sanitizedAdmin = params.adminWhatsApp.replace(/\D/g, "");
+  return `https://wa.me/${sanitizedAdmin}?text=${encodeURIComponent(message)}`;
+}

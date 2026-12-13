@@ -25,9 +25,8 @@ Latar belakang hitam pekat `#050505` dipadukan dengan efek **Liquid Chrome** Web
 
 ## 3. Typography & Layout
 
-- **Display & Headline:** `Space Grotesk` (`500`, `600`, `700`) dengan skala fluid `clamp()`.
-- **UI & Body:** `Geist` (`400`, `500`, `600`, `700`).
-- **Technical Specs & Prices:** `Geist Mono` (`400`, `500`, `600`, `preload: false`).
+- **Display, Headline, UI & Body:** `Schibsted Grotesk` (variable font, `--font-schibsted`, `display: "swap"`) dengan skala fluid `clamp()`.
+- **Technical Specs, Order Codes & Prices:** `Chivo Mono` (variable font, `--font-chivo-mono`, `display: "swap"`).
 - **Layout Width:** Full-width kanan-kiri (`w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16`), 3-tahap responsif (Mobile `< 640px`, Tablet `640px–1023px`, Desktop `1024px+`), anti horizontal scroll (`overflow-x: clip`).
 
 ## 4. Struktur Section Utama

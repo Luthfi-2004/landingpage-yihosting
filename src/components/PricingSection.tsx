@@ -1,14 +1,16 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { Check } from "lucide-react";
-import { HOSTING_PLANS, type HostingPlan } from "@/data/yihosting";
+import {
+  PACKAGE_LIST,
+  type BillingCycleKey,
+} from "@/config/packages";
+import { formatRupiah } from "@/lib/utils";
 import AnimatedContent from "./AnimatedContent";
 import Magnet from "./Magnet";
 import PixelCard from "./PixelCard";
-
-interface PricingSectionProps {
-  onSelectPlan: (plan: HostingPlan) => void;
-}
 
 const PIXEL_CARD_PRESETS = {
   standard: {
@@ -35,7 +37,9 @@ const PIXEL_CARD_PRESETS = {
   },
 } as const;
 
-export function PricingSection({ onSelectPlan }: PricingSectionProps) {
+export function PricingSection() {
+  const [billingCycle, setBillingCycle] = useState<BillingCycleKey>("monthly");
+
   return (
     <section
       id="hosting"
@@ -60,14 +64,55 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div className="flex flex-col gap-2 max-w-2xl">
               <p className="font-label text-label-md text-[#A1A1AA]">
-                Paket Web Hosting
+                Paket Web Hosting &amp; Yipanel
               </p>
-              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
+              <h2 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
                 Pilih Paket Sesuai Kebutuhan Website-mu
               </h2>
               <p className="font-body text-body-md text-[#A1A1AA]">
-                Tiga pilihan paket hosting berbasis akun dengan SSL gratis otomatis, email hosting, dan backup mingguan.
+                Harga transparan tanpa biaya tersembunyi. Bayar bulanan atau
+                hemat 2 bulan dengan paket tahunan.
               </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Pilih siklus penagihan"
+              className="inline-flex self-start md:self-auto items-center gap-1 rounded-full bg-white/[0.04] p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={billingCycle === "monthly"}
+                onClick={() => setBillingCycle("monthly")}
+                className={`min-h-[40px] px-4 rounded-full font-label text-label-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  billingCycle === "monthly"
+                    ? "bg-white text-[#050505] font-semibold"
+                    : "text-[#A1A1AA] hover:text-white"
+                }`}
+              >
+                Bulanan
+              </button>
+              <button
+                type="button"
+                aria-pressed={billingCycle === "yearly"}
+                onClick={() => setBillingCycle("yearly")}
+                className={`min-h-[40px] px-4 rounded-full font-label text-label-md transition-all inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  billingCycle === "yearly"
+                    ? "bg-white text-[#050505] font-semibold"
+                    : "text-[#A1A1AA] hover:text-white"
+                }`}
+              >
+                <span>Tahunan</span>
+                <span
+                  className={`text-[11px] font-mono ${
+                    billingCycle === "yearly"
+                      ? "text-[#050505]/70"
+                      : "text-[#E4E4E7]"
+                  }`}
+                >
+                  Hemat 2 Bln
+                </span>
+              </button>
             </div>
           </div>
         </AnimatedContent>
@@ -79,16 +124,21 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
           threshold={0.1}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
         >
-          {HOSTING_PLANS.map((plan, index) => {
-            const isRecommended = Boolean(plan.recommended);
+          {PACKAGE_LIST.map((pkg, index) => {
+            const isRecommended = Boolean(pkg.recommended);
             const isThirdCard = index === 2;
             const pixelConfig = isRecommended
               ? PIXEL_CARD_PRESETS.featured
               : PIXEL_CARD_PRESETS.standard;
+            const displayShortPrice =
+              billingCycle === "yearly"
+                ? pkg.shortYearlyLabel
+                : pkg.shortMonthlyLabel;
+            const exactPrice = pkg.prices[billingCycle];
 
             return (
               <div
-                key={plan.id}
+                key={pkg.slug}
                 className={`h-full ${isThirdCard ? "md:col-span-2 lg:col-span-1" : ""}`}
               >
                 <PixelCard
@@ -119,21 +169,25 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                       <div className="flex items-start justify-between gap-gutter-sm">
                         <div className="flex flex-col gap-1">
                           <span className="font-label text-label-md text-[#A1A1AA]">
-                            {plan.audience}
+                            {pkg.audience}
                           </span>
                           <h3 className="font-headline text-title-lg text-white">
-                            Paket {plan.name}
+                            {pkg.name}
                           </h3>
                           <p className="font-body text-body-sm text-[#A1A1AA]">
-                            {plan.tagline}
+                            {pkg.description}
                           </p>
                         </div>
 
-                        {isRecommended && plan.badge && (
-                          <span className="inline-flex items-center rounded-full bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)] px-2.5 py-0.5 font-label text-label-md shrink-0">
-                            {plan.badge}
-                          </span>
-                        )}
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${
+                            isRecommended
+                              ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
+                              : "bg-white/[0.08] text-[#E4E4E7]"
+                          }`}
+                        >
+                          {pkg.tag}
+                        </span>
                       </div>
 
                       <div className="flex flex-col gap-1 py-gutter-sm">
@@ -142,21 +196,22 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                             isRecommended ? "text-liquid-chrome" : "text-white"
                           }`}
                         >
-                          {plan.price}
+                          {displayShortPrice}
                         </span>
-                        <span className="font-body text-body-sm text-[#A1A1AA]">
-                          Harga paket rancangan resmi YiHosting
+                        <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
+                          {formatRupiah(exactPrice)} /{" "}
+                          {billingCycle === "yearly" ? "tahun" : "bulan"}
                         </span>
                       </div>
 
                       <div className="flex flex-col gap-3">
                         <p className="font-label text-label-md text-[#E4E4E7]">
-                          Termasuk dalam paket:
+                          Spesifikasi paket:
                         </p>
                         <ul className="flex flex-col gap-2.5">
-                          {plan.features.map((feature) => (
+                          {pkg.specs.map((spec) => (
                             <li
-                              key={feature}
+                              key={spec}
                               className="flex items-start gap-2.5 text-body-sm text-[#F4F4F5]"
                             >
                               <Check
@@ -168,7 +223,7 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                               />
-                              <span>{feature}</span>
+                              <span>{spec}</span>
                             </li>
                           ))}
                         </ul>
@@ -182,17 +237,16 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                       wrapperClassName="w-full"
                       innerClassName="w-full"
                     >
-                      <button
-                        type="button"
-                        onClick={() => onSelectPlan(plan)}
-                        className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      <Link
+                        href={`/order?paket=${pkg.slug}`}
+                        className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isRecommended
                             ? "btn-liquid-primary"
                             : "btn-liquid-glass"
                         }`}
                       >
-                        {plan.ctaLabel}
-                      </button>
+                        Pesan {pkg.name}
+                      </Link>
                     </Magnet>
                   </article>
                 </PixelCard>
@@ -202,7 +256,8 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
         </AnimatedContent>
 
         <p className="font-body text-body-sm text-[#A1A1AA] text-center max-w-3xl mx-auto">
-          Ketentuan kuota kapasitas, siklus berlangganan, dan detail perpanjangan paket akan dikonfirmasi secara transparan pada halaman pemesanan resmi sebelum pembayaran dilakukan.
+          Aktivasi akun Yipanel diproses manual oleh admin setelah konfirmasi
+          pembayaran QRIS beserta kode unik pada tagihan Anda.
         </p>
       </div>
     </section>
