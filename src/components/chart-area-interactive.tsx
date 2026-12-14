@@ -6,7 +6,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -65,11 +64,12 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
     <Card className="@container/card gap-3 border-[#262626] bg-[#111111] py-4 shadow-none">
       <CardHeader className="px-5">
         <CardTitle className="font-headline text-base font-semibold text-white">
-          Volume Order Masuk vs Pelunasan ({daysToShow} Hari Terakhir)
+          Grafik Order ({daysToShow} Hari)
         </CardTitle>
-        <CardDescription className="text-xs text-[#A1A1AA] font-sans tabular-nums">
-          {periodTotal} order masuk · {periodPaid} terverifikasi lunas
-        </CardDescription>
+        <div className="flex items-center gap-3 text-xs text-[#A1A1AA] font-mono tabular-nums">
+          <span>{periodTotal} masuk</span>
+          <span>{periodPaid} lunas</span>
+        </div>
         <CardAction>
           <ToggleGroup
             type="single"

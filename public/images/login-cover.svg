@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="chromeGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="45%" stop-color="#a1a1aa" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ringStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#71717a" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="#09090B" />
+  <rect width="800" height="1000" fill="url(#chromeGlow)" />
+  <circle cx="400" cy="460" r="310" stroke="url(#ringStroke)" stroke-width="1.2" />
+  <circle cx="400" cy="460" r="230" stroke="url(#ringStroke)" stroke-width="1" />
+  <circle cx="400" cy="460" r="150" stroke="url(#ringStroke)" stroke-width="1" />
+  <path d="M120 760 C 260 660, 540 840, 680 710" stroke="url(#ringStroke)" stroke-width="1.2" />
+  <path d="M120 795 C 280 695, 520 875, 680 745" stroke="url(#ringStroke)" stroke-width="0.9" opacity="0.65" />
+</svg>

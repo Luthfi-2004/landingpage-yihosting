@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import RotatingText from "./RotatingText";
 import ShinyText from "./ShinyText";
 
@@ -181,6 +182,18 @@ export function Hero() {
         <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]">
           Web hosting yang mudah dikelola untuk mahasiswa, developer, dan bisnis. Jalankan website-mu tanpa harus repot mengurus server.
         </p>
+
+        <a
+          href="#hosting"
+          className="group min-h-[48px] px-7 py-3 rounded-full btn-liquid-primary font-label text-label-lg inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <span>Pilih Paket Hosting</span>
+          <ArrowRight
+            className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </a>
       </div>
     </section>
   );

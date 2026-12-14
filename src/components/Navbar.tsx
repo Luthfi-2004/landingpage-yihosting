@@ -1,8 +1,24 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
+import {
+  LogOut,
+  Menu,
+  Plus,
+  ReceiptText,
+  X,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { NAV_LINKS } from "@/data/yihosting";
 import { BrandMark } from "./BrandMark";
 import type { GooeyNavItem } from "./GooeyNav";
@@ -12,6 +28,7 @@ const GooeyNav = dynamic(() => import("./GooeyNav"), { ssr: false });
 const GOOEY_CHROME_COLORS = ["#ffffff", "#e4e4e7", "#d4d4d8"];
 
 export function Navbar() {
+  const { data: session, status } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -88,8 +105,8 @@ export function Navbar() {
         }`}
     >
       <div
-        className={`pointer-events-auto w-full flex items-center justify-between transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
-          ? "max-w-[740px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
+        className={`pointer-events-auto w-full flex items-center justify-between gap-2 transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
+          ? "max-w-[920px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
           : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
           }`}
       >
@@ -154,23 +171,108 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden min-h-[44px] px-3.5 rounded-full inline-flex items-center justify-center gap-2 text-[#E4E4E7] hover:text-white hover:bg-white/[0.08] active:scale-[0.97] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
-        >
-          <span className="font-label text-label-md">
-            {mobileOpen ? "Tutup" : "Menu"}
-          </span>
-          {mobileOpen ? (
-            <X className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {status === "loading" ? (
+            <span
+              aria-hidden="true"
+              className="h-10 w-24 rounded-full bg-white/[0.06] animate-pulse"
+            />
+          ) : session?.user ? (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                href="/pesanan-saya"
+                className="min-h-[40px] px-3.5 rounded-full bg-white text-[#050505] hover:bg-[#E4E4E7] font-label text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <ReceiptText className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>Pesanan</span>
+              </Link>
+
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Menu akun Google"
+                    className="size-10 rounded-full border border-white/15 bg-white/[0.08] hover:bg-white/[0.15] inline-flex items-center justify-center overflow-hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
+                  >
+                    {session.user.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={session.user.image}
+                        alt={session.user.name || "Avatar Google"}
+                        referrerPolicy="no-referrer"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-mono text-xs font-bold text-white">
+                        {(session.user.name || session.user.email || "U")
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-56 rounded-xl border-[#262626] bg-[#111111] p-1.5 text-white shadow-2xl"
+                >
+                  <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {session.user.name || "Pelanggan Yihosting"}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#A1A1AA] truncate">
+                      {session.user.email}
+                    </p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-[#242428]" />
+                  <DropdownMenuItem
+                    asChild
+                    className="min-h-[38px] rounded-lg px-2.5 text-xs sm:text-sm text-[#E4E4E7] focus:bg-[#1E1E24] focus:text-white cursor-pointer"
+                  >
+                    <Link href="/order">
+                      <Plus className="size-4 shrink-0" aria-hidden="true" />
+                      <span>Pesan Hosting</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-[#242428]" />
+                  <DropdownMenuItem
+                    onClick={() => void signOut({ callbackUrl: "/" })}
+                    className="min-h-[38px] rounded-lg px-2.5 text-xs sm:text-sm text-red-200 focus:bg-[#1C1012] focus:text-red-100 cursor-pointer"
+                  >
+                    <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                    <span>Keluar</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           ) : (
-            <Menu className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <Link
+              href="/login"
+              className="min-h-[40px] px-4 rounded-full bg-white text-[#050505] hover:bg-[#E4E4E7] font-label text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              Masuk
+            </Link>
           )}
-        </button>
+
+          <button
+            type="button"
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="md:hidden min-h-[44px] px-3 rounded-full inline-flex items-center justify-center gap-1.5 text-[#E4E4E7] hover:text-white hover:bg-white/[0.08] active:scale-[0.97] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
+          >
+            <span className="font-label text-label-md">
+              {mobileOpen ? "Tutup" : "Menu"}
+            </span>
+            {mobileOpen ? (
+              <X className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            ) : (
+              <Menu className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <nav

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AppSidebar } from "@/components/app-sidebar";
 import {
   ChartAreaInteractive,
@@ -10,7 +11,6 @@ import {
 import {
   DataTable,
   type AdminOrderRow,
-  type StatusFilter,
 } from "@/components/data-table";
 import {
   SectionCards,
@@ -29,15 +29,10 @@ const DEFAULT_STATS: OrderDashboardStats = {
 
 export function AdminDashboardClient() {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<AdminOrderRow[]>([]);
   const [stats, setStats] = useState<OrderDashboardStats>(DEFAULT_STATS);
   const [dailySeries, setDailySeries] = useState<DailyOrderPoint[]>([]);
   const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [actionOrderCode, setActionOrderCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -45,21 +40,13 @@ export function AdminDashboardClient() {
   const loadOrders = useCallback(
     async (signal?: AbortSignal) => {
       try {
-        const params = new URLSearchParams({
-          status: statusFilter,
-          page: String(page),
-        });
-        if (searchQuery.trim()) {
-          params.set("q", searchQuery.trim());
-        }
-
-        const response = await fetch(`/api/admin/orders?${params.toString()}`, {
+        const response = await fetch("/api/admin/orders?status=ALL&limit=1000", {
           cache: "no-store",
           signal,
         });
 
         if (response.status === 401) {
-          router.push("/admin/login");
+          router.push("/login");
           return;
         }
 
@@ -72,7 +59,6 @@ export function AdminDashboardClient() {
         setErrorMessage("");
         setOrders(payload?.orders ?? []);
         setTotal(payload?.total ?? 0);
-        setTotalPages(payload?.totalPages ?? 1);
         if (payload?.stats) {
           setStats(payload.stats);
         }
@@ -88,36 +74,36 @@ export function AdminDashboardClient() {
         setLoading(false);
       }
     },
-    [statusFilter, searchQuery, page, router]
+    [router]
   );
-
-  const fetchOrders = useCallback(async () => {
-    setLoading(true);
-    await loadOrders();
-  }, [loadOrders]);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+
     void Promise.resolve().then(() => {
       if (active) {
         return loadOrders(controller.signal);
       }
       return undefined;
     });
+
+    const pollIfVisible = () => {
+      if (active && document.visibilityState === "visible") {
+        void loadOrders(controller.signal);
+      }
+    };
+
+    const intervalId = window.setInterval(pollIfVisible, 5000);
+    document.addEventListener("visibilitychange", pollIfVisible);
+
     return () => {
       active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", pollIfVisible);
       controller.abort();
     };
   }, [loadOrders]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setPage(1);
-      setSearchQuery(searchInput);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
 
   const handleUpdateStatus = async (
     orderCode: string,
@@ -136,19 +122,30 @@ export function AdminDashboardClient() {
       );
 
       if (response.status === 401) {
-        router.push("/admin/login");
+        router.push("/login");
         return;
       }
 
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
+        const fallbackMsg =
+          nextStatus === "PAID"
+            ? "Gagal menandai lunas"
+            : "Gagal membatalkan pesanan";
         setErrorMessage(payload?.error || "Gagal memperbarui status pesanan.");
+        toast.error(fallbackMsg);
         return;
       }
 
-      await fetchOrders();
+      toast.success(
+        nextStatus === "PAID"
+          ? "Pesanan ditandai lunas"
+          : "Pesanan berhasil dibatalkan"
+      );
+      await loadOrders();
     } catch {
       setErrorMessage("Gagal terhubung ke server saat memperbarui status.");
+      toast.error("Gagal terhubung ke server");
     } finally {
       setActionOrderCode(null);
     }
@@ -166,11 +163,7 @@ export function AdminDashboardClient() {
       >
         <AppSidebar variant="inset" />
         <SidebarInset className="bg-[#050505]">
-          <SiteHeader
-            totalOrders={total}
-            loading={loading}
-            onRefresh={fetchOrders}
-          />
+          <SiteHeader totalOrders={total} />
           <div className="flex flex-1 flex-col">
             <div className="@container/main flex flex-1 flex-col gap-2">
               <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -193,19 +186,8 @@ export function AdminDashboardClient() {
 
                 <DataTable
                   orders={orders}
-                  statusFilter={statusFilter}
-                  onStatusFilterChange={(next) => {
-                    setStatusFilter(next);
-                    setPage(1);
-                  }}
-                  searchInput={searchInput}
-                  onSearchInputChange={setSearchInput}
-                  page={page}
-                  totalPages={totalPages}
-                  total={total}
                   loading={loading}
                   actionOrderCode={actionOrderCode}
-                  onPageChange={setPage}
                   onUpdateStatus={handleUpdateStatus}
                 />
               </div>

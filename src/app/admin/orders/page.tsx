@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function AdminOrdersPage() {
   if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+    redirect("/login");
   }
 
   return <AdminDashboardClient />;

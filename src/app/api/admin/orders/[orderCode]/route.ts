@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import {
+  addServiceDays,
+  resolveEffectiveServiceExpiry,
+  SERVICE_DURATION_DAYS,
+} from "@/lib/service-expiry";
 import { adminOrderPatchSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
@@ -64,12 +69,82 @@ export async function PATCH(
     }
 
     const nextStatus = parsed.data.paymentStatus;
-    const updated = await prisma.yipanelOrder.update({
-      where: { orderCode },
-      data: {
-        paymentStatus: nextStatus,
-        paidAt: nextStatus === "PAID" ? new Date() : null,
-      },
+
+    if (nextStatus === "CANCELLED") {
+      const cancelled = await prisma.yipanelOrder.update({
+        where: { orderCode },
+        data: {
+          paymentStatus: "CANCELLED",
+          paidAt: null,
+        },
+      });
+      return NextResponse.json({ order: cancelled }, { status: 200 });
+    }
+
+    const paidAt = new Date();
+
+    const updated = await prisma.$transaction(async (tx) => {
+      if (existing.orderType === "NEW") {
+        const serviceExpiresAt = addServiceDays(paidAt, SERVICE_DURATION_DAYS);
+        return tx.yipanelOrder.update({
+          where: { orderCode },
+          data: {
+            paymentStatus: "PAID",
+            paidAt,
+            serviceExpiresAt,
+          },
+        });
+      }
+
+      const rootCode = existing.parentOrderCode ?? existing.orderCode;
+      const relatedPaidOrders = await tx.yipanelOrder.findMany({
+        where: {
+          paymentStatus: "PAID",
+          OR: [{ orderCode: rootCode }, { parentOrderCode: rootCode }],
+        },
+        select: {
+          orderCode: true,
+          paymentStatus: true,
+          paidAt: true,
+          serviceExpiresAt: true,
+        },
+      });
+
+      let latestExpiry: Date | null = null;
+      for (const item of relatedPaidOrders) {
+        const effective = resolveEffectiveServiceExpiry(item);
+        if (effective && (!latestExpiry || effective > latestExpiry)) {
+          latestExpiry = effective;
+        }
+      }
+
+      const extensionBase =
+        latestExpiry && latestExpiry >= paidAt ? latestExpiry : paidAt;
+      const nextServiceExpiresAt = addServiceDays(
+        extensionBase,
+        SERVICE_DURATION_DAYS
+      );
+
+      const updatedRenewal = await tx.yipanelOrder.update({
+        where: { orderCode },
+        data: {
+          paymentStatus: "PAID",
+          paidAt,
+          serviceExpiresAt: nextServiceExpiresAt,
+        },
+      });
+
+      await tx.yipanelOrder.updateMany({
+        where: {
+          paymentStatus: "PAID",
+          OR: [{ orderCode: rootCode }, { parentOrderCode: rootCode }],
+        },
+        data: {
+          serviceExpiresAt: nextServiceExpiresAt,
+        },
+      });
+
+      return updatedRenewal;
     });
 
     return NextResponse.json({ order: updated }, { status: 200 });

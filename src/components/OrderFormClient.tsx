@@ -1,19 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   Check,
+  CheckCircle2,
+  Circle,
   Globe,
-  Info,
   Link2,
   Loader2,
+  Search,
+  XCircle,
 } from "lucide-react";
 import {
   HOSTING_PACKAGES,
@@ -25,14 +36,43 @@ import { formatRupiah } from "@/lib/utils";
 import {
   createOrderSchema,
   SUBDOMAIN_BASE_DOMAIN,
+  validateSubdomainName,
   type CreateOrderFormValues,
   type CreateOrderInput,
   type DomainTypeOption,
 } from "@/lib/validations";
 import GlideSelect, { type GlideSelectOption } from "./GlideSelect";
+import Stepper, { Step } from "./Stepper";
+
+export interface ActiveUnpaidOrderSummary {
+  orderCode: string;
+  packageName: string;
+  domainName: string;
+  totalAmount: number;
+  expiresAt: string;
+}
 
 interface OrderFormClientProps {
   initialPackageSlug: PackageSlug;
+  sessionUser: {
+    name: string;
+    email: string;
+  };
+  initialActiveUnpaidOrder: ActiveUnpaidOrderSummary | null;
+}
+
+type DomainCheckState =
+  | { status: "idle" }
+  | { status: "checking"; candidate: string }
+  | { status: "available"; domainName: string; message: string }
+  | { status: "unavailable"; message: string };
+
+type DomainRuleStatus = "neutral" | "valid" | "invalid";
+
+interface DomainRuleItem {
+  id: string;
+  label: string;
+  status: DomainRuleStatus;
 }
 
 const BILLING_CYCLE_OPTIONS: GlideSelectOption[] = [
@@ -40,27 +80,48 @@ const BILLING_CYCLE_OPTIONS: GlideSelectOption[] = [
   { value: "yearly", label: "Tahunan", tag: "Hemat 2 Bulan" },
 ];
 
-export function OrderFormClient({ initialPackageSlug }: OrderFormClientProps) {
+const STEP_LABELS: Record<1 | 2, string> = {
+  1: "Langkah 1 dari 3: Pilih Paket & Domain",
+  2: "Langkah 2 dari 3: Data Akun Yipanel",
+};
+
+export function OrderFormClient({
+  initialPackageSlug,
+  sessionUser,
+  initialActiveUnpaidOrder,
+}: OrderFormClientProps) {
   const router = useRouter();
+  const [activeUnpaidOrder, setActiveUnpaidOrder] =
+    useState<ActiveUnpaidOrderSummary | null>(initialActiveUnpaidOrder);
+  const [cancellingOldOrder, setCancellingOldOrder] = useState(false);
+  const [cancelOldOrderError, setCancelOldOrderError] = useState("");
+  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const [submitError, setSubmitError] = useState("");
+  const [domainCheck, setDomainCheck] = useState<DomainCheckState>({
+    status: "idle",
+  });
+  const checkAbortRef = useRef<AbortController | null>(null);
 
   const {
     register,
     handleSubmit,
     control,
+    trigger,
     setValue,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<CreateOrderFormValues, unknown, CreateOrderInput>({
     resolver: zodResolver(createOrderSchema),
+    mode: "onChange",
+    shouldUnregister: false,
     defaultValues: {
       packageSlug: initialPackageSlug,
       billingCycle: "monthly",
       domainType: "subdomain",
       domainInput: "",
-      customerName: "",
-      customerEmail: "",
+      customerName: sessionUser.name,
+      customerEmail: sessionUser.email,
       customerWa: "",
     },
   });
@@ -86,8 +147,10 @@ export function OrderFormClient({ initialPackageSlug }: OrderFormClientProps) {
   const activeDomainType: DomainTypeOption =
     watchedDomainType === "custom" ? "custom" : "subdomain";
   const basePrice = activePackage.prices[activeCycle];
+  const fullYearWithoutDiscount = activePackage.monthlyPrice * 12;
 
-  const cleanedDomainInput = (watchedDomainInput ?? "").trim().toLowerCase();
+  const rawDomainInput = watchedDomainInput ?? "";
+  const cleanedDomainInput = rawDomainInput.trim().toLowerCase();
   const domainPreview = cleanedDomainInput
     ? activeDomainType === "subdomain"
       ? `${cleanedDomainInput}.${SUBDOMAIN_BASE_DOMAIN}`
@@ -95,6 +158,57 @@ export function OrderFormClient({ initialPackageSlug }: OrderFormClientProps) {
     : activeDomainType === "subdomain"
       ? `namaprojek.${SUBDOMAIN_BASE_DOMAIN}`
       : "bisnisanda.com";
+
+  const subdomainFormatCheck = useMemo(
+    () => validateSubdomainName(rawDomainInput),
+    [rawDomainInput]
+  );
+
+  const subdomainRules = useMemo<DomainRuleItem[]>(() => {
+    const hasInput = rawDomainInput.length > 0;
+    const hasLengthOk =
+      rawDomainInput.length >= 3 && rawDomainInput.length <= 30;
+    const hasAllowedCharsAndMiddleHyphen =
+      /^[a-z0-9-]+$/.test(rawDomainInput) &&
+      !rawDomainInput.startsWith("-") &&
+      !rawDomainInput.endsWith("-");
+    const hasForbiddenDelimiters =
+      rawDomainInput.includes(".") ||
+      /\s/.test(rawDomainInput) ||
+      /[^a-zA-Z0-9-]/.test(rawDomainInput);
+
+    return [
+      {
+        id: "length",
+        label: "Minimal 3-30 karakter",
+        status: !hasInput
+          ? errors.domainInput
+            ? "invalid"
+            : "neutral"
+          : hasLengthOk
+            ? "valid"
+            : "invalid",
+      },
+      {
+        id: "chars",
+        label: "Hanya huruf (a-z), angka (0-9), dan strip (-) di tengah",
+        status: !hasInput
+          ? "neutral"
+          : hasAllowedCharsAndMiddleHyphen
+            ? "valid"
+            : "invalid",
+      },
+      {
+        id: "no-symbols",
+        label: "Tanpa titik (.), spasi, atau simbol",
+        status: !hasInput
+          ? "neutral"
+          : hasForbiddenDelimiters
+            ? "invalid"
+            : "valid",
+      },
+    ];
+  }, [errors.domainInput, rawDomainInput]);
 
   const packageOptions = useMemo<GlideSelectOption[]>(
     () =>
@@ -106,461 +220,989 @@ export function OrderFormClient({ initialPackageSlug }: OrderFormClientProps) {
     []
   );
 
+  const runSubdomainCheck = useCallback(
+    async (candidateRaw: string) => {
+      checkAbortRef.current?.abort();
+      const localCheck = validateSubdomainName(candidateRaw);
+
+      if (!localCheck.ok) {
+        setDomainCheck({ status: "idle" });
+        setError("domainInput", {
+          type: "manual",
+          message: localCheck.error,
+        });
+        return;
+      }
+
+      clearErrors("domainInput");
+      const candidate = localCheck.subdomain;
+      const controller = new AbortController();
+      checkAbortRef.current = controller;
+      setDomainCheck({ status: "checking", candidate });
+
+      try {
+        const response = await fetch(
+          `/api/domains/check?subdomain=${encodeURIComponent(candidate)}`,
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          }
+        );
+        const payload = await response.json().catch(() => null);
+
+        if (controller.signal.aborted) return;
+
+        if (response.ok && payload?.available) {
+          setDomainCheck({
+            status: "available",
+            domainName: payload.domainName,
+            message:
+              payload.message ||
+              `Tersedia! ${candidate}.${SUBDOMAIN_BASE_DOMAIN} siap digunakan`,
+          });
+          toast.success("Subdomain tersedia");
+          return;
+        }
+
+        setDomainCheck({
+          status: "unavailable",
+          message:
+            payload?.error ||
+            "Subdomain tersebut tidak tersedia atau format tidak valid.",
+        });
+        toast.error("Subdomain tidak tersedia");
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        setDomainCheck({
+          status: "unavailable",
+          message: "Gagal memeriksa ketersediaan subdomain. Coba lagi.",
+        });
+        toast.error("Gagal memeriksa subdomain");
+      }
+    },
+    [clearErrors, setError]
+  );
+
+  useEffect(() => {
+    return () => {
+      checkAbortRef.current?.abort();
+    };
+  }, []);
+
+  const handleCancelActiveAndReset = async (orderCode: string) => {
+    setCancellingOldOrder(true);
+    setCancelOldOrderError("");
+
+    try {
+      const response = await fetch(
+        `/api/orders/${encodeURIComponent(orderCode)}/cancel`,
+        { method: "POST" }
+      );
+      const payload = await response.json().catch(() => null);
+
+      if (response.status === 401) {
+        router.push("/login?callbackUrl=%2Forder");
+        return;
+      }
+
+      if (response.ok) {
+        setActiveUnpaidOrder(null);
+        toast.success("Tagihan lama dibatalkan");
+        return;
+      }
+
+      if (response.status === 404 || response.status === 409) {
+        if (payload?.paymentStatus === "PAID") {
+          toast.success("Tagihan sudah lunas");
+          router.push(`/invoice/${encodeURIComponent(orderCode)}`);
+          return;
+        }
+        setActiveUnpaidOrder(null);
+        toast.info("Tagihan lama sudah ditutup");
+        return;
+      }
+
+      const errorText = payload?.error || "Gagal membatalkan tagihan lama.";
+      setCancelOldOrderError(errorText);
+      toast.error("Gagal membatalkan tagihan");
+    } catch {
+      setCancelOldOrderError("Tidak dapat terhubung ke server.");
+      toast.error("Gagal terhubung ke server");
+    } finally {
+      setCancellingOldOrder(false);
+    }
+  };
+
   const handleDomainTypeChange = (nextType: DomainTypeOption) => {
     if (nextType === activeDomainType) return;
+    checkAbortRef.current?.abort();
+    setDomainCheck({ status: "idle" });
     setValue("domainType", nextType, { shouldValidate: false });
     setValue("domainInput", "", { shouldValidate: false });
     clearErrors("domainInput");
   };
 
-  const onSubmit = async (data: CreateOrderInput) => {
-    setSubmitError("");
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+  const handleDomainInputModified = () => {
+    checkAbortRef.current?.abort();
+    setDomainCheck({ status: "idle" });
+  };
 
-      const payload = await response.json().catch(() => null);
+  const domainInputRegistration = register("domainInput");
 
-      if (!response.ok) {
-        if (payload?.fieldErrors && typeof payload.fieldErrors === "object") {
-          for (const [field, message] of Object.entries(payload.fieldErrors)) {
-            if (typeof message === "string") {
-              setError(field as keyof CreateOrderFormValues, {
-                type: "server",
-                message,
-              });
+  const hasDomainInputError = Boolean(errors.domainInput);
+  const isDomainFieldInvalid =
+    hasDomainInputError ||
+    (activeDomainType === "subdomain" && domainCheck.status === "unavailable");
+  const isCheckButtonDisabled =
+    domainCheck.status === "checking" ||
+    hasDomainInputError ||
+    !subdomainFormatCheck.ok;
+
+  const onSubmit = useCallback(
+    async (data: CreateOrderInput) => {
+      setSubmitError("");
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        const payload = await response.json().catch(() => null);
+
+        if (response.status === 401) {
+          toast.error("Sesi Google berakhir");
+          router.push("/login?callbackUrl=%2Forder");
+          return;
+        }
+
+        if (!response.ok) {
+          if (payload?.fieldErrors && typeof payload.fieldErrors === "object") {
+            let hasStep1Error = false;
+            for (const [field, message] of Object.entries(payload.fieldErrors)) {
+              if (typeof message === "string") {
+                if (
+                  field === "packageSlug" ||
+                  field === "billingCycle" ||
+                  field === "domainType" ||
+                  field === "domainInput"
+                ) {
+                  hasStep1Error = true;
+                }
+                setError(field as keyof CreateOrderFormValues, {
+                  type: "server",
+                  message,
+                });
+              }
+            }
+            if (hasStep1Error) {
+              setCurrentStep(1);
             }
           }
-        }
-        setSubmitError(
-          payload?.error ||
+          setSubmitError(
+            payload?.error ||
             "Gagal membuat pesanan. Silakan periksa data Anda dan coba lagi."
+          );
+          toast.error("Gagal membuat pesanan");
+          return;
+        }
+
+        if (!payload?.orderCode) {
+          setSubmitError("Respons server tidak lengkap. Silakan coba lagi.");
+          toast.error("Gagal membuat pesanan");
+          return;
+        }
+
+        toast.success("Pesanan berhasil dibuat");
+        router.push(`/invoice/${payload.orderCode}`);
+      } catch {
+        setSubmitError(
+          "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
         );
+        toast.error("Gagal terhubung ke server");
+      }
+    },
+    [router, setError]
+  );
+
+  const isSubdomainVerified =
+    activeDomainType === "subdomain" &&
+    subdomainFormatCheck.ok &&
+    !hasDomainInputError &&
+    domainCheck.status === "available" &&
+    domainCheck.domainName === `${rawDomainInput}.${SUBDOMAIN_BASE_DOMAIN}`;
+
+  const advanceToStepTwo = useCallback(async () => {
+    setSubmitError("");
+    const stepOneValid = await trigger([
+      "packageSlug",
+      "billingCycle",
+      "domainType",
+      "domainInput",
+    ]);
+    if (!stepOneValid) {
+      return;
+    }
+
+    if (activeDomainType === "subdomain") {
+      if (domainCheck.status === "checking") {
+        setError("domainInput", {
+          type: "manual",
+          message: "Sedang memeriksa ketersediaan subdomain, tunggu sebentar.",
+        });
         return;
       }
-
-      if (!payload?.orderCode) {
-        setSubmitError("Respons server tidak lengkap. Silakan coba lagi.");
+      if (domainCheck.status === "unavailable") {
+        setError("domainInput", {
+          type: "manual",
+          message: domainCheck.message,
+        });
         return;
       }
+      if (!isSubdomainVerified) {
+        setError("domainInput", {
+          type: "manual",
+          message:
+            'Wajib tekan tombol "Cek" terlebih dahulu untuk memastikan subdomain tersedia sebelum lanjut.',
+        });
+        return;
+      }
+    }
 
-      router.push(`/invoice/${payload.orderCode}`);
-    } catch {
-      setSubmitError(
-        "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
-      );
+    setCurrentStep(2);
+  }, [activeDomainType, domainCheck, isSubdomainVerified, setError, trigger]);
+
+  const handleStepChange = (nextStep: number) => {
+    if (nextStep === 1) {
+      setCurrentStep(1);
+      return;
+    }
+    if (nextStep === 2 || currentStep === 1) {
+      void advanceToStepTwo();
+      return;
+    }
+    if (nextStep >= 3) {
+      void handleSubmit(onSubmit)();
     }
   };
 
-  return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
-    >
-      <div className="lg:col-span-7 flex flex-col gap-6">
-        <div className="relative z-20 rounded-2xl liquid-glass-card p-5 sm:p-7 flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <span className="font-sans text-xs font-medium text-[#A1A1AA]">
-              Langkah 01
-            </span>
-            <h2 className="font-headline tracking-tight text-title-lg text-white">
-              Pilih Paket &amp; Durasi Sewa
-            </h2>
-          </div>
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (currentStep === 1) {
+      void advanceToStepTwo();
+      return;
+    }
+    void handleSubmit(onSubmit)(event);
+  };
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="packageSlug"
-                className="font-label text-label-md text-[#E4E4E7]"
-              >
-                Pilih Paket
-              </label>
-              <input type="hidden" {...register("packageSlug")} />
-              <GlideSelect
-                id="packageSlug"
-                ariaLabel="Pilih Paket Hosting"
-                options={packageOptions}
-                value={activePackage.slug}
-                onChange={(val) =>
-                  setValue("packageSlug", val as PackageSlug, {
-                    shouldValidate: true,
-                  })
-                }
-                showTags
-                size="lg"
-                radius={12}
-                menuWidth={280}
-                surfaceColor="#18181b"
-                highlightColor="#27272a"
-                accentColor="#ffffff"
-                textColor="#f4f4f5"
-                className="w-full"
-              />
-              {errors.packageSlug && (
-                <p role="alert" className="text-xs text-red-400">
-                  {errors.packageSlug.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="billingCycle"
-                className="font-label text-label-md text-[#E4E4E7]"
-              >
-                Durasi Sewa
-              </label>
-              <input type="hidden" {...register("billingCycle")} />
-              <GlideSelect
-                id="billingCycle"
-                ariaLabel="Durasi Sewa"
-                options={BILLING_CYCLE_OPTIONS}
-                value={activeCycle}
-                onChange={(val) =>
-                  setValue("billingCycle", val as BillingCycleKey, {
-                    shouldValidate: true,
-                  })
-                }
-                showTags
-                size="lg"
-                radius={12}
-                menuWidth={260}
-                surfaceColor="#18181b"
-                highlightColor="#27272a"
-                accentColor="#ffffff"
-                textColor="#f4f4f5"
-                className="w-full"
-              />
-              {errors.billingCycle && (
-                <p role="alert" className="text-xs text-red-400">
-                  {errors.billingCycle.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] p-4 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-label-md text-white">
-                {activePackage.name}
-              </span>
-              <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#E4E4E7]">
-                {activePackage.tag}
-              </span>
-            </div>
-            <p className="font-body text-body-sm text-[#A1A1AA]">
-              {activePackage.description}
-            </p>
-            <ul className="flex flex-col gap-1.5 pt-1">
-              {activePackage.specs.map((spec) => (
-                <li
-                  key={spec}
-                  className="flex items-center gap-2 text-xs sm:text-sm text-[#E4E4E7]"
-                >
-                  <Check
-                    className="w-4 h-4 text-white shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span>{spec}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="relative z-10 rounded-2xl liquid-glass-card p-5 sm:p-7 flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <span className="font-sans text-xs font-medium text-[#A1A1AA]">
-              Langkah 02
-            </span>
-            <h2 className="font-headline tracking-tight text-title-lg text-white">
-              Domain &amp; Data Pelanggan
-            </h2>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            <span className="font-label text-label-md text-[#E4E4E7]">
-              Jenis Domain
-            </span>
-            <input type="hidden" {...register("domainType")} />
-
-            <div
-              role="tablist"
-              aria-label="Pilihan jenis domain"
-              className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-white/[0.03] p-1.5"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeDomainType === "subdomain"}
-                onClick={() => handleDomainTypeChange("subdomain")}
-                className={`min-h-[44px] rounded-lg px-3.5 py-2 flex items-center justify-center gap-2 font-label text-xs sm:text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                  activeDomainType === "subdomain"
-                    ? "bg-white text-[#050505] font-semibold shadow-sm"
-                    : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]"
-                }`}
-              >
-                <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Subdomain Gratis (*.{SUBDOMAIN_BASE_DOMAIN})</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeDomainType === "custom"}
-                onClick={() => handleDomainTypeChange("custom")}
-                className={`min-h-[44px] rounded-lg px-3.5 py-2 flex items-center justify-center gap-2 font-label text-xs sm:text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                  activeDomainType === "custom"
-                    ? "bg-white text-[#050505] font-semibold shadow-sm"
-                    : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]"
-                }`}
-              >
-                <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Domain Sendiri</span>
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-1.5 pt-1">
-              <label
-                htmlFor="domainInput"
-                className="font-label text-label-md text-[#E4E4E7]"
-              >
-                {activeDomainType === "subdomain"
-                  ? "Nama Subdomain Gratis Yihosting"
-                  : "Nama Domain Sendiri"}
-              </label>
-
-              {activeDomainType === "subdomain" ? (
-                <div className="input-recessed-glass w-full min-h-[46px] rounded-xl flex items-stretch overflow-hidden focus-within:border-white/45">
-                  <input
-                    id="domainInput"
-                    type="text"
-                    placeholder="tokobudi"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    {...register("domainInput")}
-                    className="min-w-0 flex-1 bg-transparent px-3.5 text-sm font-mono text-white placeholder:text-[#A1A1AA] focus:outline-none"
-                  />
-                  <span className="shrink-0 inline-flex items-center px-3 sm:px-3.5 border-l border-white/10 bg-white/[0.04] font-mono text-xs sm:text-sm text-[#D4D4D8] select-none">
-                    .{SUBDOMAIN_BASE_DOMAIN}
-                  </span>
-                </div>
-              ) : (
-                <input
-                  id="domainInput"
-                  type="text"
-                  placeholder="bisnisanda.com atau tokosaya.id"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  {...register("domainInput")}
-                  className="input-recessed-glass w-full min-h-[46px] rounded-xl px-3.5 text-sm font-mono text-white placeholder:text-[#A1A1AA]"
-                />
-              )}
-
-              <p className="text-xs text-[#A1A1AA]">
-                {activeDomainType === "subdomain"
-                  ? "Gratis subdomain siap pakai dari Yihosting, langsung aktif tanpa perlu beli domain."
-                  : "Pastikan Anda sudah memiliki domain ini. Setelah akun aktif, cukup arahkan DNS / A Record domain Anda ke IP server Yipanel."}
-              </p>
-
-              {errors.domainInput && (
-                <p role="alert" className="text-xs text-red-400">
-                  {errors.domainInput.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="customerName"
-              className="font-label text-label-md text-[#E4E4E7]"
-            >
-              Nama Lengkap
-            </label>
-            <input
-              id="customerName"
-              type="text"
-              placeholder="Budi Santoso"
-              autoComplete="name"
-              {...register("customerName")}
-              className="input-recessed-glass w-full min-h-[46px] rounded-xl px-3.5 text-sm text-white placeholder:text-[#A1A1AA]"
-            />
-            {errors.customerName && (
-              <p role="alert" className="text-xs text-red-400">
-                {errors.customerName.message}
-              </p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="customerEmail"
-                className="font-label text-label-md text-[#E4E4E7]"
-              >
-                Email Aktif
-              </label>
-              <input
-                id="customerEmail"
-                type="email"
-                placeholder="budi@gmail.com"
-                autoComplete="email"
-                {...register("customerEmail")}
-                className="input-recessed-glass w-full min-h-[46px] rounded-xl px-3.5 text-sm text-white placeholder:text-[#A1A1AA]"
-              />
-              {errors.customerEmail && (
-                <p role="alert" className="text-xs text-red-400">
-                  {errors.customerEmail.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="customerWa"
-                className="font-label text-label-md text-[#E4E4E7]"
-              >
-                Nomor WhatsApp
-              </label>
-              <input
-                id="customerWa"
-                type="tel"
-                placeholder="081234567890"
-                autoComplete="tel"
-                {...register("customerWa")}
-                className="input-recessed-glass w-full min-h-[46px] rounded-xl px-3.5 text-sm text-white placeholder:text-[#A1A1AA]"
-              />
-              {errors.customerWa && (
-                <p role="alert" className="text-xs text-red-400">
-                  {errors.customerWa.message}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <aside className="lg:col-span-5 rounded-2xl liquid-glass-card p-5 sm:p-7 flex flex-col gap-5 lg:sticky lg:top-8">
-        <div className="flex flex-col gap-1">
-          <span className="font-sans text-xs font-medium text-[#A1A1AA]">
-            Ringkasan Order
-          </span>
-          <h2 className="font-headline tracking-tight text-title-lg text-white">
-            Detail Tagihan Yipanel
-          </h2>
-        </div>
-
-        <div className="flex flex-col gap-3 rounded-xl bg-white/[0.03] p-4 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA]">Paket Dipilih</span>
-            <span className="font-medium text-white">{activePackage.name}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA]">Durasi</span>
-            <span className="font-medium text-white">
-              {activeCycle === "yearly" ? "Tahunan" : "Bulanan"}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA] shrink-0">Alamat Domain</span>
+  if (activeUnpaidOrder) {
+    return (
+      <section
+        aria-labelledby="active-invoice-guard-heading"
+        className="max-w-xl rounded-2xl border border-[#262626] bg-[#111111] p-5 sm:p-7 flex flex-col gap-5"
+      >
+        <div className="flex flex-col gap-2">
+          <span className="self-start inline-flex items-center gap-2 rounded-md border border-[#524322] bg-[#18140C] px-3 py-1 font-mono tabular-nums text-xs font-semibold text-[#FDE68A]">
             <span
-              className={`font-mono text-xs sm:text-sm truncate ${
-                cleanedDomainInput ? "text-white" : "text-[#A1A1AA]"
-              }`}
-            >
-              {domainPreview}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA]">Harga Dasar</span>
-            <span className="font-mono text-white tabular-nums">
-              {formatRupiah(basePrice)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA]">Kode Unik QRIS</span>
-            <span className="font-mono tabular-nums text-xs text-[#D4D4D8]">
-              +100 s/d 999 (otomatis)
-            </span>
-          </div>
-          <div className="border-t border-white/10 pt-3 flex items-center justify-between gap-2">
-            <span className="font-medium text-white">Estimasi Tagihan</span>
-            <span className="font-mono text-xl text-liquid-chrome tabular-nums">
-              {formatRupiah(basePrice)}+
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-white/[0.03] p-3.5 flex items-start gap-2.5 text-xs text-[#A1A1AA]">
-          <Info
-            className="w-4 h-4 text-[#E4E4E7] shrink-0 mt-0.5"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <span>
-            Setelah tagihan dibuat, Anda akan mendapatkan kode unik transfer
-            QRIS yang berlaku 24 jam. Aktivasi akun Yipanel diproses manual oleh
-            admin setelah konfirmasi pembayaran.
+              className="size-1.5 rounded-full bg-amber-400 shrink-0"
+              aria-hidden="true"
+            />
+            <span>TAGIHAN AKTIF</span>
           </span>
+          <h2
+            id="active-invoice-guard-heading"
+            className="font-headline tracking-tight text-title-lg text-white"
+          >
+            Selesaikan Tagihan Aktif
+          </h2>
+          <p className="text-xs sm:text-sm text-[#A1A1AA]">
+            Akun Google Anda masih memiliki tagihan QRIS yang belum dibayar.
+          </p>
         </div>
 
-        {submitError && (
+        <div className="rounded-xl border border-[#262626] bg-[#161619] p-4 flex flex-col gap-2.5 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-[#A1A1AA]">ID Order</span>
+            <span className="font-mono tabular-nums font-semibold text-white">
+              {activeUnpaidOrder.orderCode}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-[#A1A1AA]">Paket</span>
+            <span className="font-sans font-medium text-white">
+              {activeUnpaidOrder.packageName}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-[#A1A1AA]">Domain</span>
+            <span className="font-mono text-[#E4E4E7] break-all text-right">
+              {activeUnpaidOrder.domainName}
+            </span>
+          </div>
+          <div className="border-t border-[#242428] pt-2.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#D4D4D8]">
+              Total Transfer
+            </span>
+            <span className="font-mono tabular-nums text-base font-bold text-[#FDE68A]">
+              {formatRupiah(activeUnpaidOrder.totalAmount)}
+            </span>
+          </div>
+        </div>
+
+        {cancelOldOrderError && (
           <div
             role="alert"
             className="rounded-xl bg-[#1C1012] border border-red-400/50 px-3.5 py-2.5 flex items-start gap-2 text-xs sm:text-sm text-red-200"
           >
             <AlertCircle
-              className="w-4 h-4 text-red-400 shrink-0 mt-0.5"
+              className="w-4 h-4 text-red-300 shrink-0 mt-0.5"
               strokeWidth={1.75}
               aria-hidden="true"
             />
-            <span>{submitError}</span>
+            <span>{cancelOldOrderError}</span>
           </div>
         )}
 
         <div className="flex flex-col gap-2.5">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full min-h-[48px] rounded-full btn-liquid-primary px-5 py-3 font-label text-label-lg inline-flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          <Link
+            href={`/invoice/${encodeURIComponent(activeUnpaidOrder.orderCode)}`}
+            className="w-full min-h-[48px] rounded-full btn-liquid-primary px-5 py-3 font-label text-sm font-semibold inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            {isSubmitting ? (
+            <span>Lanjutkan Pembayaran</span>
+            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            disabled={cancellingOldOrder}
+            onClick={() =>
+              void handleCancelActiveAndReset(activeUnpaidOrder.orderCode)
+            }
+            className="w-full min-h-[46px] rounded-full border border-[#666666] bg-[#18181B] px-5 py-2.5 font-label text-xs sm:text-sm font-medium text-[#E4E4E7] hover:border-red-400/60 hover:bg-[#1C1012] hover:text-red-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            {cancellingOldOrder ? (
               <>
-                <Loader2
-                  className="w-4 h-4 animate-spin"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <span>Membuat Tagihan...</span>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                <span>Membatalkan Tagihan...</span>
               </>
             ) : (
               <>
-                <span>Buat Pesanan &amp; Tagihan</span>
-                <ArrowRight
-                  className="w-4 h-4"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
+                <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Batalkan Tagihan Lama &amp; Buat Baru</span>
               </>
             )}
           </button>
+        </div>
+      </section>
+    );
+  }
 
-          <Link
-            href="/"
-            className="w-full min-h-[44px] rounded-full btn-liquid-glass px-5 py-2.5 font-label text-label-md inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Kembali ke Beranda</span>
-          </Link>
+  return (
+    <form
+      onSubmit={handleFormSubmit}
+      noValidate
+      className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+    >
+      <div className="lg:col-span-7 flex flex-col gap-4">
+        <Stepper
+          step={currentStep}
+          onStepChange={handleStepChange}
+          linear={false}
+          theme="dark"
+          frame={false}
+          showFooter={false}
+          width="100%"
+          radius={16}
+          className="rounded-2xl border border-[#262626] bg-[#111111] p-4 sm:p-6 [&_.stepper__track]:border [&_.stepper__track]:border-[#262626] [&_.stepper__track]:bg-[#161619] [&_.stepper__glider]:bg-[#222227] [&_.stepper__glider]:shadow-none [&_.stepper__badge[data-status='complete']]:bg-emerald-400 [&_.stepper__badge[data-status='complete']]:text-[#050505] [&_.stepper__badge[data-status='complete']]:shadow-none [&_.stepper__badge[data-status='active']]:bg-white [&_.stepper__badge[data-status='active']]:text-[#050505] [&_.stepper__badge[data-status='active']]:shadow-none [&_.stepper__badge[data-status='upcoming']]:text-[#D4D4D8] [&_.stepper__badge[data-status='upcoming']]:shadow-[inset_0_0_0_1px_#52525B] [&_.stepper__viewport]:overflow-visible! [&_.stepper__body]:px-0! [&_.stepper__body]:pb-0! [&_.stepper__pane]:px-0!"
+        >
+          <Step title="Pilih Paket & Domain">
+            <div className="flex flex-col gap-5 pt-1">
+              <div className="flex flex-col gap-1 sm:hidden">
+                <span className="font-sans text-xs font-medium text-[#D4D4D8]">
+                  {STEP_LABELS[1]}
+                </span>
+              </div>
+
+              <h2 className="font-headline tracking-tight text-title-lg text-white">
+                Paket &amp; Domain
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="packageSlug"
+                    className="font-label text-label-md text-[#E4E4E7]"
+                  >
+                    Pilih Paket
+                  </label>
+                  <input type="hidden" {...register("packageSlug")} />
+                  <GlideSelect
+                    id="packageSlug"
+                    ariaLabel="Pilih Paket Hosting"
+                    options={packageOptions}
+                    value={activePackage.slug}
+                    onChange={(val) =>
+                      setValue("packageSlug", val as PackageSlug, {
+                        shouldValidate: true,
+                      })
+                    }
+                    showTags
+                    size="lg"
+                    radius={12}
+                    menuWidth={280}
+                    surfaceColor="#18181b"
+                    highlightColor="#27272a"
+                    accentColor="#ffffff"
+                    textColor="#f4f4f5"
+                    className="w-full"
+                  />
+                  {errors.packageSlug && (
+                    <p role="alert" className="text-xs text-red-300">
+                      {errors.packageSlug.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="billingCycle"
+                    className="font-label text-label-md text-[#E4E4E7]"
+                  >
+                    Durasi Sewa
+                  </label>
+                  <input type="hidden" {...register("billingCycle")} />
+                  <GlideSelect
+                    id="billingCycle"
+                    ariaLabel="Durasi Sewa"
+                    options={BILLING_CYCLE_OPTIONS}
+                    value={activeCycle}
+                    onChange={(val) =>
+                      setValue("billingCycle", val as BillingCycleKey, {
+                        shouldValidate: true,
+                      })
+                    }
+                    showTags
+                    size="lg"
+                    radius={12}
+                    menuWidth={260}
+                    surfaceColor="#18181b"
+                    highlightColor="#27272a"
+                    accentColor="#ffffff"
+                    textColor="#f4f4f5"
+                    className="w-full"
+                  />
+                  {errors.billingCycle && (
+                    <p role="alert" className="text-xs text-red-300">
+                      {errors.billingCycle.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5 border-t border-[#222225] pt-5">
+                <span className="font-label text-label-md text-[#E4E4E7]">
+                  Jenis Domain
+                </span>
+                <input type="hidden" {...register("domainType")} />
+
+                <div
+                  role="tablist"
+                  aria-label="Pilihan jenis domain"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-[#262626] bg-[#161619] p-1.5"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeDomainType === "subdomain"}
+                    onClick={() => handleDomainTypeChange("subdomain")}
+                    className={`min-h-[44px] rounded-lg px-3.5 py-2 flex items-center justify-center gap-2 font-label text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${activeDomainType === "subdomain"
+                      ? "bg-white text-[#050505] font-semibold"
+                      : "text-[#D4D4D8] hover:text-white hover:bg-[#1E1E22]"
+                      }`}
+                  >
+                    <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Subdomain Gratis (*.{SUBDOMAIN_BASE_DOMAIN})</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeDomainType === "custom"}
+                    onClick={() => handleDomainTypeChange("custom")}
+                    className={`min-h-[44px] rounded-lg px-3.5 py-2 flex items-center justify-center gap-2 font-label text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${activeDomainType === "custom"
+                      ? "bg-white text-[#050505] font-semibold"
+                      : "text-[#D4D4D8] hover:text-white hover:bg-[#1E1E22]"
+                      }`}
+                  >
+                    <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Domain Sendiri</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-2 pt-1">
+                  <label
+                    htmlFor="domainInput"
+                    className="font-label text-label-md text-[#E4E4E7]"
+                  >
+                    {activeDomainType === "subdomain"
+                      ? "Subdomain Gratis"
+                      : "Nama Domain"}
+                  </label>
+
+                  {activeDomainType === "subdomain" ? (
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <div
+                        className={`min-h-[46px] flex-1 rounded-xl border bg-[#18181B] flex items-stretch overflow-hidden transition-colors ${isDomainFieldInvalid
+                          ? "border-red-500 ring-2 ring-red-500/20 focus-within:border-red-500 focus-within:ring-red-500/20"
+                          : "border-[#666666] focus-within:border-white focus-within:ring-2 focus-within:ring-white/30"
+                          }`}
+                      >
+                        <input
+                          id="domainInput"
+                          type="text"
+                          placeholder="tokobudi"
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          aria-invalid={isDomainFieldInvalid}
+                          aria-describedby={
+                            hasDomainInputError
+                              ? "domainInput-error domainInput-rules"
+                              : "domainInput-rules"
+                          }
+                          {...domainInputRegistration}
+                          onChange={(event) => {
+                            void domainInputRegistration.onChange(event);
+                            handleDomainInputModified();
+                          }}
+                          className="min-w-0 flex-1 bg-transparent px-3.5 text-sm font-mono text-white placeholder:text-[#A1A1AA] focus:outline-none"
+                        />
+                        <span className="shrink-0 inline-flex items-center px-3 sm:px-3.5 border-l border-[#2E2E32] bg-[#121215] font-mono text-xs sm:text-sm text-[#E4E4E7] select-none">
+                          .{SUBDOMAIN_BASE_DOMAIN}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={isCheckButtonDisabled}
+                        onClick={() => void runSubdomainCheck(rawDomainInput)}
+                        className={`min-h-[46px] shrink-0 rounded-xl px-5 font-label text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isSubdomainVerified
+                          ? "border border-[#666666] bg-[#18181B] text-[#E4E4E7] hover:bg-[#242428]"
+                          : "bg-white text-[#050505] hover:bg-[#E4E4E7]"
+                          }`}
+                      >
+                        {domainCheck.status === "checking" ? (
+                          <>
+                            <Loader2
+                              className="w-4 h-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                            <span>Cek...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Search className="w-4 h-4" aria-hidden="true" />
+                            <span>Cek</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      id="domainInput"
+                      type="text"
+                      placeholder="bisnisanda.com atau tokosaya.id"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-invalid={hasDomainInputError}
+                      aria-describedby={
+                        hasDomainInputError ? "domainInput-error" : undefined
+                      }
+                      {...domainInputRegistration}
+                      onChange={(event) => {
+                        void domainInputRegistration.onChange(event);
+                        handleDomainInputModified();
+                      }}
+                      className={`min-h-[46px] w-full rounded-xl border bg-[#18181B] px-3.5 text-sm font-mono text-white placeholder:text-[#A1A1AA] focus:outline-none transition-colors ${hasDomainInputError
+                        ? "border-red-500 ring-2 ring-red-500/20 focus:border-red-500 focus:ring-red-500/20"
+                        : "border-[#666666] focus:border-white focus:ring-2 focus:ring-white/30"
+                        }`}
+                    />
+                  )}
+
+                  {errors.domainInput && (
+                    <div
+                      id="domainInput-error"
+                      role="alert"
+                      className="flex items-start gap-1.5 text-xs sm:text-sm text-red-400"
+                    >
+                      <AlertCircle
+                        className="w-4 h-4 text-red-400 shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{errors.domainInput.message}</span>
+                    </div>
+                  )}
+
+                  {activeDomainType === "subdomain" &&
+                    domainCheck.status !== "idle" && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className={`rounded-xl border px-3.5 py-2.5 flex items-start gap-2 text-xs sm:text-sm ${domainCheck.status === "available"
+                          ? "bg-[#0B1F16] border-emerald-400/45 text-emerald-200"
+                          : domainCheck.status === "unavailable"
+                            ? "bg-[#1C1012] border-red-400/50 text-red-200"
+                            : "bg-[#161619] border-[#2E2E32] text-[#D4D4D8]"
+                          }`}
+                      >
+                        {domainCheck.status === "checking" && (
+                          <>
+                            <Loader2
+                              className="w-4 h-4 animate-spin shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Memeriksa ketersediaan{" "}
+                              <span className="font-mono">
+                                {domainCheck.candidate}.{SUBDOMAIN_BASE_DOMAIN}
+                              </span>
+                              ...
+                            </span>
+                          </>
+                        )}
+                        {domainCheck.status === "available" && (
+                          <>
+                            <CheckCircle2
+                              className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{domainCheck.message}</span>
+                          </>
+                        )}
+                        {domainCheck.status === "unavailable" && (
+                          <>
+                            <AlertCircle
+                              className="w-4 h-4 text-red-300 shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{domainCheck.message}</span>
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                  {activeDomainType === "subdomain" && (
+                    <ul
+                      id="domainInput-rules"
+                      aria-label="Aturan penulisan subdomain"
+                      className="rounded-xl border border-[#262626] bg-[#161619] px-3.5 py-2.5 flex flex-col gap-1.5"
+                    >
+                      {subdomainRules.map((rule) => (
+                        <li
+                          key={rule.id}
+                          className={`flex items-start gap-2 text-xs transition-colors ${rule.status === "valid"
+                            ? "text-emerald-300"
+                            : rule.status === "invalid"
+                              ? "text-red-400"
+                              : "text-[#A1A1AA]"
+                            }`}
+                        >
+                          {rule.status === "valid" ? (
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-300"
+                              aria-hidden="true"
+                            />
+                          ) : rule.status === "invalid" ? (
+                            <XCircle
+                              className="w-3.5 h-3.5 shrink-0 mt-0.5 text-red-400"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Circle
+                              className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#71717A]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>{rule.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <p className="text-xs text-[#A1A1AA]">
+                    {activeDomainType === "subdomain"
+                      ? 'Tekan "Cek" sebelum melanjutkan.'
+                      : "Arahkan A Record ke IP Yipanel."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Step>
+
+          <Step title="Data Akun Yipanel">
+            <div className="flex flex-col gap-5 pt-1">
+              <div className="flex flex-col gap-1 sm:hidden">
+                <span className="font-sans text-xs font-medium text-[#D4D4D8]">
+                  {STEP_LABELS[2]}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <h2 className="font-headline tracking-tight text-title-lg text-white">
+                  Data Akun Yipanel
+                </h2>
+                <p className="text-xs sm:text-sm text-[#A1A1AA]">
+                  Detail login dikirim ke email &amp; WhatsApp.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="customerName"
+                  className="font-label text-label-md text-[#E4E4E7]"
+                >
+                  Nama Lengkap
+                </label>
+                <input
+                  id="customerName"
+                  type="text"
+                  placeholder="Budi Santoso"
+                  autoComplete="name"
+                  {...register("customerName")}
+                  className="min-h-[46px] w-full rounded-xl border border-[#666666] bg-[#18181B] px-3.5 text-sm text-white placeholder:text-[#A1A1AA] focus:outline-none focus:border-white focus:ring-2 focus:ring-white/30"
+                />
+                {errors.customerName && (
+                  <p role="alert" className="text-xs text-red-300">
+                    {errors.customerName.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="customerEmail"
+                    className="font-label text-label-md text-[#E4E4E7]"
+                  >
+                    Email Akun Google
+                  </label>
+                  <input
+                    id="customerEmail"
+                    type="email"
+                    readOnly
+                    aria-readonly="true"
+                    {...register("customerEmail")}
+                    className="min-h-[46px] w-full rounded-xl border border-[#38383E] bg-[#121215] px-3.5 text-sm text-[#D4D4D8] cursor-not-allowed focus:outline-none"
+                  />
+                  {errors.customerEmail && (
+                    <p role="alert" className="text-xs text-red-300">
+                      {errors.customerEmail.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="customerWa"
+                    className="font-label text-label-md text-[#E4E4E7]"
+                  >
+                    Nomor WhatsApp
+                  </label>
+                  <input
+                    id="customerWa"
+                    type="tel"
+                    placeholder="081234567890"
+                    autoComplete="tel"
+                    {...register("customerWa")}
+                    className="min-h-[46px] w-full rounded-xl border border-[#666666] bg-[#18181B] px-3.5 text-sm text-white placeholder:text-[#A1A1AA] focus:outline-none focus:border-white focus:ring-2 focus:ring-white/30"
+                  />
+                  {errors.customerWa && (
+                    <p role="alert" className="text-xs text-red-300">
+                      {errors.customerWa.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="rounded-xl bg-[#1C1012] border border-red-400/50 px-3.5 py-2.5 flex items-start gap-2 text-xs sm:text-sm text-red-200"
+                >
+                  <AlertCircle
+                    className="w-4 h-4 text-red-300 shrink-0 mt-0.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>{submitError}</span>
+                </div>
+              )}
+            </div>
+          </Step>
+
+          <Step title="Pembayaran QRIS">
+            <div className="py-4 text-sm text-[#D4D4D8]">
+              Mengalihkan ke halaman tagihan QRIS...
+            </div>
+          </Step>
+        </Stepper>
+      </div>
+
+      <aside className="lg:col-span-5 rounded-2xl border border-[#262626] bg-[#111111] p-5 sm:p-6 flex flex-col gap-4 lg:sticky lg:top-24">
+        <h2 className="font-headline tracking-tight text-title-lg text-white">
+          Ringkasan Pesanan
+        </h2>
+
+        <div className="rounded-xl border border-[#262626] bg-[#161619] p-4 flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="font-headline text-base font-semibold text-white">
+                {activePackage.name}
+              </p>
+              <p className="text-xs text-[#A1A1AA]">{activePackage.audience}</p>
+            </div>
+            <span className="shrink-0 rounded-md border border-[#38383E] bg-[#1F1F24] px-2.5 py-0.5 font-sans text-xs font-medium text-white">
+              {activePackage.tag}
+            </span>
+          </div>
+
+          <ul className="flex flex-col gap-1.5 border-t border-[#242428] pt-3">
+            {activePackage.specs.slice(0, 3).map((spec) => (
+              <li
+                key={spec}
+                className="flex items-center gap-2 text-xs text-[#E4E4E7]"
+              >
+                <Check
+                  className="w-3.5 h-3.5 text-white shrink-0"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span>{spec}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#161619] p-4 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[#A1A1AA] shrink-0">Alamat Domain</span>
+            <span
+              className={`font-mono text-xs sm:text-sm truncate ${cleanedDomainInput ? "text-white font-medium" : "text-[#A1A1AA]"
+                }`}
+            >
+              {domainPreview}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[#A1A1AA]">Durasi Sewa</span>
+            <span className="font-medium text-white">
+              {activeCycle === "yearly" ? "Tahunan (12 Bulan)" : "Bulanan (1 Bulan)"}
+            </span>
+          </div>
+
+          {activeCycle === "yearly" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/45 bg-[#0B1F16] px-3 py-2">
+              <span className="text-xs font-semibold text-emerald-200">
+                Hemat 2 Bulan (Gratis 60 Hari)
+              </span>
+              <span className="font-mono tabular-nums text-xs text-emerald-200/90 line-through">
+                {formatRupiah(fullYearWithoutDiscount)}
+              </span>
+            </div>
+          )}
+
+          <div className="border-t border-[#242428] pt-3 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#A1A1AA]">Harga Paket</span>
+              <span className="font-mono tabular-nums text-white">
+                {formatRupiah(basePrice)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#A1A1AA]">Biaya Setup</span>
+              <span className="font-mono tabular-nums text-[#E4E4E7]">
+                Rp 0 (Gratis)
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#A1A1AA]">Pajak / PPN</span>
+              <span className="font-mono tabular-nums text-[#E4E4E7]">
+                Rp 0
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#A1A1AA]">Kode Unik QRIS</span>
+              <span className="font-mono tabular-nums text-[#E4E4E7]">
+                Otomatis (+kode unik)
+              </span>
+            </div>
+          </div>
+
+          <div className="border-t border-[#242428] pt-3 flex items-center justify-between gap-2">
+            <span className="font-semibold text-white">Estimasi Tagihan</span>
+            <span className="font-mono text-xl font-bold text-white tabular-nums">
+              {formatRupiah(basePrice)}+
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          {currentStep === 1 ? (
+            <button
+              type="button"
+              onClick={() => void advanceToStepTwo()}
+              className="w-full min-h-[48px] rounded-full btn-liquid-primary px-5 py-3 font-label text-label-lg inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Lanjut ke Data Akun</span>
+              <ArrowRight
+                className="w-4 h-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full min-h-[48px] rounded-full btn-liquid-primary px-5 py-3 font-label text-label-lg inline-flex items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2
+                    className="w-4 h-4 animate-spin"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>Membuat Tagihan...</span>
+                </>
+              ) : (
+                <>
+                  <span>Buat Pesanan &amp; Tagihan</span>
+                  <ArrowRight
+                    className="w-4 h-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+            </button>
+          )}
+
+          {currentStep === 2 && (
+            <button
+              type="button"
+              onClick={() => setCurrentStep(1)}
+              className="w-full min-h-[44px] rounded-full border border-[#666666] bg-[#18181B] px-5 py-2.5 font-label text-label-md text-[#E4E4E7] hover:bg-[#242428] hover:text-white inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>Kembali ke Paket</span>
+            </button>
+          )}
         </div>
       </aside>
     </form>

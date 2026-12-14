@@ -5,6 +5,9 @@ export const SUBDOMAIN_BASE_DOMAIN = "yipanel.my.id";
 export const SYSTEM_SUBDOMAIN_BLACKLIST = new Set([
   "www",
   "mail",
+  "smtp",
+  "pop",
+  "imap",
   "cpanel",
   "yipanel",
   "panel",
@@ -19,6 +22,26 @@ export const SYSTEM_SUBDOMAIN_BLACKLIST = new Set([
   "status",
   "billing",
   "support",
+  "landing",
+  "home",
+  "app",
+  "dashboard",
+  "docs",
+  "blog",
+  "cdn",
+  "static",
+  "assets",
+  "db",
+  "mysql",
+  "pma",
+  "phpmyadmin",
+  "ssh",
+  "sftp",
+  "tunnel",
+  "proxy",
+  "dev",
+  "staging",
+  "demo",
 ]);
 
 const SUBDOMAIN_REGEX = /^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])?$/;
@@ -30,6 +53,132 @@ export function normalizeWhatsAppNumber(input: string): string {
     return `628${digits.slice(2)}`;
   }
   return digits;
+}
+
+export type SubdomainValidationResult =
+  | { ok: true; subdomain: string; fullDomain: string }
+  | { ok: false; error: string };
+
+export function validateSubdomainName(rawInput: string): SubdomainValidationResult {
+  if (rawInput.length === 0) {
+    return {
+      ok: false,
+      error: "Nama domain atau subdomain wajib diisi.",
+    };
+  }
+
+  if (/\s/.test(rawInput)) {
+    return {
+      ok: false,
+      error: "Nama subdomain tidak boleh mengandung spasi.",
+    };
+  }
+
+  if (rawInput.includes(".")) {
+    return {
+      ok: false,
+      error:
+        "Subdomain gratis tidak boleh menggunakan titik (.). Gunakan tanda strip (-) sebagai pemisah.",
+    };
+  }
+
+  if (!/^[a-z0-9-]+$/.test(rawInput)) {
+    return {
+      ok: false,
+      error:
+        "Hanya boleh menggunakan huruf kecil (a-z), angka (0-9), dan tanda strip (-).",
+    };
+  }
+
+  if (rawInput.startsWith("-") || rawInput.endsWith("-")) {
+    return {
+      ok: false,
+      error:
+        "Tanda strip (-) hanya boleh di tengah, tidak boleh di awal atau akhir.",
+    };
+  }
+
+  if (
+    rawInput.length < 3 ||
+    rawInput.length > 30 ||
+    !SUBDOMAIN_REGEX.test(rawInput)
+  ) {
+    return {
+      ok: false,
+      error: "Panjang subdomain harus antara 3 hingga 30 karakter.",
+    };
+  }
+
+  if (SYSTEM_SUBDOMAIN_BLACKLIST.has(rawInput)) {
+    return {
+      ok: false,
+      error:
+        "Nama subdomain ini dipesan oleh sistem Yipanel. Silakan pilih nama lain.",
+    };
+  }
+
+  return {
+    ok: true,
+    subdomain: rawInput,
+    fullDomain: `${rawInput}.${SUBDOMAIN_BASE_DOMAIN}`,
+  };
+}
+
+export function validateCustomDomainName(
+  rawInput: string
+): SubdomainValidationResult {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: "Nama domain atau subdomain wajib diisi.",
+    };
+  }
+
+  const lower = trimmed.toLowerCase();
+
+  if (
+    lower.includes("http://") ||
+    lower.includes("https://") ||
+    lower.includes("://") ||
+    lower.includes("/")
+  ) {
+    return {
+      ok: false,
+      error:
+        "Masukkan nama domain saja tanpa http:// atau https:// (contoh: bisnisanda.com).",
+    };
+  }
+
+  if (
+    lower === SUBDOMAIN_BASE_DOMAIN ||
+    lower.endsWith(`.${SUBDOMAIN_BASE_DOMAIN}`)
+  ) {
+    return {
+      ok: false,
+      error:
+        "Untuk subdomain .yipanel.my.id, silakan gunakan tab Subdomain Gratis.",
+    };
+  }
+
+  if (
+    /\s/.test(trimmed) ||
+    trimmed.length > 150 ||
+    !lower.includes(".") ||
+    !CUSTOM_DOMAIN_REGEX.test(lower)
+  ) {
+    return {
+      ok: false,
+      error:
+        "Format domain tidak valid. Gunakan ekstensi domain yang benar (contoh: domainanda.com atau web.id).",
+    };
+  }
+
+  return {
+    ok: true,
+    subdomain: lower,
+    fullDomain: lower,
+  };
 }
 
 export const createOrderSchema = z
@@ -57,10 +206,7 @@ export const createOrderSchema = z
     domainType: z.enum(["subdomain", "custom"], {
       error: "Jenis domain tidak valid.",
     }),
-    domainInput: z
-      .string()
-      .trim()
-      .min(1, "Nama domain atau subdomain wajib diisi."),
+    domainInput: z.string(),
     packageSlug: z.enum(["starter", "umkm", "vps"], {
       error: "Paket hosting tidak valid.",
     }),
@@ -69,54 +215,16 @@ export const createOrderSchema = z
     }),
   })
   .superRefine((data, ctx) => {
-    const raw = data.domainInput.trim().toLowerCase();
+    const result =
+      data.domainType === "subdomain"
+        ? validateSubdomainName(data.domainInput)
+        : validateCustomDomainName(data.domainInput);
 
-    if (data.domainType === "subdomain") {
-      if (raw.length < 3 || raw.length > 30 || !SUBDOMAIN_REGEX.test(raw)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["domainInput"],
-          message:
-            "Subdomain harus 3–30 karakter (huruf kecil, angka, tanda hubung '-' di tengah, tidak diawali/diakhiri '-').",
-        });
-        return;
-      }
-
-      if (SYSTEM_SUBDOMAIN_BLACKLIST.has(raw)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["domainInput"],
-          message:
-            "Nama subdomain ini dicadangkan untuk sistem. Silakan pilih nama lain.",
-        });
-      }
-      return;
-    }
-
-    if (
-      raw.includes("://") ||
-      raw.includes("/") ||
-      raw.length > 150 ||
-      !CUSTOM_DOMAIN_REGEX.test(raw)
-    ) {
+    if (!result.ok) {
       ctx.addIssue({
         code: "custom",
         path: ["domainInput"],
-        message:
-          "Masukkan nama domain penuh yang valid (contoh: bisnisanda.com), tanpa https:// atau path.",
-      });
-      return;
-    }
-
-    if (
-      raw === SUBDOMAIN_BASE_DOMAIN ||
-      raw.endsWith(`.${SUBDOMAIN_BASE_DOMAIN}`)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["domainInput"],
-        message:
-          "Untuk akhiran .yipanel.my.id, silakan pilih tab Subdomain Gratis Yihosting.",
+        message: result.error,
       });
     }
   })
@@ -144,9 +252,16 @@ export type CreateOrderFormValues = z.input<typeof createOrderSchema>;
 export type DomainTypeOption = "subdomain" | "custom";
 
 export const adminLoginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email wajib diisi.")
+    .email("Format email tidak valid.")
+    .max(150, "Email terlalu panjang.")
+    .transform((val) => val.toLowerCase()),
   password: z
     .string()
-    .min(1, "Password admin wajib diisi.")
+    .min(1, "Password wajib diisi.")
     .max(256, "Password terlalu panjang."),
 });
 
@@ -154,4 +269,12 @@ export const adminOrderPatchSchema = z.object({
   paymentStatus: z.enum(["PAID", "CANCELLED"], {
     error: "Status pembayaran target tidak valid.",
   }),
+});
+
+export const renewOrderSchema = z.object({
+  orderCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^YI-[A-Z0-9]{6,17}$/, "Kode order tidak valid."),
 });

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 
 export const metadata: Metadata = {
@@ -22,14 +21,6 @@ export default function PrivacyPage() {
             <span className="font-headline text-title-lg text-white">
               YiHosting
             </span>
-          </Link>
-
-          <Link
-            href="/"
-            className="btn-liquid-glass inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full font-label text-label-md text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Kembali</span>
           </Link>
         </header>
 

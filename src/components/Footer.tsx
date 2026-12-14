@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { PACKAGE_LIST } from "@/config/packages";
-import { NAV_LINKS } from "@/data/yihosting";
 import AnimatedContent from "./AnimatedContent";
 import { BrandMark } from "./BrandMark";
+
+const FOOTER_LINKS = [
+  { label: "Paket Hosting", href: "#hosting" },
+  { label: "Cara Kerja", href: "#cara-kerja" },
+  { label: "FAQ", href: "#faq" },
+];
 
 export function Footer() {
   return (
@@ -45,7 +50,7 @@ export function Footer() {
           <div className="md:col-span-3 flex flex-col gap-2">
             <h3 className="font-title text-title-md text-white">Navigasi</h3>
             <ul className="flex flex-col gap-0.5 font-body text-body-sm text-[#A1A1AA]">
-              {NAV_LINKS.map((link) => (
+              {FOOTER_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
@@ -55,6 +60,14 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/pesanan-saya"
+                  className="inline-flex items-center min-h-[44px] hover:text-white hover:translate-x-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+                >
+                  Pesanan Saya
+                </Link>
+              </li>
             </ul>
           </div>
 

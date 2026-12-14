@@ -23,7 +23,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
-    router.push("/admin/login");
+    router.push("/login");
     router.refresh();
   };
 
@@ -39,14 +39,9 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             >
               <Link href="/admin/orders">
                 <BrandMark />
-                <div className="flex flex-col text-left leading-tight">
-                  <span className="font-headline text-sm font-semibold text-white">
-                    Yihosting Admin
-                  </span>
-                  <span className="font-sans text-[11px] text-[#A1A1AA]">
-                    Yipanel Billing
-                  </span>
-                </div>
+                <span className="font-headline text-sm font-semibold text-white">
+                  Yihosting Admin
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

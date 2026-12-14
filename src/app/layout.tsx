@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Chivo_Mono, Schibsted_Grotesk } from "next/font/google";
+import { AuthSessionProvider } from "@/components/AuthSessionProvider";
+import { CustomerNotificationListener } from "@/components/CustomerNotificationListener";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
@@ -55,7 +58,17 @@ export default function RootLayout({
         >
           Lewati ke konten utama
         </a>
-        {children}
+        <AuthSessionProvider>
+          {children}
+          <CustomerNotificationListener />
+          <Toaster
+            theme="dark"
+            position="top-center"
+            expand
+            offset={20}
+            duration={3000}
+          />
+        </AuthSessionProvider>
       </body>
     </html>
   );

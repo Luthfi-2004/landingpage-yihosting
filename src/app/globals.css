@@ -3,11 +3,20 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     overflow-x: clip;
     max-width: 100%;
     overflow-wrap: break-word;
+  }
+
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
   }
 
   img,

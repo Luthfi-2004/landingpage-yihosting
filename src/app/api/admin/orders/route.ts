@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import type { PaymentStatus, Prisma } from "@prisma/client";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import {
+  getServiceLifecycleInfo,
+  resolveEffectiveServiceExpiry,
+} from "@/lib/service-expiry";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +36,11 @@ export async function GET(request: Request) {
   const query = (searchParams.get("q") ?? "").trim();
   const pageRaw = Number.parseInt(searchParams.get("page") ?? "1", 10);
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+  const limitRaw = Number.parseInt(searchParams.get("limit") ?? "", 10);
+  const pageSize =
+    Number.isFinite(limitRaw) && limitRaw > 0
+      ? Math.min(limitRaw, 1000)
+      : PAGE_SIZE;
 
   const now = new Date();
   const thirtyDaysAgo = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
@@ -58,6 +67,8 @@ export async function GET(request: Request) {
     if (query) {
       where.OR = [
         { orderCode: { contains: query } },
+        { customerName: { contains: query } },
+        { customerEmail: { contains: query.toLowerCase() } },
         { domainName: { contains: query.toLowerCase() } },
       ];
     }
@@ -74,8 +85,8 @@ export async function GET(request: Request) {
       prisma.yipanelOrder.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
       }),
       prisma.yipanelOrder.aggregate({
         where: { paymentStatus: "PAID" },
@@ -91,6 +102,30 @@ export async function GET(request: Request) {
         select: { createdAt: true, paymentStatus: true },
       }),
     ]);
+
+    const enrichedOrders = orders.map((order) => {
+      const effectiveExpiry = resolveEffectiveServiceExpiry(order);
+      const lifecycle =
+        order.paymentStatus === "PAID"
+          ? getServiceLifecycleInfo(effectiveExpiry, now)
+          : null;
+
+      const displayStatus =
+        order.paymentStatus !== "PAID"
+          ? order.paymentStatus
+          : lifecycle?.status === "SUSPENDED"
+            ? "SUSPENDED"
+            : "PAID";
+
+      return {
+        ...order,
+        serviceExpiresAt: effectiveExpiry
+          ? effectiveExpiry.toISOString()
+          : null,
+        serviceLifecycle: lifecycle ? lifecycle.status : null,
+        displayStatus,
+      };
+    });
 
     const buckets = new Map<string, { totalOrders: number; paidOrders: number }>();
     for (let offset = 29; offset >= 0; offset--) {
@@ -117,11 +152,11 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        orders,
+        orders: enrichedOrders,
         total,
         page,
-        pageSize: PAGE_SIZE,
-        totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
         stats: {
           paidRevenue: paidAgg._sum.totalAmount ?? 0,
           paidCount: paidAgg._count.id ?? 0,

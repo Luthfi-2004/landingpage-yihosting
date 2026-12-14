@@ -60,3 +60,22 @@ export function buildWhatsAppConfirmationUrl(params: {
   const sanitizedAdmin = params.adminWhatsApp.replace(/\D/g, "");
   return `https://wa.me/${sanitizedAdmin}?text=${encodeURIComponent(message)}`;
 }
+
+export function buildWhatsAppFollowUpUrl(params: {
+  adminWhatsApp: string;
+  orderCode: string;
+  domainName: string;
+  packageName: string;
+}): string {
+  const message = [
+    "Halo Admin Yihosting, pesanan saya sudah berstatus LUNAS:",
+    `• ID Order: ${params.orderCode}`,
+    `• Domain: ${params.domainName}`,
+    `• Paket: ${params.packageName}`,
+    "",
+    "Mohon informasi tindak lanjut akses akun Yipanel saya. Terima kasih.",
+  ].join("\n");
+
+  const sanitizedAdmin = params.adminWhatsApp.replace(/\D/g, "");
+  return `https://wa.me/${sanitizedAdmin}?text=${encodeURIComponent(message)}`;
+}

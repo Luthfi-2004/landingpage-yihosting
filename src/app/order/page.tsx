@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { ReceiptText } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
-import { OrderFormClient } from "@/components/OrderFormClient";
+import {
+  OrderFormClient,
+  type ActiveUnpaidOrderSummary,
+} from "@/components/OrderFormClient";
 import { resolvePackageSlug } from "@/config/packages";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Pesan Hosting Yipanel",
@@ -16,11 +26,57 @@ interface OrderPageProps {
 
 export default async function OrderPage({ searchParams }: OrderPageProps) {
   const params = await searchParams;
+  const session = await getServerSession(authOptions);
+  const sessionEmail = session?.user?.email?.trim().toLowerCase() ?? "";
+
+  if (!sessionEmail) {
+    const callbackTarget = params.paket
+      ? `/order?paket=${encodeURIComponent(params.paket)}`
+      : "/order";
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackTarget)}`);
+  }
+
   const initialPackageSlug = resolvePackageSlug(params.paket);
+  const now = new Date();
+
+  await prisma.yipanelOrder.updateMany({
+    where: {
+      customerEmail: sessionEmail,
+      paymentStatus: "UNPAID",
+      expiresAt: { lte: now },
+    },
+    data: { paymentStatus: "EXPIRED" },
+  });
+
+  const activeOrder = await prisma.yipanelOrder.findFirst({
+    where: {
+      customerEmail: sessionEmail,
+      paymentStatus: "UNPAID",
+      expiresAt: { gt: now },
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      orderCode: true,
+      packageName: true,
+      domainName: true,
+      totalAmount: true,
+      expiresAt: true,
+    },
+  });
+
+  const initialActiveUnpaidOrder: ActiveUnpaidOrderSummary | null = activeOrder
+    ? {
+        orderCode: activeOrder.orderCode,
+        packageName: activeOrder.packageName,
+        domainName: activeOrder.domainName,
+        totalAmount: activeOrder.totalAmount,
+        expiresAt: activeOrder.expiresAt.toISOString(),
+      }
+    : null;
 
   return (
     <div className="min-h-screen bg-[#050505] text-white px-4 sm:px-8 lg:px-12 py-8 sm:py-12">
-      <div className="max-w-6xl mx-auto flex flex-col gap-8">
+      <div className="max-w-6xl mx-auto flex flex-col gap-6">
         <header className="flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -32,27 +88,27 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
             </span>
           </Link>
 
-          <span className="font-sans text-xs text-[#E4E4E7] rounded-full bg-white/[0.04] px-3 py-1.5">
-            Panel: Yipanel
-          </span>
+          <Link
+            href="/pesanan-saya"
+            className="btn-liquid-glass inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full font-label text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <ReceiptText className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Pesanan Saya</span>
+          </Link>
         </header>
 
-        <div className="flex flex-col gap-2 max-w-2xl">
-          <p className="font-label text-label-md text-[#A1A1AA]">
-            Pemesanan Hosting
-          </p>
-          <h1 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
-            Buat Pesanan Hosting Yihosting
-          </h1>
-          <p className="font-body text-body-md text-[#A1A1AA]">
-            Pilih subdomain gratis{" "}
-            <span className="font-mono text-[#E4E4E7]">*.yipanel.my.id</span>{" "}
-            atau gunakan domain milik Anda sendiri untuk menerima tagihan QRIS
-            dan akses akun Yipanel setelah aktivasi.
-          </p>
-        </div>
+        <h1 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
+          Pesan Hosting Yihosting
+        </h1>
 
-        <OrderFormClient initialPackageSlug={initialPackageSlug} />
+        <OrderFormClient
+          initialPackageSlug={initialPackageSlug}
+          sessionUser={{
+            name: session?.user?.name?.trim() ?? "",
+            email: sessionEmail,
+          }}
+          initialActiveUnpaidOrder={initialActiveUnpaidOrder}
+        />
       </div>
     </div>
   );

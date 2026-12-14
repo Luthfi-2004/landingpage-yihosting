@@ -36,9 +36,12 @@ export async function POST(request: Request) {
     );
   }
 
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const adminSecret = process.env.ADMIN_SECRET;
-  if (!adminSecret) {
-    console.error("[POST /api/admin/login] ADMIN_SECRET is not configured.");
+  if (!adminEmail || !adminSecret) {
+    console.error(
+      "[POST /api/admin/login] ADMIN_EMAIL or ADMIN_SECRET is not configured."
+    );
     return NextResponse.json(
       { error: "Konfigurasi autentikasi admin belum tersedia di server." },
       { status: 500 }
@@ -58,14 +61,20 @@ export async function POST(request: Request) {
   const parsed = adminLoginSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Password tidak valid." },
+      {
+        error:
+          parsed.error.issues[0]?.message ?? "Email atau password tidak valid.",
+      },
       { status: 400 }
     );
   }
 
-  if (!safeCompareSecret(parsed.data.password, adminSecret)) {
+  const emailMatches = safeCompareSecret(parsed.data.email, adminEmail);
+  const passwordMatches = safeCompareSecret(parsed.data.password, adminSecret);
+
+  if (!emailMatches || !passwordMatches) {
     return NextResponse.json(
-      { error: "Password admin salah." },
+      { error: "Email atau password salah." },
       { status: 401 }
     );
   }

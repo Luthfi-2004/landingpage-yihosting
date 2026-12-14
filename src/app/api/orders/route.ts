@@ -1,19 +1,32 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
 import { HOSTING_PACKAGES } from "@/config/packages";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { generateOrderCode } from "@/lib/order-code";
+import { checkSubdomainAvailability } from "@/lib/subdomain-availability";
 import { createOrderSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
-const MAX_UNIQUE_CODE_ATTEMPTS = 20;
+const MAX_UNIQUE_CODE_ATTEMPTS = 30;
 
 function randomUniqueCode(): number {
-  return Math.floor(100 + Math.random() * 900);
+  return Math.floor(1 + Math.random() * 499);
 }
 
 export async function POST(request: Request) {
+  const session = await getServerSession(authOptions);
+  const sessionEmail = session?.user?.email?.trim().toLowerCase() ?? "";
+
+  if (!sessionEmail) {
+    return NextResponse.json(
+      { error: "Silakan masuk dengan akun Google terlebih dahulu." },
+      { status: 401 }
+    );
+  }
+
   const ip = getClientIp(request);
   const rate = checkRateLimit({
     key: `orders:create:${ip}`,
@@ -44,7 +57,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = createOrderSchema.safeParse(body);
+  const rawPayload =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? { ...(body as Record<string, unknown>), customerEmail: sessionEmail }
+      : body;
+
+  const parsed = createOrderSchema.safeParse(rawPayload);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
@@ -67,30 +85,47 @@ export async function POST(request: Request) {
   const selectedPackage = HOSTING_PACKAGES[data.packageSlug];
   const basePrice = selectedPackage.prices[data.billingCycle];
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
 
   try {
-    if (data.domainType === "subdomain") {
-      const existingSubdomain = await prisma.yipanelOrder.findFirst({
-        where: {
-          domainName: data.domainName,
-          OR: [
-            { paymentStatus: "PAID" },
-            { paymentStatus: "UNPAID", expiresAt: { gt: now } },
-          ],
-        },
-        select: { id: true },
-      });
+    await prisma.yipanelOrder.updateMany({
+      where: {
+        customerEmail: sessionEmail,
+        paymentStatus: "UNPAID",
+        expiresAt: { lte: now },
+      },
+      data: { paymentStatus: "EXPIRED" },
+    });
 
-      if (existingSubdomain) {
-        const conflictMessage =
-          "Subdomain tersebut sudah digunakan atau sedang dipesan pelanggan lain. Silakan pilih nama lain.";
+    const activeUnpaid = await prisma.yipanelOrder.findFirst({
+      where: {
+        customerEmail: sessionEmail,
+        paymentStatus: "UNPAID",
+        expiresAt: { gt: now },
+      },
+      select: { orderCode: true },
+    });
+
+    if (activeUnpaid) {
+      return NextResponse.json(
+        {
+          error:
+            "Anda masih memiliki tagihan aktif yang belum dibayar. Selesaikan atau batalkan tagihan lama terlebih dahulu.",
+          activeOrderCode: activeUnpaid.orderCode,
+        },
+        { status: 409 }
+      );
+    }
+
+    if (data.domainType === "subdomain") {
+      const availability = await checkSubdomainAvailability(data.domainInput);
+      if (!availability.available) {
         return NextResponse.json(
           {
-            error: conflictMessage,
-            fieldErrors: { domainInput: conflictMessage },
+            error: availability.error,
+            fieldErrors: { domainInput: availability.error },
           },
-          { status: 409 }
+          { status: availability.status === 400 ? 400 : 409 }
         );
       }
     }
