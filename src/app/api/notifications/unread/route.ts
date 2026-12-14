@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,15 @@ function formatShortDateId(date: Date): string {
     month: "short",
     year: "numeric",
     timeZone: "Asia/Jakarta",
+  }).format(date);
+}
+
+function getJakartaDateKey(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
   }).format(date);
 }
 
@@ -79,6 +89,7 @@ export async function GET() {
     }
 
     const startOfToday = getJakartaStartOfDay(now);
+    const notifyDate = getJakartaDateKey(now);
 
     for (const [rootCode, serviceOrder] of latestOrderByServiceRoot.entries()) {
       if (pendingRenewalRoots.has(rootCode)) {
@@ -101,7 +112,7 @@ export async function GET() {
           userEmail: sessionEmail,
           orderCode: { in: [serviceOrder.orderCode, rootCode] },
           type: { in: ["RENEWAL_REMINDER", "EXPIRED_WARNING"] },
-          createdAt: { gte: startOfToday },
+          OR: [{ notifyDate }, { createdAt: { gte: startOfToday } }],
         },
         select: { id: true },
       });
@@ -112,33 +123,45 @@ export async function GET() {
 
       const dueDateText = formatShortDateId(effectiveExpiry);
 
-      if (lifecycle.status === "GRACE_PERIOD") {
-        await prisma.userNotification.create({
-          data: {
-            userEmail: sessionEmail,
-            orderCode: serviceOrder.orderCode,
-            type: "EXPIRED_WARNING",
-            title: "Masa Tenggang Layanan Hosting",
-            message: `Layanan ${serviceOrder.domainName} (${serviceOrder.packageName}) melewati jatuh tempo ${dueDateText}. Tersisa ${lifecycle.graceDaysLeft} hari masa tenggang sebelum panel dinonaktifkan.`,
-            isRead: false,
-          },
-        });
-      } else {
-        const remainingLabel =
-          lifecycle.remainingDays === 0
-            ? "berakhir hari ini"
-            : `tersisa ${lifecycle.remainingDays} hari`;
+      try {
+        if (lifecycle.status === "GRACE_PERIOD") {
+          await prisma.userNotification.create({
+            data: {
+              userEmail: sessionEmail,
+              orderCode: serviceOrder.orderCode,
+              type: "EXPIRED_WARNING",
+              notifyDate,
+              title: "Masa Tenggang Layanan Hosting",
+              message: `Layanan ${serviceOrder.domainName} (${serviceOrder.packageName}) melewati jatuh tempo ${dueDateText}. Tersisa ${lifecycle.graceDaysLeft} hari masa tenggang sebelum panel dinonaktifkan.`,
+              isRead: false,
+            },
+          });
+        } else {
+          const remainingLabel =
+            lifecycle.remainingDays === 0
+              ? "berakhir hari ini"
+              : `tersisa ${lifecycle.remainingDays} hari`;
 
-        await prisma.userNotification.create({
-          data: {
-            userEmail: sessionEmail,
-            orderCode: serviceOrder.orderCode,
-            type: "RENEWAL_REMINDER",
-            title: "Pengingat Perpanjangan Hosting",
-            message: `Masa aktif ${serviceOrder.domainName} (${serviceOrder.packageName}) ${remainingLabel} (jatuh tempo ${dueDateText}).`,
-            isRead: false,
-          },
-        });
+          await prisma.userNotification.create({
+            data: {
+              userEmail: sessionEmail,
+              orderCode: serviceOrder.orderCode,
+              type: "RENEWAL_REMINDER",
+              notifyDate,
+              title: "Pengingat Perpanjangan Hosting",
+              message: `Masa aktif ${serviceOrder.domainName} (${serviceOrder.packageName}) ${remainingLabel} (jatuh tempo ${dueDateText}).`,
+              isRead: false,
+            },
+          });
+        }
+      } catch (createError) {
+        if (
+          createError instanceof Prisma.PrismaClientKnownRequestError &&
+          createError.code === "P2002"
+        ) {
+          continue;
+        }
+        throw createError;
       }
     }
 

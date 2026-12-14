@@ -87,73 +87,215 @@ export async function POST(request: Request) {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
 
+  if (data.domainType === "subdomain") {
+    const precheck = await checkSubdomainAvailability(data.domainInput);
+    if (!precheck.available) {
+      const existingSameUser = await prisma.yipanelOrder.findFirst({
+        where: {
+          customerEmail: sessionEmail,
+          domainName: data.domainName,
+          paymentStatus: "UNPAID",
+          expiresAt: { gt: now },
+        },
+        select: {
+          orderCode: true,
+          domainName: true,
+          totalAmount: true,
+          expiresAt: true,
+          paymentStatus: true,
+        },
+      });
+
+      if (existingSameUser) {
+        return NextResponse.json(
+          {
+            orderCode: existingSameUser.orderCode,
+            domainName: existingSameUser.domainName,
+            totalAmount: existingSameUser.totalAmount,
+            expiresAt: existingSameUser.expiresAt.toISOString(),
+            paymentStatus: existingSameUser.paymentStatus,
+            reused: true,
+          },
+          { status: 200 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          error: precheck.error,
+          fieldErrors: { domainInput: precheck.error },
+        },
+        { status: precheck.status === 400 ? 400 : 409 }
+      );
+    }
+  }
+
+  const lockKey = `yihosting_order_${sessionEmail}`;
+
   try {
-    await prisma.yipanelOrder.updateMany({
-      where: {
-        customerEmail: sessionEmail,
-        paymentStatus: "UNPAID",
-        expiresAt: { lte: now },
-      },
-      data: { paymentStatus: "EXPIRED" },
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT GET_LOCK(${lockKey}, 5)`;
+
+      try {
+        await tx.yipanelOrder.updateMany({
+          where: {
+            customerEmail: sessionEmail,
+            paymentStatus: "UNPAID",
+            expiresAt: { lte: now },
+          },
+          data: { paymentStatus: "EXPIRED" },
+        });
+
+        const activeUnpaid = await tx.yipanelOrder.findFirst({
+          where: {
+            customerEmail: sessionEmail,
+            paymentStatus: "UNPAID",
+            expiresAt: { gt: now },
+          },
+          orderBy: { createdAt: "desc" },
+          select: {
+            orderCode: true,
+            domainName: true,
+            totalAmount: true,
+            expiresAt: true,
+            paymentStatus: true,
+          },
+        });
+
+        if (activeUnpaid) {
+          if (activeUnpaid.domainName === data.domainName) {
+            return { kind: "reused" as const, order: activeUnpaid };
+          }
+          return {
+            kind: "active_conflict" as const,
+            activeOrderCode: activeUnpaid.orderCode,
+          };
+        }
+
+        const domainTaken = await tx.yipanelOrder.findFirst({
+          where: {
+            domainName: data.domainName,
+            OR: [
+              { paymentStatus: "PAID" },
+              {
+                paymentStatus: "UNPAID",
+                expiresAt: { gt: now },
+              },
+            ],
+          },
+          select: { id: true },
+        });
+
+        if (domainTaken) {
+          return { kind: "domain_taken" as const };
+        }
+
+        let uniqueCode: number | null = null;
+        let totalAmount = 0;
+
+        for (let attempt = 0; attempt < MAX_UNIQUE_CODE_ATTEMPTS; attempt++) {
+          const candidateCode = randomUniqueCode();
+          const candidateTotal = basePrice + candidateCode;
+
+          const collision = await tx.yipanelOrder.findFirst({
+            where: {
+              totalAmount: candidateTotal,
+              paymentStatus: "UNPAID",
+              expiresAt: { gt: now },
+            },
+            select: { id: true },
+          });
+
+          if (!collision) {
+            uniqueCode = candidateCode;
+            totalAmount = candidateTotal;
+            break;
+          }
+        }
+
+        if (uniqueCode === null) {
+          return { kind: "busy" as const };
+        }
+
+        let orderCode = generateOrderCode();
+        for (let i = 0; i < 5; i++) {
+          const exists = await tx.yipanelOrder.findUnique({
+            where: { orderCode },
+            select: { id: true },
+          });
+          if (!exists) break;
+          orderCode = generateOrderCode();
+        }
+
+        const created = await tx.yipanelOrder.create({
+          data: {
+            orderCode,
+            customerName: data.customerName,
+            customerEmail: data.customerEmail,
+            customerWa: data.customerWa,
+            domainName: data.domainName,
+            packageSlug: selectedPackage.slug,
+            packageName: selectedPackage.name,
+            billingCycle: data.billingCycle,
+            basePrice,
+            uniqueCode,
+            totalAmount,
+            paymentStatus: "UNPAID",
+            createdAt: now,
+            expiresAt,
+          },
+          select: {
+            orderCode: true,
+            domainName: true,
+            totalAmount: true,
+            expiresAt: true,
+            paymentStatus: true,
+          },
+        });
+
+        return { kind: "created" as const, order: created };
+      } finally {
+        await tx.$queryRaw`SELECT RELEASE_LOCK(${lockKey})`;
+      }
     });
 
-    const activeUnpaid = await prisma.yipanelOrder.findFirst({
-      where: {
-        customerEmail: sessionEmail,
-        paymentStatus: "UNPAID",
-        expiresAt: { gt: now },
-      },
-      select: { orderCode: true },
-    });
+    if (result.kind === "reused") {
+      return NextResponse.json(
+        {
+          orderCode: result.order.orderCode,
+          domainName: result.order.domainName,
+          totalAmount: result.order.totalAmount,
+          expiresAt: result.order.expiresAt.toISOString(),
+          paymentStatus: result.order.paymentStatus,
+          reused: true,
+        },
+        { status: 200 }
+      );
+    }
 
-    if (activeUnpaid) {
+    if (result.kind === "active_conflict") {
       return NextResponse.json(
         {
           error:
             "Anda masih memiliki tagihan aktif yang belum dibayar. Selesaikan atau batalkan tagihan lama terlebih dahulu.",
-          activeOrderCode: activeUnpaid.orderCode,
+          activeOrderCode: result.activeOrderCode,
         },
         { status: 409 }
       );
     }
 
-    if (data.domainType === "subdomain") {
-      const availability = await checkSubdomainAvailability(data.domainInput);
-      if (!availability.available) {
-        return NextResponse.json(
-          {
-            error: availability.error,
-            fieldErrors: { domainInput: availability.error },
-          },
-          { status: availability.status === 400 ? 400 : 409 }
-        );
-      }
-    }
-
-    let uniqueCode: number | null = null;
-    let totalAmount = 0;
-
-    for (let attempt = 0; attempt < MAX_UNIQUE_CODE_ATTEMPTS; attempt++) {
-      const candidateCode = randomUniqueCode();
-      const candidateTotal = basePrice + candidateCode;
-
-      const collision = await prisma.yipanelOrder.findFirst({
-        where: {
-          totalAmount: candidateTotal,
-          paymentStatus: "UNPAID",
-          expiresAt: { gt: now },
+    if (result.kind === "domain_taken") {
+      const message = "Domain atau subdomain ini sudah terdaftar.";
+      return NextResponse.json(
+        {
+          error: message,
+          fieldErrors: { domainInput: message },
         },
-        select: { id: true },
-      });
-
-      if (!collision) {
-        uniqueCode = candidateCode;
-        totalAmount = candidateTotal;
-        break;
-      }
+        { status: 409 }
+      );
     }
 
-    if (uniqueCode === null) {
+    if (result.kind === "busy") {
       return NextResponse.json(
         {
           error:
@@ -163,49 +305,13 @@ export async function POST(request: Request) {
       );
     }
 
-    let orderCode = generateOrderCode();
-    for (let i = 0; i < 5; i++) {
-      const exists = await prisma.yipanelOrder.findUnique({
-        where: { orderCode },
-        select: { id: true },
-      });
-      if (!exists) break;
-      orderCode = generateOrderCode();
-    }
-
-    const created = await prisma.yipanelOrder.create({
-      data: {
-        orderCode,
-        customerName: data.customerName,
-        customerEmail: data.customerEmail,
-        customerWa: data.customerWa,
-        domainName: data.domainName,
-        packageSlug: selectedPackage.slug,
-        packageName: selectedPackage.name,
-        billingCycle: data.billingCycle,
-        basePrice,
-        uniqueCode,
-        totalAmount,
-        paymentStatus: "UNPAID",
-        createdAt: now,
-        expiresAt,
-      },
-      select: {
-        orderCode: true,
-        domainName: true,
-        totalAmount: true,
-        expiresAt: true,
-        paymentStatus: true,
-      },
-    });
-
     return NextResponse.json(
       {
-        orderCode: created.orderCode,
-        domainName: created.domainName,
-        totalAmount: created.totalAmount,
-        expiresAt: created.expiresAt.toISOString(),
-        paymentStatus: created.paymentStatus,
+        orderCode: result.order.orderCode,
+        domainName: result.order.domainName,
+        totalAmount: result.order.totalAmount,
+        expiresAt: result.order.expiresAt.toISOString(),
+        paymentStatus: result.order.paymentStatus,
       },
       { status: 201 }
     );

@@ -60,15 +60,17 @@ model YipanelOrder {
 }
 
 model UserNotification {
-  id        Int              @id @default(autoincrement())
-  userEmail String           @map("user_email") @db.VarChar(150)
-  orderCode String           @map("order_code") @db.VarChar(20)
-  type      NotificationType @default(RENEWAL_REMINDER)
-  title     String           @db.VarChar(150)
-  message   String           @db.Text
-  isRead    Boolean          @default(false) @map("is_read")
-  createdAt DateTime         @default(now()) @map("created_at")
+  id         Int              @id @default(autoincrement())
+  userEmail  String           @map("user_email") @db.VarChar(150)
+  orderCode  String           @map("order_code") @db.VarChar(20)
+  type       NotificationType @default(RENEWAL_REMINDER)
+  notifyDate String?          @map("notify_date") @db.VarChar(10)
+  title      String           @db.VarChar(150)
+  message    String           @db.Text
+  isRead     Boolean          @default(false) @map("is_read")
+  createdAt  DateTime         @default(now()) @map("created_at")
 
+  @@unique([userEmail, orderCode, type, notifyDate])
   @@index([userEmail, isRead])
   @@index([orderCode])
   @@map("user_notifications")

@@ -47,59 +47,55 @@ export async function PATCH(
     );
   }
 
+  const nextStatus = parsed.data.paymentStatus;
+  const paidAt = new Date();
+
   try {
-    const existing = await prisma.yipanelOrder.findUnique({
-      where: { orderCode },
-    });
-
-    if (!existing) {
-      return NextResponse.json(
-        { error: "Pesanan tidak ditemukan." },
-        { status: 404 }
-      );
-    }
-
-    if (existing.paymentStatus !== "UNPAID") {
-      return NextResponse.json(
-        {
-          error: `Pesanan berstatus ${existing.paymentStatus} tidak dapat diubah lagi.`,
+    const result = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.yipanelOrder.updateMany({
+        where: {
+          orderCode,
+          paymentStatus: "UNPAID",
         },
-        { status: 409 }
-      );
-    }
-
-    const nextStatus = parsed.data.paymentStatus;
-
-    if (nextStatus === "CANCELLED") {
-      const cancelled = await prisma.yipanelOrder.update({
-        where: { orderCode },
         data: {
-          paymentStatus: "CANCELLED",
-          paidAt: null,
+          paymentStatus: nextStatus,
+          paidAt: nextStatus === "PAID" ? paidAt : null,
         },
       });
-      return NextResponse.json({ order: cancelled }, { status: 200 });
-    }
 
-    const paidAt = new Date();
+      const currentOrder = await tx.yipanelOrder.findUnique({
+        where: { orderCode },
+      });
 
-    const updated = await prisma.$transaction(async (tx) => {
-      if (existing.orderType === "NEW") {
-        const serviceExpiresAt = addServiceDays(paidAt, SERVICE_DURATION_DAYS);
-        return tx.yipanelOrder.update({
-          where: { orderCode },
-          data: {
-            paymentStatus: "PAID",
-            paidAt,
-            serviceExpiresAt,
-          },
-        });
+      if (!currentOrder) {
+        return { kind: "not_found" as const };
       }
 
-      const rootCode = existing.parentOrderCode ?? existing.orderCode;
-      const relatedPaidOrders = await tx.yipanelOrder.findMany({
+      if (claimed.count === 0) {
+        if (currentOrder.paymentStatus === nextStatus) {
+          return { kind: "idempotent" as const, order: currentOrder };
+        }
+        return { kind: "conflict" as const, currentStatus: currentOrder.paymentStatus };
+      }
+
+      if (nextStatus === "CANCELLED") {
+        return { kind: "updated" as const, order: currentOrder };
+      }
+
+      if (currentOrder.orderType === "NEW") {
+        const serviceExpiresAt = addServiceDays(paidAt, SERVICE_DURATION_DAYS);
+        const updatedNew = await tx.yipanelOrder.update({
+          where: { orderCode },
+          data: { serviceExpiresAt },
+        });
+        return { kind: "updated" as const, order: updatedNew };
+      }
+
+      const rootCode = currentOrder.parentOrderCode ?? currentOrder.orderCode;
+      const priorPaidOrders = await tx.yipanelOrder.findMany({
         where: {
           paymentStatus: "PAID",
+          orderCode: { not: orderCode },
           OR: [{ orderCode: rootCode }, { parentOrderCode: rootCode }],
         },
         select: {
@@ -111,7 +107,7 @@ export async function PATCH(
       });
 
       let latestExpiry: Date | null = null;
-      for (const item of relatedPaidOrders) {
+      for (const item of priorPaidOrders) {
         const effective = resolveEffectiveServiceExpiry(item);
         if (effective && (!latestExpiry || effective > latestExpiry)) {
           latestExpiry = effective;
@@ -127,11 +123,7 @@ export async function PATCH(
 
       const updatedRenewal = await tx.yipanelOrder.update({
         where: { orderCode },
-        data: {
-          paymentStatus: "PAID",
-          paidAt,
-          serviceExpiresAt: nextServiceExpiresAt,
-        },
+        data: { serviceExpiresAt: nextServiceExpiresAt },
       });
 
       await tx.yipanelOrder.updateMany({
@@ -139,15 +131,35 @@ export async function PATCH(
           paymentStatus: "PAID",
           OR: [{ orderCode: rootCode }, { parentOrderCode: rootCode }],
         },
-        data: {
-          serviceExpiresAt: nextServiceExpiresAt,
-        },
+        data: { serviceExpiresAt: nextServiceExpiresAt },
       });
 
-      return updatedRenewal;
+      return { kind: "updated" as const, order: updatedRenewal };
     });
 
-    return NextResponse.json({ order: updated }, { status: 200 });
+    if (result.kind === "not_found") {
+      return NextResponse.json(
+        { error: "Pesanan tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    if (result.kind === "conflict") {
+      return NextResponse.json(
+        {
+          error: `Pesanan berstatus ${result.currentStatus} tidak dapat diubah lagi.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        order: result.order,
+        idempotent: result.kind === "idempotent",
+      },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("[PATCH /api/admin/orders/[orderCode]] Failed:", error);
     return NextResponse.json(
