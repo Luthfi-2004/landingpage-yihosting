@@ -78,6 +78,9 @@ Sebelum mengubah kode apa pun di repositori ini, **developer maupun AI coding ag
 │       ├── data-table.tsx                # Tabel TanStack dengan 4 filter inti
 │       ├── columns.tsx                   # 8 kolom standar invoice admin
 │       ├── CustomerNotificationListener.tsx # Listener global Toast sticky top-center
+│       ├── DeferredGlobalChrome.tsx      # Penunda hidrasi Toaster & notifikasi di /
+│       ├── HowItWorksStepper.tsx         # Stepper interaktif cara kerja (lazy-loaded)
+│       ├── NavbarAccountMenu.tsx         # Dropdown akun Google di navbar (lazy-loaded)
 │       ├── OrderFormClient.tsx           # Form order + cek subdomain wajib
 │       ├── InvoiceStepperClient.tsx      # Stepper QRIS, countdown, & auto-refresh status
 │       ├── InvoiceReceiptPrintButton.tsx # Cetak bukti pembayaran (react-pos-engine)
