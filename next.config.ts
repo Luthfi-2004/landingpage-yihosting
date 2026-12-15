@@ -50,7 +50,6 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    inlineCss: true,
     optimizePackageImports: [
       "lucide-react",
       "@hugeicons/core-free-icons",

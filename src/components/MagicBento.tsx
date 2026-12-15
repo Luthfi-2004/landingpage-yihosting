@@ -629,6 +629,7 @@ const MagicBento = ({
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    if (window.matchMedia('(max-width: 767px)').matches) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motion = !settingsRef.current.disableAnimations && !reduced;

@@ -3,27 +3,21 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import {
-  LogOut,
   Menu,
-  Plus,
   ReceiptText,
   X,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { NAV_LINKS } from "@/data/yihosting";
 import { BrandMark } from "./BrandMark";
 import type { GooeyNavItem } from "./GooeyNav";
 
 const GooeyNav = dynamic(() => import("./GooeyNav"), { ssr: false });
+const NavbarAccountMenu = dynamic(
+  () => import("./NavbarAccountMenu").then((m) => m.NavbarAccountMenu),
+  { ssr: false }
+);
 
 const GOOEY_CHROME_COLORS = ["#ffffff", "#e4e4e7", "#d4d4d8"];
 
@@ -101,11 +95,11 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none transition-[padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "px-4 pt-3 sm:pt-4" : "px-4 sm:px-6 pt-3 sm:pt-5"
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none ${scrolled ? "px-4 pt-3 sm:pt-4" : "px-4 sm:px-6 pt-3 sm:pt-5"
         }`}
     >
       <div
-        className={`pointer-events-auto w-full flex items-center justify-between gap-2 transition-[max-width,padding,background-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
+        className={`pointer-events-auto w-full flex items-center justify-between gap-2 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
           ? "max-w-[920px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
           : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
           }`}
@@ -123,7 +117,7 @@ export function Navbar() {
             <BrandMark />
           </span>
           <span
-            className={`font-headline font-semibold text-white transition-[font-size,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
+            className={`font-headline font-semibold text-white transition-opacity duration-300 ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
               }`}
           >
             YiHosting
@@ -172,12 +166,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {status === "loading" ? (
-            <span
-              aria-hidden="true"
-              className="h-10 w-24 rounded-full bg-white/[0.06] animate-pulse"
-            />
-          ) : session?.user ? (
+          {status === "authenticated" && session?.user ? (
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 href="/pesanan-saya"
@@ -187,64 +176,11 @@ export function Navbar() {
                 <span>Pesanan</span>
               </Link>
 
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Menu akun Google"
-                    className="size-10 rounded-full border border-white/15 bg-white/[0.08] hover:bg-white/[0.15] inline-flex items-center justify-center overflow-hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
-                  >
-                    {session.user.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={session.user.image}
-                        alt={session.user.name || "Avatar Google"}
-                        referrerPolicy="no-referrer"
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-mono text-xs font-bold text-white">
-                        {(session.user.name || session.user.email || "U")
-                          .charAt(0)
-                          .toUpperCase()}
-                      </span>
-                    )}
-                  </button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="w-56 rounded-xl border-[#262626] bg-[#111111] p-1.5 text-white shadow-2xl"
-                >
-                  <DropdownMenuLabel className="px-2.5 py-2 font-normal">
-                    <p className="text-xs font-semibold text-white truncate">
-                      {session.user.name || "Pelanggan Yihosting"}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#A1A1AA] truncate">
-                      {session.user.email}
-                    </p>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-[#242428]" />
-                  <DropdownMenuItem
-                    asChild
-                    className="min-h-[38px] rounded-lg px-2.5 text-xs sm:text-sm text-[#E4E4E7] focus:bg-[#1E1E24] focus:text-white cursor-pointer"
-                  >
-                    <Link href="/order">
-                      <Plus className="size-4 shrink-0" aria-hidden="true" />
-                      <span>Pesan Hosting</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[#242428]" />
-                  <DropdownMenuItem
-                    onClick={() => void signOut({ callbackUrl: "/" })}
-                    className="min-h-[38px] rounded-lg px-2.5 text-xs sm:text-sm text-red-200 focus:bg-[#1C1012] focus:text-red-100 cursor-pointer"
-                  >
-                    <LogOut className="size-4 shrink-0" aria-hidden="true" />
-                    <span>Keluar</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <NavbarAccountMenu
+                name={session.user.name}
+                email={session.user.email}
+                image={session.user.image}
+              />
             </div>
           ) : (
             <Link

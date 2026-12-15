@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Chivo_Mono, Schibsted_Grotesk } from "next/font/google";
 import { AuthSessionProvider } from "@/components/AuthSessionProvider";
-import { CustomerNotificationListener } from "@/components/CustomerNotificationListener";
-import { Toaster } from "@/components/ui/sonner";
+import { DeferredGlobalChrome } from "@/components/DeferredGlobalChrome";
 import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
   variable: "--font-schibsted",
 });
 
 const chivoMono = Chivo_Mono({
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
+  preload: false,
   variable: "--font-chivo-mono",
 });
 
@@ -60,14 +60,7 @@ export default function RootLayout({
         </a>
         <AuthSessionProvider>
           {children}
-          <CustomerNotificationListener />
-          <Toaster
-            theme="dark"
-            position="top-center"
-            expand
-            offset={20}
-            duration={3000}
-          />
+          <DeferredGlobalChrome />
         </AuthSessionProvider>
       </body>
     </html>

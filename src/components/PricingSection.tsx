@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import {
@@ -8,9 +9,9 @@ import {
   type BillingCycleKey,
 } from "@/config/packages";
 import { formatRupiah } from "@/lib/utils";
-import AnimatedContent from "./AnimatedContent";
-import Magnet from "./Magnet";
-import PixelCard from "./PixelCard";
+
+const Magnet = dynamic(() => import("./Magnet"), { ssr: false });
+const PixelCard = dynamic(() => import("./PixelCard"), { ssr: false });
 
 const PIXEL_CARD_PRESETS = {
   standard: {
@@ -39,6 +40,33 @@ const PIXEL_CARD_PRESETS = {
 
 export function PricingSection() {
   const [billingCycle, setBillingCycle] = useState<BillingCycleKey>("monthly");
+  const [enableDesktopEffects, setEnableDesktopEffects] = useState(false);
+
+  useEffect(() => {
+    const isDesktopFine =
+      window.matchMedia("(min-width: 768px)").matches &&
+      window.matchMedia("(hover: hover)").matches;
+    if (!isDesktopFine) return undefined;
+
+    let idleId: number | null = null;
+    const timerId = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(
+          () => setEnableDesktopEffects(true),
+          { timeout: 1200 }
+        );
+      } else {
+        setEnableDesktopEffects(true);
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (idleId !== null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
 
   return (
     <section
@@ -47,21 +75,15 @@ export function PricingSection() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[380px] rounded-full bg-zinc-400/12 blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[380px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.1)_0%,transparent_70%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 right-1/4 w-[380px] h-[160px] rounded-full bg-zinc-300/[0.07] blur-3xl"
+        className="pointer-events-none absolute bottom-6 right-1/4 w-[380px] h-[160px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,212,216,0.06)_0%,transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-gutter-xl">
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={0.7}
-          threshold={0.1}
-        >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div className="flex flex-col gap-2 max-w-2xl">
               <p className="font-label text-label-md text-[#A1A1AA]">
                 Paket Web Hosting &amp; Yipanel
@@ -104,7 +126,7 @@ export function PricingSection() {
               >
                 <span>Tahunan</span>
                 <span
-                  className={`text-[11px] font-mono ${
+                  className={`text-[11px] tabular-nums ${
                     billingCycle === "yearly"
                       ? "text-[#050505]/70"
                       : "text-[#E4E4E7]"
@@ -112,18 +134,11 @@ export function PricingSection() {
                 >
                   Hemat 2 Bln
                 </span>
-              </button>
-            </div>
-          </div>
-        </AnimatedContent>
+                </button>
+              </div>
+        </div>
 
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={0.7}
-          threshold={0.1}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
           {PACKAGE_LIST.map((pkg, index) => {
             const isRecommended = Boolean(pkg.recommended);
             const isThirdCard = index === 2;
@@ -136,124 +151,151 @@ export function PricingSection() {
                 : pkg.shortMonthlyLabel;
             const exactPrice = pkg.prices[billingCycle];
 
+            const cardBody = (
+              <article className="h-full w-full flex flex-col justify-between gap-gutter-lg p-gutter-lg sm:p-gutter-xl text-white">
+                <div className="flex flex-col gap-gutter-lg">
+                  <div className="flex items-start justify-between gap-gutter-sm">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-label text-label-md text-[#A1A1AA]">
+                        {pkg.audience}
+                      </span>
+                      <h3 className="font-headline text-title-lg text-white">
+                        {pkg.name}
+                      </h3>
+                      <p className="font-body text-body-sm text-[#A1A1AA]">
+                        {pkg.description}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${
+                        isRecommended
+                          ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
+                          : "bg-white/[0.08] text-[#E4E4E7]"
+                      }`}
+                    >
+                      {pkg.tag}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1 py-gutter-sm">
+                    <span
+                      className={`font-headline text-headline-lg-mobile md:text-headline-lg tabular-nums ${
+                        isRecommended ? "text-liquid-chrome" : "text-white"
+                      }`}
+                    >
+                      {displayShortPrice}
+                    </span>
+                    <span className="text-xs text-[#A1A1AA] tabular-nums">
+                      {formatRupiah(exactPrice)} /{" "}
+                      {billingCycle === "yearly" ? "tahun" : "bulan"}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-3">
+                    <p className="font-label text-label-md text-[#E4E4E7]">
+                      Spesifikasi paket:
+                    </p>
+                    <ul className="flex flex-col gap-2.5">
+                      {pkg.specs.map((spec) => (
+                        <li
+                          key={spec}
+                          className="flex items-start gap-2.5 text-body-sm text-[#F4F4F5]"
+                        >
+                          <Check
+                            className={`w-4 h-4 shrink-0 mt-0.5 ${
+                              isRecommended
+                                ? "text-white"
+                                : "text-[#A1A1AA]"
+                            }`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>{spec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {enableDesktopEffects ? (
+                  <Magnet
+                    padding={36}
+                    magnetStrength={5}
+                    maxOffset={8}
+                    wrapperClassName="w-full"
+                    innerClassName="w-full"
+                  >
+                    <Link
+                      href={`/order?paket=${pkg.slug}`}
+                      className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        isRecommended
+                          ? "btn-liquid-primary"
+                          : "btn-liquid-glass"
+                      }`}
+                    >
+                      Pesan {pkg.name}
+                    </Link>
+                  </Magnet>
+                ) : (
+                  <Link
+                    href={`/order?paket=${pkg.slug}`}
+                    className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      isRecommended
+                        ? "btn-liquid-primary"
+                        : "btn-liquid-glass"
+                    }`}
+                  >
+                    Pesan {pkg.name}
+                  </Link>
+                )}
+              </article>
+            );
+
             return (
               <div
                 key={pkg.slug}
                 className={`h-full ${isThirdCard ? "md:col-span-2 lg:col-span-1" : ""}`}
               >
-                <PixelCard
-                  theme="dark"
-                  shape="square"
-                  origin="pointer"
-                  trigger="hover"
-                  clickPulse={false}
-                  intro
-                  introDelay={index * 140}
-                  noFocus
-                  radius={16}
-                  colors={pixelConfig.colors}
-                  glowColor={pixelConfig.glowColor}
-                  gap={pixelConfig.gap}
-                  speed={pixelConfig.speed}
-                  pixelSize={pixelConfig.pixelSize}
-                  spotlight={pixelConfig.spotlight}
-                  glow={pixelConfig.glow}
-                  opacity={pixelConfig.opacity}
-                  fade={pixelConfig.fade}
-                  className={`pixel-card--pricing ${
-                    isRecommended ? "pixel-card--pricing-featured" : ""
-                  }`}
-                >
-                  <article className="h-full w-full flex flex-col justify-between gap-gutter-lg p-gutter-lg sm:p-gutter-xl text-white">
-                    <div className="flex flex-col gap-gutter-lg">
-                      <div className="flex items-start justify-between gap-gutter-sm">
-                        <div className="flex flex-col gap-1">
-                          <span className="font-label text-label-md text-[#A1A1AA]">
-                            {pkg.audience}
-                          </span>
-                          <h3 className="font-headline text-title-lg text-white">
-                            {pkg.name}
-                          </h3>
-                          <p className="font-body text-body-sm text-[#A1A1AA]">
-                            {pkg.description}
-                          </p>
-                        </div>
-
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${
-                            isRecommended
-                              ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
-                              : "bg-white/[0.08] text-[#E4E4E7]"
-                          }`}
-                        >
-                          {pkg.tag}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-1 py-gutter-sm">
-                        <span
-                          className={`font-headline text-headline-lg-mobile md:text-headline-lg tabular-nums ${
-                            isRecommended ? "text-liquid-chrome" : "text-white"
-                          }`}
-                        >
-                          {displayShortPrice}
-                        </span>
-                        <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
-                          {formatRupiah(exactPrice)} /{" "}
-                          {billingCycle === "yearly" ? "tahun" : "bulan"}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-3">
-                        <p className="font-label text-label-md text-[#E4E4E7]">
-                          Spesifikasi paket:
-                        </p>
-                        <ul className="flex flex-col gap-2.5">
-                          {pkg.specs.map((spec) => (
-                            <li
-                              key={spec}
-                              className="flex items-start gap-2.5 text-body-sm text-[#F4F4F5]"
-                            >
-                              <Check
-                                className={`w-4 h-4 shrink-0 mt-0.5 ${
-                                  isRecommended
-                                    ? "text-white"
-                                    : "text-[#A1A1AA]"
-                                }`}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                              <span>{spec}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    <Magnet
-                      padding={36}
-                      magnetStrength={5}
-                      maxOffset={8}
-                      wrapperClassName="w-full"
-                      innerClassName="w-full"
-                    >
-                      <Link
-                        href={`/order?paket=${pkg.slug}`}
-                        className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                          isRecommended
-                            ? "btn-liquid-primary"
-                            : "btn-liquid-glass"
-                        }`}
-                      >
-                        Pesan {pkg.name}
-                      </Link>
-                    </Magnet>
-                  </article>
-                </PixelCard>
+                {enableDesktopEffects ? (
+                  <PixelCard
+                    theme="dark"
+                    shape="square"
+                    origin="pointer"
+                    trigger="hover"
+                    clickPulse={false}
+                    intro
+                    introDelay={index * 140}
+                    noFocus
+                    radius={16}
+                    colors={pixelConfig.colors}
+                    glowColor={pixelConfig.glowColor}
+                    gap={pixelConfig.gap}
+                    speed={pixelConfig.speed}
+                    pixelSize={pixelConfig.pixelSize}
+                    spotlight={pixelConfig.spotlight}
+                    glow={pixelConfig.glow}
+                    opacity={pixelConfig.opacity}
+                    fade={pixelConfig.fade}
+                    className={`pixel-card--pricing ${
+                      isRecommended ? "pixel-card--pricing-featured" : ""
+                    }`}
+                  >
+                    {cardBody}
+                  </PixelCard>
+                ) : (
+                  <div
+                    className={`h-full w-full rounded-[16px] bg-white/[0.03] border border-white/[0.08] ${
+                      isRecommended ? "border-white/25 bg-white/[0.05]" : ""
+                    }`}
+                  >
+                    {cardBody}
+                  </div>
+                )}
               </div>
             );
           })}
-        </AnimatedContent>
+        </div>
 
         <p className="font-body text-body-sm text-[#A1A1AA] text-center max-w-3xl mx-auto">
           Aktivasi akun Yipanel diproses manual oleh admin setelah konfirmasi

@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import RotatingText from "./RotatingText";
-import ShinyText from "./ShinyText";
 
 const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
   ssr: false,
@@ -24,17 +23,18 @@ export function Hero() {
 
   useEffect(() => {
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    const delayMs = isMobile ? 1600 : 120;
+    if (isMobile) return undefined;
+
     let idleId: number | null = null;
     const timerId = window.setTimeout(() => {
       if ("requestIdleCallback" in window) {
         idleId = window.requestIdleCallback(() => setMountChrome(true), {
-          timeout: 1000,
+          timeout: 1200,
         });
       } else {
         setMountChrome(true);
       }
-    }, delayMs);
+    }, 350);
 
     return () => {
       window.clearTimeout(timerId);
@@ -54,11 +54,20 @@ export function Hero() {
     if (reducedMotion.matches) return;
 
     let rafId = 0;
+    let cachedHeight = 620;
 
     const syncScrollParallax = () => {
       rafId = 0;
       const scrollY = window.scrollY;
-      const height = Math.max(section.offsetHeight, 620);
+      if (scrollY <= 0) {
+        liquidLayer.style.opacity = "1";
+        liquidLayer.style.transform = "translate3d(0, 0, 0) scale(1)";
+        contentLayer.style.opacity = "1";
+        contentLayer.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+
+      const height = Math.max(cachedHeight, 620);
       const progress = Math.min(1, Math.max(0, scrollY / (height * 0.85)));
 
       const liquidOpacity = 1 - progress * 0.86;
@@ -73,15 +82,27 @@ export function Hero() {
       contentLayer.style.transform = `translate3d(0, ${contentShift.toFixed(1)}px, 0)`;
     };
 
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver((entries) => {
+            const entry = entries[0];
+            if (entry) cachedHeight = entry.contentRect.height || 620;
+          })
+        : null;
+    observer?.observe(section);
+
     const onScroll = () => {
       if (!rafId) {
         rafId = window.requestAnimationFrame(syncScrollParallax);
       }
     };
 
-    syncScrollParallax();
+    if (window.scrollY > 0) {
+      syncScrollParallax();
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      observer?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
     };
@@ -147,23 +168,17 @@ export function Hero() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[300px] rounded-full bg-zinc-400/[0.08] blur-3xl z-[2]"
+        className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[300px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.08)_0%,transparent_70%)] z-[2]"
       />
 
       <div
         ref={contentLayerRef}
-        className="relative z-10 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg will-change-transform"
+        className="relative z-10 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 sm:pt-32 sm:pb-28 md:pt-36 md:pb-32 flex flex-col items-center text-center gap-gutter-lg"
       >
-        <h1 className="font-headline tracking-tight text-display-xl-mobile md:text-display-xl text-balance max-w-4xl pb-1 flex flex-col items-center gap-1 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
-          <ShinyText
-            text="Your Website Deserves"
-            color="#d4d4d8"
-            shineColor="#ffffff"
-            speed={3.2}
-            delay={1.4}
-            shineWidth={36}
-            glow={0.22}
-          />
+        <h1 className="font-headline tracking-tight text-display-xl-mobile md:text-display-xl text-balance max-w-4xl pb-1 flex flex-col items-center gap-1">
+          <span className="bg-gradient-to-r from-zinc-300 via-white to-zinc-300 bg-clip-text text-transparent">
+            Your Website Deserves
+          </span>
           <span className="inline-flex items-center justify-center min-h-[1.18em] w-full">
             <RotatingText
               texts={[
@@ -179,7 +194,7 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl text-center drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]">
+        <p className="font-body text-body-md sm:text-body-lg text-[#E4E4E7] max-w-2xl text-center">
           Web hosting yang mudah dikelola untuk mahasiswa, developer, dan bisnis. Jalankan website-mu tanpa harus repot mengurus server.
         </p>
 

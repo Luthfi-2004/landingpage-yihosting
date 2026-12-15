@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export interface RotatingTextProps {
   texts: string[];
   rotationInterval?: number;
+  initialDelay?: number;
   mainClassName?: string;
   elementLevelClassName?: string;
   loop?: boolean;
@@ -14,6 +15,7 @@ export interface RotatingTextProps {
 export default function RotatingText({
   texts,
   rotationInterval = 3000,
+  initialDelay = 5500,
   mainClassName = "",
   elementLevelClassName = "",
   loop = true,
@@ -27,10 +29,11 @@ export default function RotatingText({
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduced) return undefined;
 
+    let interval: number | null = null;
     let enterTimer: number | null = null;
     let settleTimer: number | null = null;
 
-    const interval = window.setInterval(() => {
+    const triggerRotation = () => {
       setPhase("exit");
       enterTimer = window.setTimeout(() => {
         setIndex((prev) => {
@@ -42,14 +45,20 @@ export default function RotatingText({
           setPhase("idle");
         }, 30);
       }, 220);
-    }, rotationInterval);
+    };
+
+    const startTimer = window.setTimeout(() => {
+      triggerRotation();
+      interval = window.setInterval(triggerRotation, rotationInterval);
+    }, Math.max(initialDelay, rotationInterval));
 
     return () => {
-      window.clearInterval(interval);
+      window.clearTimeout(startTimer);
+      if (interval !== null) window.clearInterval(interval);
       if (enterTimer !== null) window.clearTimeout(enterTimer);
       if (settleTimer !== null) window.clearTimeout(settleTimer);
     };
-  }, [auto, loop, rotationInterval, texts.length]);
+  }, [auto, initialDelay, loop, rotationInterval, texts.length]);
 
   const currentText = texts[index] ?? "";
 

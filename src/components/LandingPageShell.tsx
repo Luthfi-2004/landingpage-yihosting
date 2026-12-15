@@ -1,14 +1,20 @@
-"use client";
-
-import { BentoFeatures } from "./BentoFeatures";
+import dynamic from "next/dynamic";
 import { DetailedFeatures } from "./DetailedFeatures";
 import { FaqSection } from "./FaqSection";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
-import { HowItWorks } from "./HowItWorks";
 import { Navbar } from "./Navbar";
-import { PricingSection } from "./PricingSection";
 import { TechStackStrip } from "./TechStackStrip";
+
+const PricingSection = dynamic(() =>
+  import("./PricingSection").then((m) => m.PricingSection)
+);
+const BentoFeatures = dynamic(() =>
+  import("./BentoFeatures").then((m) => m.BentoFeatures)
+);
+const HowItWorks = dynamic(() =>
+  import("./HowItWorks").then((m) => m.HowItWorks)
+);
 
 function SectionBridge() {
   return (

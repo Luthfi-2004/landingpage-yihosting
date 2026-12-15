@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import {
   SiLaravel,
@@ -8,8 +10,9 @@ import {
   SiPhp,
   SiWordpress,
 } from "./StackIcons";
-import AnimatedContent from "./AnimatedContent";
-import LogoLoop, { type LogoItem } from "./LogoLoop";
+import type { LogoItem } from "./LogoLoop";
+
+const LogoLoop = dynamic(() => import("./LogoLoop"), { ssr: false });
 
 const techLogos: LogoItem[] = [
   { node: <SiPhp aria-hidden="true" />, title: "PHP", hoverColor: "#8892BF" },
@@ -37,6 +40,31 @@ const techLogos: LogoItem[] = [
 ];
 
 export function TechStackStrip() {
+  const [enableLoop, setEnableLoop] = useState(false);
+
+  useEffect(() => {
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    if (isMobile) return undefined;
+
+    let idleId: number | null = null;
+    const timerId = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setEnableLoop(true), {
+          timeout: 1200,
+        });
+      } else {
+        setEnableLoop(true);
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (idleId !== null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
+
   return (
     <section
       aria-label="Teknologi website yang didukung YiHosting"
@@ -47,38 +75,50 @@ export function TechStackStrip() {
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[140px] rounded-full bg-zinc-400/10 blur-3xl"
       />
 
-      <AnimatedContent
-        distance={48}
-        direction="vertical"
-        duration={0.7}
-        threshold={0.1}
-        className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center gap-6"
-      >
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center gap-6">
         <p className="font-label text-label-md text-[#A1A1AA] text-center">
           Mendukung teknologi website yang kompatibel: PHP, Laravel, WordPress, MySQL, MariaDB, dan SSL Otomatis
         </p>
 
-        <div className="w-full py-2">
-          <LogoLoop
-            logos={techLogos}
-            speed={64}
-            direction="left"
-            logoHeight={42}
-            gap={64}
-            hoverSpeed={0}
-            scaleOnHover
-            magnify={0.35}
-            muted={0.45}
-            labels="hover"
-            draggable
-            scrollBoost={0.25}
-            fadeOut
-            fadeOutWidth={0.14}
-            ariaLabel="Teknologi yang didukung YiHosting"
-            className="text-zinc-300"
-          />
+        <div className="w-full py-2 min-h-[58px] flex items-center justify-center">
+          {enableLoop ? (
+            <LogoLoop
+              logos={techLogos}
+              speed={64}
+              direction="left"
+              logoHeight={42}
+              gap={64}
+              hoverSpeed={0}
+              scaleOnHover
+              magnify={0.35}
+              muted={0.45}
+              labels="hover"
+              draggable
+              scrollBoost={0.25}
+              fadeOut
+              fadeOutWidth={0.14}
+              ariaLabel="Teknologi yang didukung YiHosting"
+              className="text-zinc-300"
+            />
+          ) : (
+            <ul
+              aria-label="Teknologi yang didukung YiHosting"
+              className="flex flex-wrap items-center justify-center gap-7 sm:gap-12 text-zinc-400"
+            >
+              {techLogos.map((item) => (
+                <li
+                  key={item.title}
+                  title={item.title}
+                  aria-label={item.title}
+                  className="text-[32px] sm:text-[42px] leading-none flex items-center justify-center"
+                >
+                  {"node" in item ? item.node : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </AnimatedContent>
+      </div>
     </section>
   );
 }

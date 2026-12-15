@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Briefcase,
   CalendarClock,
@@ -13,7 +11,6 @@ import {
   Terminal,
 } from "lucide-react";
 import { AUDIENCE_SEGMENTS, DETAILED_FEATURES } from "@/data/yihosting";
-import AnimatedContent from "./AnimatedContent";
 import { SpotlightCard } from "./SpotlightCard";
 
 const FEATURE_ICONS = {
@@ -40,40 +37,27 @@ export function DetailedFeatures() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/4 top-1/3 w-[520px] h-[280px] rounded-full bg-zinc-400/[0.07] blur-3xl"
+        className="pointer-events-none absolute left-1/4 top-1/3 w-[520px] h-[280px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.06)_0%,transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-16 md:py-24 flex flex-col gap-16 md:gap-20">
         <div className="flex flex-col gap-gutter-xl">
-          <AnimatedContent
-            distance={48}
-            direction="vertical"
-            duration={0.7}
-            threshold={0.1}
-          >
-            <div className="flex flex-col gap-2 max-w-2xl">
-              <p className="font-label text-label-md text-[#A1A1AA]">
-                Detail Layanan
-              </p>
-              <h2
-                id="detailed-features-heading"
-                className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
-              >
-                Dirancang untuk Kemudahan dan Transparansi
-              </h2>
-              <p className="font-body text-body-md text-[#A1A1AA]">
-                YiHosting mengelola infrastruktur hosting di balik layar agar Anda fokus pada konten, kode, dan pertumbuhan website.
-              </p>
-            </div>
-          </AnimatedContent>
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <p className="font-label text-label-md text-[#A1A1AA]">
+              Detail Layanan
+            </p>
+            <h2
+              id="detailed-features-heading"
+              className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
+            >
+              Dirancang untuk Kemudahan dan Transparansi
+            </h2>
+            <p className="font-body text-body-md text-[#A1A1AA]">
+              YiHosting mengelola infrastruktur hosting di balik layar agar Anda fokus pada konten, kode, dan pertumbuhan website.
+            </p>
+          </div>
 
-          <AnimatedContent
-            distance={48}
-            direction="vertical"
-            duration={0.7}
-            threshold={0.1}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
             {DETAILED_FEATURES.map((feature) => {
               const Icon =
                 FEATURE_ICONS[feature.id as keyof typeof FEATURE_ICONS] ?? Code2;
@@ -116,33 +100,20 @@ export function DetailedFeatures() {
                 </SpotlightCard>
               );
             })}
-          </AnimatedContent>
+          </div>
         </div>
 
         <div className="flex flex-col gap-gutter-xl">
-          <AnimatedContent
-            distance={48}
-            direction="vertical"
-            duration={0.7}
-            threshold={0.1}
-          >
-            <div className="flex flex-col gap-2 max-w-2xl">
-              <p className="font-label text-label-md text-[#A1A1AA]">
-                Cocok Untuk Siapa
-              </p>
-              <h2 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
-                Solusi Hosting untuk Setiap Tahap Proyekmu
-              </h2>
-            </div>
-          </AnimatedContent>
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <p className="font-label text-label-md text-[#A1A1AA]">
+              Cocok Untuk Siapa
+            </p>
+            <h2 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
+              Solusi Hosting untuk Setiap Tahap Proyekmu
+            </h2>
+          </div>
 
-          <AnimatedContent
-            distance={48}
-            direction="vertical"
-            duration={0.7}
-            threshold={0.1}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
             {AUDIENCE_SEGMENTS.map((segment, index) => {
               const Icon =
                 AUDIENCE_ICONS[segment.id as keyof typeof AUDIENCE_ICONS] ??
@@ -189,7 +160,7 @@ export function DetailedFeatures() {
                 </SpotlightCard>
               );
             })}
-          </AnimatedContent>
+          </div>
         </div>
       </div>
     </section>

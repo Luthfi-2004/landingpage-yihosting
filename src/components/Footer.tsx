@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { PACKAGE_LIST } from "@/config/packages";
-import AnimatedContent from "./AnimatedContent";
 import { BrandMark } from "./BrandMark";
 
 const FOOTER_LINKS = [
@@ -17,21 +16,15 @@ export function Footer() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-1/5 top-12 w-[420px] h-[220px] rounded-full bg-zinc-400/10 blur-3xl"
+        className="pointer-events-none absolute right-1/5 top-12 w-[420px] h-[220px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.08)_0%,transparent_70%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[720px] h-[160px] rounded-full bg-zinc-400/[0.07] blur-3xl"
+        className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[720px] h-[160px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.06)_0%,transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col gap-10 md:gap-gutter-xl">
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={0.7}
-          threshold={0.1}
-          className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-gutter-xl"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-gutter-xl">
           <div className="md:col-span-5 flex flex-col gap-gutter-md">
             <a
               href="#top"
@@ -83,7 +76,7 @@ export function Footer() {
                     className="inline-flex items-center justify-between gap-4 min-h-[44px] w-full max-w-xs hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
                   >
                     <span>{pkg.name}</span>
-                    <span className="font-mono text-mono-sm text-[#E4E4E7] tabular-nums">
+                    <span className="text-xs font-medium text-[#E4E4E7] tabular-nums">
                       {pkg.shortMonthlyLabel}
                     </span>
                   </Link>
@@ -91,7 +84,7 @@ export function Footer() {
               ))}
             </ul>
           </div>
-        </AnimatedContent>
+        </div>
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-center sm:text-left font-body text-body-sm text-[#A1A1AA]">
           <span>© 2026 YiHosting. Seluruh hak cipta dilindungi.</span>
