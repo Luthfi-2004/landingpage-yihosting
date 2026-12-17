@@ -90,10 +90,6 @@ export function PricingSection() {
             <h2 className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5">
               Pilih Paket Sesuai Kebutuhan Website-mu
             </h2>
-            <p className="font-body text-body-md text-[#A1A1AA]">
-              Bandingkan spesifikasi dengan mudah. Pilih durasi 1, 3, 6, atau 12
-              bulan saat checkout sesuai kebutuhan proyek Anda.
-            </p>
           </div>
 
           <span className="inline-flex self-start md:self-auto items-center rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-label text-xs font-semibold text-white whitespace-nowrap">
@@ -127,11 +123,10 @@ export function PricingSection() {
                     </div>
 
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${
-                        isRecommended
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${isRecommended
                           ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
                           : "bg-white/[0.08] text-[#E4E4E7]"
-                      }`}
+                        }`}
                     >
                       {pkg.tag}
                     </span>
@@ -149,9 +144,8 @@ export function PricingSection() {
 
                     <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span
-                        className={`font-headline text-2xl sm:text-headline-lg-mobile md:text-headline-lg font-bold tabular-nums whitespace-nowrap ${
-                          isRecommended ? "text-liquid-chrome" : "text-white"
-                        }`}
+                        className={`font-headline text-2xl sm:text-headline-lg-mobile md:text-headline-lg font-bold tabular-nums whitespace-nowrap ${isRecommended ? "text-liquid-chrome" : "text-white"
+                          }`}
                       >
                         {formatRupiah(yearly.effectiveMonthly)}
                       </span>
@@ -179,11 +173,10 @@ export function PricingSection() {
                           className="flex items-start gap-2.5 text-body-sm text-[#F4F4F5]"
                         >
                           <Check
-                            className={`w-4 h-4 shrink-0 mt-0.5 ${
-                              isRecommended
+                            className={`w-4 h-4 shrink-0 mt-0.5 ${isRecommended
                                 ? "text-white"
                                 : "text-[#A1A1AA]"
-                            }`}
+                              }`}
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
@@ -204,11 +197,10 @@ export function PricingSection() {
                   >
                     <Link
                       href={`/order?paket=${pkg.slug}&siklus=yearly`}
-                      className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        isRecommended
+                      className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isRecommended
                           ? "btn-liquid-primary"
                           : "btn-liquid-glass"
-                      }`}
+                        }`}
                     >
                       Pilih Paket
                     </Link>
@@ -216,11 +208,10 @@ export function PricingSection() {
                 ) : (
                   <Link
                     href={`/order?paket=${pkg.slug}&siklus=yearly`}
-                    className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                      isRecommended
+                    className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isRecommended
                         ? "btn-liquid-primary"
                         : "btn-liquid-glass"
-                    }`}
+                      }`}
                   >
                     Pilih Paket
                   </Link>
@@ -252,17 +243,15 @@ export function PricingSection() {
                     glow={pixelConfig.glow}
                     opacity={pixelConfig.opacity}
                     fade={pixelConfig.fade}
-                    className={`pixel-card--pricing ${
-                      isRecommended ? "pixel-card--pricing-featured" : ""
-                    }`}
+                    className={`pixel-card--pricing ${isRecommended ? "pixel-card--pricing-featured" : ""
+                      }`}
                   >
                     {cardBody}
                   </PixelCard>
                 ) : (
                   <div
-                    className={`h-full w-full rounded-[16px] bg-white/[0.03] border border-white/[0.08] ${
-                      isRecommended ? "border-white/25 bg-white/[0.05]" : ""
-                    }`}
+                    className={`h-full w-full rounded-[16px] bg-white/[0.03] border border-white/[0.08] ${isRecommended ? "border-white/25 bg-white/[0.05]" : ""
+                      }`}
                   >
                     {cardBody}
                   </div>
