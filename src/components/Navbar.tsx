@@ -23,7 +23,6 @@ const GOOEY_CHROME_COLORS = ["#ffffff", "#e4e4e7", "#d4d4d8"];
 
 export function Navbar() {
   const { data: session, status } = useSession();
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const [activeHref, setActiveHref] = useState<string>(
@@ -59,17 +58,6 @@ export function Navbar() {
   );
 
   useEffect(() => {
-    const onScroll = () => {
-      const next = window.scrollY > 48;
-      setScrolled((prev) => (prev === next ? prev : next));
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
     const ids = NAV_LINKS.map((link) => link.href.replace("#", ""));
     const elements = ids
       .map((id) => document.getElementById(id))
@@ -94,16 +82,8 @@ export function Navbar() {
   }, []);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none ${scrolled ? "px-4 pt-3 sm:pt-4" : "px-4 sm:px-6 pt-3 sm:pt-5"
-        }`}
-    >
-      <div
-        className={`pointer-events-auto w-full flex items-center justify-between gap-2 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${scrolled
-          ? "max-w-[920px] rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5"
-          : "max-w-[1680px] rounded-full bg-transparent px-0 sm:px-2 lg:px-6 xl:px-10 py-2"
-          }`}
-      >
+    <header className="fixed inset-x-0 top-0 z-50 flex flex-col items-center pointer-events-none px-4 pt-3 sm:pt-4">
+      <div className="pointer-events-auto w-full max-w-[920px] flex items-center justify-between gap-2 rounded-full bg-[#09090B]/35 backdrop-blur-2xl shadow-[inset_0_0_24px_0_rgba(255,255,255,0.06),0_20px_48px_-16px_rgba(0,0,0,0.85)] px-3.5 py-1.5">
         <a
           href="#top"
           aria-label="YiHosting Beranda"
@@ -116,10 +96,7 @@ export function Navbar() {
           <span className="transition-transform duration-300 group-hover:scale-105">
             <BrandMark />
           </span>
-          <span
-            className={`font-headline font-semibold text-white transition-opacity duration-300 ${scrolled ? "text-sm sm:text-[15px]" : "text-base sm:text-lg"
-              }`}
-          >
+          <span className="font-headline font-semibold text-white text-sm sm:text-[15px]">
             YiHosting
           </span>
         </a>

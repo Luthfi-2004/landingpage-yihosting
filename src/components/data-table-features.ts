@@ -38,7 +38,7 @@ export interface AdminOrderRow {
   domainName: string;
   packageSlug: string;
   packageName: string;
-  billingCycle: "monthly" | "yearly";
+  billingCycle: "monthly" | "quarterly" | "semiannual" | "yearly";
   basePrice: number;
   uniqueCode: number;
   totalAmount: number;

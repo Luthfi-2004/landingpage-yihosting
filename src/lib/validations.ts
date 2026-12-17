@@ -210,7 +210,7 @@ export const createOrderSchema = z
     packageSlug: z.enum(["starter", "umkm", "vps"], {
       error: "Paket hosting tidak valid.",
     }),
-    billingCycle: z.enum(["monthly", "yearly"], {
+    billingCycle: z.enum(["monthly", "quarterly", "semiannual", "yearly"], {
       error: "Siklus tagihan tidak valid.",
     }),
   })

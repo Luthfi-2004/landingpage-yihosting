@@ -136,7 +136,7 @@ export function Hero() {
               rippleStrength={1.25}
               rippleSize={1.1}
               tilt={1.2}
-              intro
+              intro={false}
               lightMode={false}
               maxDevicePixelRatio={1.5}
             />
@@ -188,7 +188,7 @@ export function Hero() {
                 "Weekly Backup.",
               ]}
               rotationInterval={3000}
-              mainClassName="justify-center overflow-hidden py-0.5"
+              mainClassName="justify-center overflow-hidden py-1.5"
               elementLevelClassName="text-liquid-chrome"
             />
           </span>

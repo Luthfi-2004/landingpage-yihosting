@@ -1,4 +1,5 @@
 import type { BillingCycle, PaymentStatus } from "@prisma/client";
+import { getBillingCycleLabel } from "@/config/packages";
 import { getServerSession } from "next-auth";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { authOptions } from "@/lib/auth";
@@ -123,7 +124,7 @@ export async function getAuthorizedInvoice(
       packageSlug: order.packageSlug,
       packageName: order.packageName,
       billingCycle: order.billingCycle,
-      cycleLabel: order.billingCycle === "yearly" ? "Tahunan" : "Bulanan",
+      cycleLabel: getBillingCycleLabel(order.billingCycle),
       basePrice: order.basePrice,
       uniqueCode: order.uniqueCode,
       totalAmount: order.totalAmount,

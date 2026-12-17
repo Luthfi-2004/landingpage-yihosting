@@ -20,6 +20,7 @@ import {
 } from "@/components/data-table-features";
 import { Button } from "@/components/ui/button";
 import { getServiceLifecycleInfo } from "@/lib/service-expiry";
+import { getBillingCycleLabel } from "@/config/packages";
 import { formatRupiah } from "@/lib/utils";
 
 export const ORDER_COLUMN_LABELS: Record<string, string> = {
@@ -135,7 +136,7 @@ function formatShortDate(iso: string): string {
 }
 
 function buildAdminWaReplyUrl(order: AdminOrderRow): string {
-  const cycleLabel = order.billingCycle === "yearly" ? "Tahunan" : "Bulanan";
+  const cycleLabel = getBillingCycleLabel(order.billingCycle);
   const text = [
     `Halo ${order.customerName}, akun Yipanel Anda untuk order ${order.orderCode} (${order.domainName} - ${order.packageName} ${cycleLabel}) telah aktif.`,
     "",

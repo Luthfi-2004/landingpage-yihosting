@@ -56,7 +56,7 @@ export default function HowItWorksStepper() {
               Website Anda Siap Online Bersama YiHosting
             </h3>
             <p className="font-body text-body-md text-[#A1A1AA] max-w-xl">
-              Pilih paket Mahasiswa, Developer, atau Pro yang paling sesuai dengan kebutuhan website Anda dan kelola semuanya melalui browser.
+              Pilih paket Starter Mahasiswa, Bisnis UMKM, atau Slot VPS yang paling sesuai dengan kebutuhan website Anda dan kelola semuanya melalui browser.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">

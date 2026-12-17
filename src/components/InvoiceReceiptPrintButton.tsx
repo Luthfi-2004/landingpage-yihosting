@@ -8,6 +8,10 @@ import {
   type PrintOptions,
 } from "react-pos-engine";
 import { toast } from "sonner";
+import {
+  getBillingCycleLabel,
+  type BillingCycleKey,
+} from "@/config/packages";
 import { formatRupiah } from "@/lib/utils";
 
 export interface ReceiptOrderPayload {
@@ -15,7 +19,7 @@ export interface ReceiptOrderPayload {
   paidAtMs: number;
   paidAtFormatted: string | null;
   packageName: string;
-  billingCycle: "monthly" | "yearly";
+  billingCycle: BillingCycleKey;
   domainName: string;
   basePrice: number;
   uniqueCode: number;
@@ -51,7 +55,7 @@ function sanitizeRupiahPrintDocument(root: HTMLElement | null) {
 export function InvoiceReceiptPrintButton({
   receipt,
 }: InvoiceReceiptPrintButtonProps) {
-  const cycleLabel = receipt.billingCycle === "yearly" ? "Tahunan" : "Bulanan";
+  const cycleLabel = getBillingCycleLabel(receipt.billingCycle);
 
   // react-pos-engine divides numeric money fields by 100 internally.
   const orderData = useMemo<Order>(

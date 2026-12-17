@@ -467,32 +467,39 @@
 }
 
 @media (max-width: 639px) {
-  .stepper.yihosting-stepper.stepper--vertical {
+  .stepper.yihosting-stepper,
+  .stepper.yihosting-stepper[data-orientation='vertical'] {
     flex-direction: column;
   }
 
-  .stepper.yihosting-stepper.stepper--vertical .stepper__header {
+  .stepper.yihosting-stepper .stepper__header,
+  .stepper.yihosting-stepper[data-orientation='vertical'] .stepper__header {
     width: 100%;
     max-width: none;
   }
 
-  .stepper.yihosting-stepper.stepper--vertical .stepper__track--vertical {
+  .stepper.yihosting-stepper .stepper__track,
+  .stepper.yihosting-stepper .stepper__track[data-layout='rail'] {
     flex-direction: row;
     width: 100%;
   }
 
-  .stepper.yihosting-stepper.stepper--vertical .stepper__segment--vertical {
-    flex: 1 1 auto;
-    height: 40px;
-    padding: 0 6px;
+  .stepper.yihosting-stepper .stepper__segment,
+  .stepper.yihosting-stepper .stepper__track[data-layout='rail'] .stepper__segment {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 42px;
+    padding: 0 4px;
+    align-items: center;
     justify-content: center;
+    gap: 0;
   }
 
-  .stepper.yihosting-stepper.stepper--vertical .stepper__text {
+  .stepper.yihosting-stepper .stepper__text {
     display: none;
   }
 
-  .stepper.yihosting-stepper.stepper--vertical .stepper__body {
+  .stepper.yihosting-stepper .stepper__body {
     padding: 20px 16px 16px;
   }
 

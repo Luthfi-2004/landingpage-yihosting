@@ -17,6 +17,7 @@ import {
   getServiceLifecycleInfo,
   resolveEffectiveServiceExpiry,
 } from "@/lib/service-expiry";
+import { getBillingCycleLabel } from "@/config/packages";
 import { formatRupiah } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -161,8 +162,7 @@ export default async function MyOrdersPage() {
           <ul className="flex flex-col gap-3.5">
             {orders.map((order) => {
               const badge = STATUS_STYLE[order.paymentStatus];
-              const cycleLabel =
-                order.billingCycle === "yearly" ? "Tahunan" : "Bulanan";
+              const cycleLabel = getBillingCycleLabel(order.billingCycle);
               const rootCode = order.parentOrderCode ?? order.orderCode;
               const isLatestPaidForService =
                 order.paymentStatus === "PAID" &&

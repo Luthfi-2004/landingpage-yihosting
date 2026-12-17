@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { ReceiptText } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -8,7 +7,10 @@ import {
   OrderFormClient,
   type ActiveUnpaidOrderSummary,
 } from "@/components/OrderFormClient";
-import { resolvePackageSlug } from "@/config/packages";
+import {
+  resolveBillingCycle,
+  resolvePackageSlug,
+} from "@/config/packages";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 interface OrderPageProps {
-  searchParams: Promise<{ paket?: string }>;
+  searchParams: Promise<{ paket?: string; siklus?: string }>;
 }
 
 export default async function OrderPage({ searchParams }: OrderPageProps) {
@@ -29,50 +31,48 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
   const session = await getServerSession(authOptions);
   const sessionEmail = session?.user?.email?.trim().toLowerCase() ?? "";
 
-  if (!sessionEmail) {
-    const callbackTarget = params.paket
-      ? `/order?paket=${encodeURIComponent(params.paket)}`
-      : "/order";
-    redirect(`/login?callbackUrl=${encodeURIComponent(callbackTarget)}`);
-  }
-
   const initialPackageSlug = resolvePackageSlug(params.paket);
-  const now = new Date();
+  const initialBillingCycle = resolveBillingCycle(params.siklus);
+  let initialActiveUnpaidOrder: ActiveUnpaidOrderSummary | null = null;
 
-  await prisma.yipanelOrder.updateMany({
-    where: {
-      customerEmail: sessionEmail,
-      paymentStatus: "UNPAID",
-      expiresAt: { lte: now },
-    },
-    data: { paymentStatus: "EXPIRED" },
-  });
+  if (sessionEmail) {
+    const now = new Date();
 
-  const activeOrder = await prisma.yipanelOrder.findFirst({
-    where: {
-      customerEmail: sessionEmail,
-      paymentStatus: "UNPAID",
-      expiresAt: { gt: now },
-    },
-    orderBy: { createdAt: "desc" },
-    select: {
-      orderCode: true,
-      packageName: true,
-      domainName: true,
-      totalAmount: true,
-      expiresAt: true,
-    },
-  });
+    await prisma.yipanelOrder.updateMany({
+      where: {
+        customerEmail: sessionEmail,
+        paymentStatus: "UNPAID",
+        expiresAt: { lte: now },
+      },
+      data: { paymentStatus: "EXPIRED" },
+    });
 
-  const initialActiveUnpaidOrder: ActiveUnpaidOrderSummary | null = activeOrder
-    ? {
+    const activeOrder = await prisma.yipanelOrder.findFirst({
+      where: {
+        customerEmail: sessionEmail,
+        paymentStatus: "UNPAID",
+        expiresAt: { gt: now },
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        orderCode: true,
+        packageName: true,
+        domainName: true,
+        totalAmount: true,
+        expiresAt: true,
+      },
+    });
+
+    if (activeOrder) {
+      initialActiveUnpaidOrder = {
         orderCode: activeOrder.orderCode,
         packageName: activeOrder.packageName,
         domainName: activeOrder.domainName,
         totalAmount: activeOrder.totalAmount,
         expiresAt: activeOrder.expiresAt.toISOString(),
-      }
-    : null;
+      };
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#050505] text-white px-4 sm:px-8 lg:px-12 py-8 sm:py-12">
@@ -103,6 +103,7 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
 
         <OrderFormClient
           initialPackageSlug={initialPackageSlug}
+          initialBillingCycle={initialBillingCycle}
           sessionUser={{
             name: session?.user?.name?.trim() ?? "",
             email: sessionEmail,

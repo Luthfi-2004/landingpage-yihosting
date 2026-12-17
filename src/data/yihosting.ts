@@ -3,20 +3,6 @@ export interface NavLinkItem {
   href: string;
 }
 
-export interface HostingPlan {
-  id: "mahasiswa" | "developer" | "pro";
-  name: string;
-  price: string;
-  numericPrice: number;
-  audience: string;
-  tagline: string;
-  recommended?: boolean;
-  badge?: string;
-  useCases: string[];
-  features: string[];
-  ctaLabel: string;
-}
-
 export interface AudienceSegment {
   id: string;
   title: string;
@@ -50,71 +36,6 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "Layanan", href: "#layanan" },
   { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "FAQ", href: "#faq" },
-];
-
-export const HOSTING_PLANS: HostingPlan[] = [
-  {
-    id: "mahasiswa",
-    name: "Mahasiswa",
-    price: "Rp50.000",
-    numericPrice: 50000,
-    audience: "Mahasiswa & Pelajar IT",
-    tagline: "Untuk portofolio, tugas kuliah, proyek akademik, dan website personal.",
-    useCases: [
-      "Website portofolio & personal",
-      "Tugas kuliah & proyek akademik",
-      "Belajar deployment website",
-    ],
-    features: [
-      "Hosting berbasis akun & File Manager browser",
-      "Dukungan PHP, WordPress, dan database MySQL/MariaDB",
-      "SSL gratis otomatis",
-      "Email hosting & backup otomatis mingguan",
-    ],
-    ctaLabel: "Pilih Paket Mahasiswa",
-  },
-  {
-    id: "developer",
-    name: "Developer",
-    price: "Rp75.000",
-    numericPrice: 75000,
-    audience: "Developer & Freelancer",
-    tagline: "Untuk proyek website, website klien, dan aplikasi PHP yang kompatibel.",
-    recommended: true,
-    badge: "Rekomendasi",
-    useCases: [
-      "Proyek website & website klien",
-      "Aplikasi berbasis PHP & WordPress",
-      "Laravel sesuai persyaratan runtime",
-    ],
-    features: [
-      "Hosting berbasis akun & File Manager browser",
-      "Dukungan PHP, Laravel kompatibel, WordPress, MySQL/MariaDB",
-      "SSL gratis otomatis",
-      "Email hosting & backup otomatis mingguan",
-    ],
-    ctaLabel: "Pilih Paket Developer",
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "Rp150.000",
-    numericPrice: 150000,
-    audience: "Pemilik Bisnis & UMKM",
-    tagline: "Untuk company profile, website bisnis, WordPress, dan kapasitas lebih besar.",
-    useCases: [
-      "Company profile & website bisnis",
-      "Website WordPress operasional",
-      "Website dengan kebutuhan kapasitas lebih besar",
-    ],
-    features: [
-      "Hosting berbasis akun & File Manager browser",
-      "Dukungan PHP, WordPress, dan database MySQL/MariaDB",
-      "SSL gratis otomatis",
-      "Email hosting profesional & backup otomatis mingguan",
-    ],
-    ctaLabel: "Pilih Paket Pro",
-  },
 ];
 
 export const AUDIENCE_SEGMENTS: AudienceSegment[] = [

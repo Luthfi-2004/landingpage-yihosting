@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { HOSTING_PACKAGES } from "@/config/packages";
+import {
+  getPackagePricingBreakdown,
+  HOSTING_PACKAGES,
+} from "@/config/packages";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -83,7 +86,8 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
   const selectedPackage = HOSTING_PACKAGES[data.packageSlug];
-  const basePrice = selectedPackage.prices[data.billingCycle];
+  const pricing = getPackagePricingBreakdown(data.packageSlug, data.billingCycle);
+  const basePrice = pricing.finalTotal;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
 

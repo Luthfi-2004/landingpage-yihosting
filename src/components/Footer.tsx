@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PACKAGE_LIST } from "@/config/packages";
+import { formatRupiah } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
 
 const FOOTER_LINKS = [
@@ -77,7 +78,7 @@ export function Footer() {
                   >
                     <span>{pkg.name}</span>
                     <span className="text-xs font-medium text-[#E4E4E7] tabular-nums">
-                      {pkg.shortMonthlyLabel}
+                      {formatRupiah(pkg.monthlyPrice)} / bln
                     </span>
                   </Link>
                 </li>

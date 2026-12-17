@@ -27,7 +27,11 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  BILLING_CYCLES,
+  BILLING_CYCLE_MAP,
+  getPackagePricingBreakdown,
   HOSTING_PACKAGES,
+  isValidBillingCycle,
   PACKAGE_LIST,
   type BillingCycleKey,
   type PackageSlug,
@@ -54,6 +58,7 @@ export interface ActiveUnpaidOrderSummary {
 
 interface OrderFormClientProps {
   initialPackageSlug: PackageSlug;
+  initialBillingCycle?: BillingCycleKey;
   sessionUser: {
     name: string;
     email: string;
@@ -75,11 +80,6 @@ interface DomainRuleItem {
   status: DomainRuleStatus;
 }
 
-const BILLING_CYCLE_OPTIONS: GlideSelectOption[] = [
-  { value: "monthly", label: "Bulanan", tag: "Per Bulan" },
-  { value: "yearly", label: "Tahunan", tag: "Hemat 2 Bulan" },
-];
-
 const STEP_LABELS: Record<1 | 2, string> = {
   1: "Langkah 1 dari 3: Pilih Paket & Domain",
   2: "Langkah 2 dari 3: Data Akun Yipanel",
@@ -87,10 +87,12 @@ const STEP_LABELS: Record<1 | 2, string> = {
 
 export function OrderFormClient({
   initialPackageSlug,
+  initialBillingCycle = "yearly",
   sessionUser,
   initialActiveUnpaidOrder,
 }: OrderFormClientProps) {
   const router = useRouter();
+  const isAuthenticated = Boolean(sessionUser.email);
   const [activeUnpaidOrder, setActiveUnpaidOrder] =
     useState<ActiveUnpaidOrderSummary | null>(initialActiveUnpaidOrder);
   const [cancellingOldOrder, setCancellingOldOrder] = useState(false);
@@ -117,7 +119,7 @@ export function OrderFormClient({
     shouldUnregister: false,
     defaultValues: {
       packageSlug: initialPackageSlug,
-      billingCycle: "monthly",
+      billingCycle: initialBillingCycle,
       domainType: "subdomain",
       domainInput: "",
       customerName: sessionUser.name,
@@ -143,11 +145,26 @@ export function OrderFormClient({
   const activePackage =
     HOSTING_PACKAGES[watchedSlug] ?? HOSTING_PACKAGES.starter;
   const activeCycle: BillingCycleKey =
-    watchedCycle === "yearly" ? "yearly" : "monthly";
+    watchedCycle && isValidBillingCycle(watchedCycle)
+      ? watchedCycle
+      : "yearly";
+  const activeCycleMeta = BILLING_CYCLE_MAP[activeCycle];
   const activeDomainType: DomainTypeOption =
     watchedDomainType === "custom" ? "custom" : "subdomain";
-  const basePrice = activePackage.prices[activeCycle];
-  const fullYearWithoutDiscount = activePackage.monthlyPrice * 12;
+  const pricing = getPackagePricingBreakdown(activePackage.slug, activeCycle);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const currentPaket = url.searchParams.get("paket");
+    const currentSiklus = url.searchParams.get("siklus");
+    if (currentPaket === activePackage.slug && currentSiklus === activeCycle) {
+      return;
+    }
+    url.searchParams.set("paket", activePackage.slug);
+    url.searchParams.set("siklus", activeCycle);
+    window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}`);
+  }, [activeCycle, activePackage.slug]);
 
   const rawDomainInput = watchedDomainInput ?? "";
   const cleanedDomainInput = rawDomainInput.trim().toLowerCase();
@@ -436,6 +453,12 @@ export function OrderFormClient({
 
   const advanceToStepTwo = useCallback(async () => {
     setSubmitError("");
+    if (!isAuthenticated) {
+      const target = `/order?paket=${encodeURIComponent(activePackage.slug)}&siklus=${encodeURIComponent(activeCycle)}`;
+      router.push(`/login?callbackUrl=${encodeURIComponent(target)}`);
+      return;
+    }
+
     const stepOneValid = await trigger([
       "packageSlug",
       "billingCycle",
@@ -472,7 +495,17 @@ export function OrderFormClient({
     }
 
     setCurrentStep(2);
-  }, [activeDomainType, domainCheck, isSubdomainVerified, setError, trigger]);
+  }, [
+    activeCycle,
+    activeDomainType,
+    activePackage.slug,
+    domainCheck,
+    isAuthenticated,
+    isSubdomainVerified,
+    router,
+    setError,
+    trigger,
+  ]);
 
   const handleStepChange = (nextStep: number) => {
     if (nextStep === 1) {
@@ -629,7 +662,7 @@ export function OrderFormClient({
                 Paket &amp; Domain
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="packageSlug"
@@ -665,40 +698,128 @@ export function OrderFormClient({
                   )}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="billingCycle"
-                    className="font-label text-label-md text-[#E4E4E7]"
-                  >
-                    Durasi Sewa
-                  </label>
+                <fieldset className="flex flex-col gap-2.5">
+                  <legend className="font-label text-label-md text-[#E4E4E7] mb-1">
+                    Pilih Durasi Langganan
+                  </legend>
                   <input type="hidden" {...register("billingCycle")} />
-                  <GlideSelect
-                    id="billingCycle"
-                    ariaLabel="Durasi Sewa"
-                    options={BILLING_CYCLE_OPTIONS}
-                    value={activeCycle}
-                    onChange={(val) =>
-                      setValue("billingCycle", val as BillingCycleKey, {
-                        shouldValidate: true,
-                      })
-                    }
-                    showTags
-                    size="lg"
-                    radius={12}
-                    menuWidth={260}
-                    surfaceColor="#18181b"
-                    highlightColor="#27272a"
-                    accentColor="#ffffff"
-                    textColor="#f4f4f5"
-                    className="w-full"
-                  />
+
+                  <div className="flex flex-col gap-3">
+                    {BILLING_CYCLES.map((cycle) => {
+                      const isSelected = activeCycle === cycle.key;
+                      const optionPricing = getPackagePricingBreakdown(
+                        activePackage.slug,
+                        cycle.key
+                      );
+                      const hasDiscount = optionPricing.discountAmount > 0;
+
+                      return (
+                        <label
+                          key={cycle.key}
+                          className={`relative flex items-center justify-between gap-3 rounded-xl border p-4 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-white ${
+                            isSelected
+                              ? "border-white bg-white/[0.07]"
+                              : "border-[#262626] bg-[#161619] hover:border-[#3F3F46] hover:bg-[#1A1A1E]"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="billingCycleRadio"
+                            value={cycle.key}
+                            checked={isSelected}
+                            onChange={() =>
+                              setValue("billingCycle", cycle.key, {
+                                shouldValidate: true,
+                              })
+                            }
+                            className="sr-only"
+                          />
+
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span
+                              aria-hidden="true"
+                              className={`mt-0.5 size-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                isSelected
+                                  ? "border-white bg-white"
+                                  : "border-[#52525B] bg-transparent"
+                              }`}
+                            >
+                              {isSelected && (
+                                <span className="size-2 rounded-full bg-[#050505]" />
+                              )}
+                            </span>
+
+                            <div className="flex flex-col gap-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-headline text-sm sm:text-base font-semibold text-white whitespace-nowrap">
+                                  {cycle.label}
+                                </span>
+                                {cycle.shortDiscountBadge && (
+                                  <span
+                                    className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none tabular-nums whitespace-nowrap ${
+                                      isSelected
+                                        ? "bg-white text-[#050505]"
+                                        : "bg-white/[0.1] text-[#E4E4E7]"
+                                    }`}
+                                  >
+                                    {cycle.shortDiscountBadge}
+                                  </span>
+                                )}
+                                {cycle.highlightBadge && (
+                                  <span className="inline-flex items-center rounded-md border border-emerald-400/45 bg-[#0B1F16] px-2 py-0.5 text-[10px] font-semibold leading-none text-emerald-200 whitespace-nowrap">
+                                    {cycle.highlightBadge}
+                                  </span>
+                                )}
+                              </div>
+
+                              {hasDiscount ? (
+                                <span className="text-xs font-medium text-emerald-300 tabular-nums">
+                                  Hemat {formatRupiah(optionPricing.discountAmount)}
+                                </span>
+                              ) : (
+                                <span className="text-xs text-[#A1A1AA]">
+                                  Tarif normal bulanan
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col items-end text-right shrink-0 gap-0.5">
+                            <div className="flex items-baseline gap-1 whitespace-nowrap">
+                              <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
+                                {formatRupiah(optionPricing.effectiveMonthly)}
+                              </span>
+                              <span className="text-[11px] sm:text-xs text-[#A1A1AA]">
+                                /bln
+                              </span>
+                            </div>
+
+                            {hasDiscount && (
+                              <span className="font-mono text-[11px] text-[#71717A] line-through tabular-nums whitespace-nowrap">
+                                {formatRupiah(optionPricing.normalMonthly)}
+                              </span>
+                            )}
+
+                            <span className="font-mono text-[11px] sm:text-xs font-medium text-[#E4E4E7] tabular-nums whitespace-nowrap">
+                              Total: {formatRupiah(optionPricing.finalTotal)}
+                            </span>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-[#A1A1AA]">
+                    Total di atas belum termasuk kode unik QRIS (1–499) untuk
+                    verifikasi otomatis.
+                  </p>
+
                   {errors.billingCycle && (
                     <p role="alert" className="text-xs text-red-300">
                       {errors.billingCycle.message}
                     </p>
                   )}
-                </div>
+                </fieldset>
               </div>
 
               <div className="flex flex-col gap-2.5 border-t border-[#222225] pt-5">
@@ -1099,55 +1220,63 @@ export function OrderFormClient({
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#A1A1AA]">Durasi Sewa</span>
-            <span className="font-medium text-white">
-              {activeCycle === "yearly" ? "Tahunan (12 Bulan)" : "Bulanan (1 Bulan)"}
+            <span className="text-[#A1A1AA]">Durasi Langganan</span>
+            <span className="font-medium text-white whitespace-nowrap">
+              {activeCycleMeta.label} ({pricing.months} Bulan)
             </span>
           </div>
 
-          {activeCycle === "yearly" && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/45 bg-[#0B1F16] px-3 py-2">
-              <span className="text-xs font-semibold text-emerald-200">
-                Hemat 2 Bulan (Gratis 60 Hari)
-              </span>
-              <span className="font-mono tabular-nums text-xs text-emerald-200/90 line-through">
-                {formatRupiah(fullYearWithoutDiscount)}
-              </span>
-            </div>
-          )}
-
           <div className="border-t border-[#242428] pt-3 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#A1A1AA]">Harga Paket</span>
-              <span className="font-mono tabular-nums text-white">
-                {formatRupiah(basePrice)}
+              <span className="text-[#A1A1AA]">Subtotal Normal</span>
+              <span className="font-mono tabular-nums text-white whitespace-nowrap">
+                {formatRupiah(pricing.normalTotal)}
               </span>
             </div>
+
+            {pricing.discountAmount > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-emerald-300">
+                  Diskon ({pricing.discountPercent}%)
+                </span>
+                <span className="font-mono tabular-nums font-medium text-emerald-300 whitespace-nowrap">
+                  -{formatRupiah(pricing.discountAmount)}
+                </span>
+              </div>
+            )}
+
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#A1A1AA]">Biaya Setup</span>
-              <span className="font-mono tabular-nums text-[#E4E4E7]">
-                Rp 0 (Gratis)
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#A1A1AA]">Pajak / PPN</span>
-              <span className="font-mono tabular-nums text-[#E4E4E7]">
-                Rp 0
+              <span className="font-mono tabular-nums text-[#E4E4E7] whitespace-nowrap">
+                Gratis (Rp 0)
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#A1A1AA]">Kode Unik QRIS</span>
-              <span className="font-mono tabular-nums text-[#E4E4E7]">
-                Otomatis (+kode unik)
+              <span className="font-mono tabular-nums text-[#E4E4E7] whitespace-nowrap">
+                +1–499 (otomatis)
               </span>
             </div>
           </div>
 
-          <div className="border-t border-[#242428] pt-3 flex items-center justify-between gap-2">
-            <span className="font-semibold text-white">Estimasi Tagihan</span>
-            <span className="font-mono text-xl font-bold text-white tabular-nums">
-              {formatRupiah(basePrice)}+
-            </span>
+          <div className="border-t border-[#242428] pt-3 flex flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-semibold text-white">
+                Total Bayar Hari Ini
+              </span>
+              <span className="font-mono text-lg sm:text-xl font-bold text-white tabular-nums whitespace-nowrap">
+                {formatRupiah(pricing.finalTotal)}
+              </span>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[#D4D4D8]">
+              Belum termasuk kode unik QRIS (1–499) yang ditambahkan otomatis
+              saat tagihan dibuat.
+            </p>
+            <p className="text-[11px] leading-relaxed text-[#A1A1AA] tabular-nums">
+              Perpanjangan berikutnya mengikuti tarif paket &amp; durasi yang
+              sama ({formatRupiah(pricing.finalTotal)} /{" "}
+              {activeCycleMeta.periodUnit}).
+            </p>
           </div>
         </div>
 
@@ -1158,9 +1287,13 @@ export function OrderFormClient({
               onClick={() => void advanceToStepTwo()}
               className="w-full min-h-[48px] rounded-full btn-liquid-primary px-5 py-3 font-label text-label-lg inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <span>Lanjut ke Data Akun</span>
+              <span>
+                {isAuthenticated
+                  ? "Lanjut ke Data Akun"
+                  : "Masuk dengan Google untuk Lanjut"}
+              </span>
               <ArrowRight
-                className="w-4 h-4"
+                className="w-4 h-4 shrink-0"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />

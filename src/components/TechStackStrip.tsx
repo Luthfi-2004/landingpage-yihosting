@@ -72,7 +72,7 @@ export function TechStackStrip() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[140px] rounded-full bg-zinc-400/10 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[140px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(161,161,170,0.08)_0%,transparent_70%)]"
       />
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center gap-6">
@@ -97,6 +97,7 @@ export function TechStackStrip() {
               scrollBoost={0.25}
               fadeOut
               fadeOutWidth={0.14}
+              intro={false}
               ariaLabel="Teknologi yang didukung YiHosting"
               className="text-zinc-300"
             />

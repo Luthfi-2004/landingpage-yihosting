@@ -1,5 +1,9 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import {
+  getBillingCycleLabel,
+  type BillingCycleKey,
+} from "@/config/packages";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,10 +45,10 @@ export function buildWhatsAppConfirmationUrl(params: {
   customerName: string;
   domainName: string;
   packageName: string;
-  billingCycle: "monthly" | "yearly";
+  billingCycle: BillingCycleKey;
   totalAmount: number;
 }): string {
-  const cycleLabel = params.billingCycle === "yearly" ? "Tahunan" : "Bulanan";
+  const cycleLabel = getBillingCycleLabel(params.billingCycle);
   const message = [
     "Halo Admin Yihosting, saya ingin konfirmasi pembayaran hosting:",
     "",

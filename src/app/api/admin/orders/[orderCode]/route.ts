@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
+import { getBillingCycleDurationDays } from "@/config/packages";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import {
   addServiceDays,
   resolveEffectiveServiceExpiry,
-  SERVICE_DURATION_DAYS,
 } from "@/lib/service-expiry";
 import { adminOrderPatchSchema } from "@/lib/validations";
 
@@ -82,8 +82,12 @@ export async function PATCH(
         return { kind: "updated" as const, order: currentOrder };
       }
 
+      const durationDays = getBillingCycleDurationDays(
+        currentOrder.billingCycle
+      );
+
       if (currentOrder.orderType === "NEW") {
-        const serviceExpiresAt = addServiceDays(paidAt, SERVICE_DURATION_DAYS);
+        const serviceExpiresAt = addServiceDays(paidAt, durationDays);
         const updatedNew = await tx.yipanelOrder.update({
           where: { orderCode },
           data: { serviceExpiresAt },
@@ -118,7 +122,7 @@ export async function PATCH(
         latestExpiry && latestExpiry >= paidAt ? latestExpiry : paidAt;
       const nextServiceExpiresAt = addServiceDays(
         extensionBase,
-        SERVICE_DURATION_DAYS
+        durationDays
       );
 
       const updatedRenewal = await tx.yipanelOrder.update({

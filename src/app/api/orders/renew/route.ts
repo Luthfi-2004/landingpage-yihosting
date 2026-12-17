@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { HOSTING_PACKAGES, type PackageSlug } from "@/config/packages";
+import {
+  getPackagePricingBreakdown,
+  HOSTING_PACKAGES,
+  type PackageSlug,
+} from "@/config/packages";
 import { authOptions } from "@/lib/auth";
 import { generateOrderCode } from "@/lib/order-code";
 import { prisma } from "@/lib/prisma";
@@ -138,7 +142,8 @@ export async function POST(request: Request) {
 
       const pkg = HOSTING_PACKAGES[targetOrder.packageSlug as PackageSlug];
       const basePrice = pkg
-        ? pkg.prices[targetOrder.billingCycle]
+        ? getPackagePricingBreakdown(pkg.slug, targetOrder.billingCycle)
+            .finalTotal
         : targetOrder.basePrice;
 
       let uniqueCode: number | null = null;
