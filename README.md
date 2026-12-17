@@ -1,131 +1,141 @@
 # YiHosting Landing Page & Billing System
 
-Repositori resmi **YiHosting** (`https://landing.yipanel.my.id`) untuk landing page, pemesanan hosting, tagihan QRIS (kode unik `1–499`, batas bayar 10 menit), perpanjangan layanan 30 hari, serta dashboard verifikasi admin untuk panel server **Yipanel**.
+Repositori resmi **YiHosting** (`https://landing.yipanel.my.id`) untuk landing page, sistem pemesanan hosting (**Checkout-First**), tagihan QRIS (kode unik otomatis `1–499`, batas bayar 10 menit), perpanjangan layanan, serta dashboard verifikasi admin untuk panel server **Yipanel**.
 
 ---
 
-## 1. Konteks & Aturan Wajib untuk AI Agent & Developer
+## 1. Aturan Wajib untuk Developer & AI Coding Agent
 
-Sebelum mengubah kode apa pun di repositori ini, **developer maupun AI coding agent (Antigravity, Cursor, Windsurf)** wajib mematuhi aturan berikut:
+Sebelum memodifikasi kode di repositori ini, patuhi aturan teknis berikut:
 
 1. **Next.js 16 App Router (`src/proxy.ts`, bukan `middleware.ts`)**:
-   - Proteksi route admin (`/admin/orders/:path*`, `/api/admin/:path*`) berada di `src/proxy.ts`. Jangan membuat `src/middleware.ts` baru atau mengganti konvensi Next.js 16 ini.
-   - Baca juga `AGENTS.md` sebelum memodifikasi API Next.js (jangan hapus `AGENTS.md`).
+   - Proteksi route admin (`/admin/orders/:path*`, `/api/admin/:path*`) berada di `src/proxy.ts`. Jangan membuat `src/middleware.ts` baru.
+   - Baca juga `AGENTS.md` sebelum mengubah API Next.js (jangan menghapus `AGENTS.md`).
 2. **NextAuth v4 (`next-auth@^4.24.15`)**:
    - Autentikasi pelanggan menggunakan **NextAuth v4** di `src/lib/auth.ts` (`GoogleProvider`, `session.strategy: "jwt"`, `pages.signIn: "/login"`).
-   - **Bukan** NextAuth v5/Auth.js: jangan menambahkan opsi `trustHost` atau variabel `AUTH_URL` / `AUTH_SECRET`. Gunakan `NEXTAUTH_URL` dan `NEXTAUTH_SECRET`.
+   - **Bukan** NextAuth v5/Auth.js: jangan memakai `trustHost`, `AUTH_URL`, atau `AUTH_SECRET`; gunakan `NEXTAUTH_URL` dan `NEXTAUTH_SECRET`.
 3. **Autentikasi Admin Terpisah dari Google OAuth**:
-   - Admin tidak menggunakan whitelist email Google (`ADMIN_EMAILS` tidak ada).
-   - Login admin melalui form `/login` atau `/admin/login` -> `POST /api/admin/login` yang membandingkan `ADMIN_EMAIL` & `ADMIN_SECRET` via `crypto.timingSafeEqual`, lalu menerbitkan cookie HttpOnly HMAC-SHA256 `yihosting_admin_session` (`src/lib/admin-auth.ts`).
-4. **Pertahankan Dynamic Route Folder**:
-   - Jangan mengubah nama folder dynamic route Next.js, termasuk `src/app/invoice/[orderCode]/` dan `src/app/api/notifications/[id]/read/`.
-5. **Pertahankan Mekanisme Idempotency & Locking MariaDB**:
-   - Jangan menghapus `prisma.$transaction`, conditional `updateMany({ where: { paymentStatus: "UNPAID" } })`, `SELECT ... FOR UPDATE`, `GET_LOCK`/`RELEASE_LOCK`, maupun unique constraint harian `user_notifications` (`P2002` handling) pada endpoint transaksi & notifikasi.
-6. **Keamanan Kredensial (`.env`)**:
-   - **Dilarang keras** meng-commit file `.env` ke Git (sudah di-ignore di `.gitignore`). Gunakan `.env.example` yang hanya berisi placeholder.
+   - Login admin memakai form `/login` atau `/admin/login` -> `POST /api/admin/login` yang membandingkan `ADMIN_EMAIL` & `ADMIN_SECRET` via `crypto.timingSafeEqual`, lalu menerbitkan cookie HttpOnly HMAC-SHA256 `yihosting_admin_session` (`src/lib/admin-auth.ts`).
+4. **Pertahankan Dynamic Route Folder & Idempotency MariaDB**:
+   - Jangan mengubah nama folder `src/app/invoice/[orderCode]/` maupun `src/app/api/notifications/[id]/read/`.
+   - Pertahankan transaksi atomik (`prisma.$transaction`), `updateMany({ where: { paymentStatus: "UNPAID" } })`, `SELECT ... FOR UPDATE`, `GET_LOCK`/`RELEASE_LOCK`, serta unique constraint harian `user_notifications` (`P2002` handling).
+5. **Single Source of Truth Harga**:
+   - Seluruh perhitungan harga, diskon, dan masa aktif wajib mengacu ke `getPackagePricingBreakdown()` dan `getBillingCycleDurationDays()` di `src/config/packages.ts` (server tidak pernah mempercayai nominal total dari client).
+6. **Keamanan `.env`**:
+   - **Dilarang keras** meng-commit file `.env` asli ke Git (sudah diabaikan di `.gitignore`). Gunakan `.env.example` yang hanya berisi placeholder.
 
 ---
 
-## 2. Peta Arsitektur & Struktur Folder Proyek
+## 2. Tentang Proyek & Fitur Utama
+
+- **Alur Pricing Pola #3 (Checkout-First)**: Landing page menampilkan 1 harga jangkar efektif per bulan paling hemat (tarif 1 Tahun / Diskon 20%) beserta keterangan transparan (*"setara/bln"*, total bayar tahunan, dan ketersediaan durasi 1, 3, 6 & 12 bulan). Pemilihan durasi lengkap dilakukan di `/order`.
+- **4 Pilihan Durasi di `/order` (Kartu Radio Vertikal)**: `1 Bulan (0%)`, `3 Bulan (-6%)`, `6 Bulan (-13%)`, dan `1 Tahun (-20%, Paling Hemat, pre-selected)`. Seluruh area kartu dapat diklik dan langsung menyinkronkan **Ringkasan Pesanan** secara real-time.
+- **Transparansi Biaya & QRIS**: `Biaya Setup` gratis (`Rp 0`) dan kode unik QRIS acak (`1–499`) ditambahkan otomatis saat tagihan dibuat (dengan keterangan eksplisit *"Belum termasuk kode unik QRIS (1–499)"* pada kartu durasi & Ringkasan Pesanan).
+- **Retensi Parameter `paket` & `siklus` saat Login Google**: Perubahan paket atau durasi di `/order` langsung disinkronkan ke URL query (`?paket=<slug>&siklus=<cycle>`), tetap bertahan saat halaman di-refresh maupun setelah alur redirect Google OAuth (`/login?callbackUrl=...`), dan jatuh dengan aman ke default (`starter`, `yearly`) jika parameter kosong/tidak valid.
+- **UX Ringan & Mobile-First (`360px` & `390px`)**: Navbar langsung tampil dalam kapsul frosted-glass terpusat sejak `y = 0`, render awal instan tanpa transisi gelap-ke-terang (`intro={false}`), serta responsif penuh tanpa horizontal overflow di mobile maupun desktop.
+- **Cek Subdomain Real-Time & Bukti Pembayaran**: Validasi subdomain `*.yipanel.my.id` berlapis (regex, blacklist + `RESERVED_SUBDOMAINS`, MariaDB, dan DNS lookup), polling status invoice otomatis, serta cetak bukti pembayaran resmi berbasis `react-pos-engine`.
+
+---
+
+## 3. Tech Stack & Arsitektur Singkat
+
+| Kategori | Paket / Teknologi (`package.json`) |
+| --- | --- |
+| Framework & Runtime | Next.js `16.4.6` (App Router + Turbopack), React `19.3.1`, TypeScript `6.0.3` |
+| Styling & UI | Tailwind CSS `4.3.5`, Radix UI `1.8.4`, Lucide React `1.86.0`, Sonner `2.0.8` |
+| Database & ORM | MariaDB / MySQL (`yipanel_billing`), Prisma `6.19.3` |
+| Autentikasi & Keamanan | NextAuth `4.24.15` (Google OAuth JWT), HMAC-SHA256 cookie admin, `lru-cache` `11.6.0` |
+| Form, Validasi & Tabel | React Hook Form `7.93.0`, Zod `4.6.7`, TanStack Table `9.3.1`, `react-pos-engine` `2.1.6` |
+
+### Struktur Folder Utama
 
 ```text
 .
-├── prisma/
-│   └── schema.prisma                     # Skema MariaDB: yipanel_orders & user_notifications
-├── public/
-│   └── images/                           # Aset statis termasuk QRIS (qris-yihosting.png) & login-cover.svg
+├── assets/fonts/                         # Arsip lokal file .woff2 resmi & tautan lisensi SIL OFL 1.1
+├── prisma/schema.prisma                  # Skema MariaDB: yipanel_orders & user_notifications
+├── public/images/                        # Aset statis termasuk QRIS (qris-yihosting.png) & login-cover.svg
 ├── src/
 │   ├── proxy.ts                          # Guard Next.js 16 untuk /admin/orders/* & /api/admin/*
-│   ├── config/
-│   │   └── packages.ts                   # Konfigurasi paket hosting (starter, umkm, vps) & harga
-│   ├── data/
-│   │   └── yihosting.ts                  # Konten landing page, fitur, FAQ, & navigasi
-│   ├── lib/
-│   │   ├── admin-auth.ts                 # Sign/verify cookie HttpOnly HMAC-SHA256 admin
-│   │   ├── auth.ts                       # Konfigurasi NextAuth v4 (GoogleProvider + JWT)
-│   │   ├── invoice-service.ts            # Service server otorisasi & view-model halaman invoice
-│   │   ├── order-code.ts                 # Generator kode invoice (YI-XXXXXX)
-│   │   ├── prisma.ts                     # Singleton PrismaClient
-│   │   ├── rate-limit.ts                 # Rate limiter in-memory (lru-cache)
-│   │   ├── service-expiry.ts             # Aturan siklus 30 hari Opsi B (H-5..H+5 & SUSPENDED)
-│   │   ├── subdomain-availability.ts     # Cek ketersediaan subdomain (blacklist + DB + DNS lookup)
-│   │   ├── utils.ts                      # Format Rupiah, masking PII, & builder URL WhatsApp
-│   │   └── validations.ts                # Skema validasi Zod v4 (order, login, domain, renew)
-│   ├── app/
-│   │   ├── page.tsx                      # Landing page utama
-│   │   ├── login/page.tsx                # Halaman login terpadu (Admin form + Google OAuth)
-│   │   ├── admin/login/page.tsx          # Redirect/pintu masuk login admin
-│   │   ├── admin/orders/page.tsx         # Dashboard & tabel invoice admin
-│   │   ├── order/page.tsx                # Halaman pemesanan hosting
-│   │   ├── pesanan-saya/page.tsx         # Riwayat layanan, sisa masa aktif, & tombol perpanjangan
-│   │   ├── invoice/[orderCode]/page.tsx  # Halaman tagihan QRIS, status live, & cetak bukti lunas
-│   │   ├── kebijakan-privasi/page.tsx    # Kebijakan privasi (tujuan redirect /privacy)
-│   │   ├── syarat-ketentuan/page.tsx     # Syarat & ketentuan (tujuan redirect /terms)
-│   │   └── api/
-│   │       ├── auth/[...nextauth]/       # Handler NextAuth v4
-│   │       ├── admin/login/              # POST login admin (rate-limited)
-│   │       ├── admin/logout/             # POST logout admin
-│   │       ├── admin/orders/             # GET daftar invoice & statistik dashboard
-│   │       ├── admin/orders/[orderCode]/ # PATCH Tandai Lunas (PAID) / Batalkan (CANCELLED)
-│   │       ├── domains/check/            # GET cek ketersediaan subdomain *.yipanel.my.id
-│   │       ├── notifications/unread/     # GET auto-generate & ambil toast pengingat harian
-│   │       ├── notifications/[id]/read/  # PATCH tandai notifikasi sudah dibaca
-│   │       ├── orders/                   # POST buat order baru (NEW)
-│   │       ├── orders/renew/             # POST buat/reuse invoice perpanjangan (RENEWAL)
-│   │       └── orders/[orderCode]/       # GET status polling & POST cancel mandiri pelanggan
-│   └── components/
-│       ├── AdminDashboardClient.tsx      # Shell dashboard admin + auto-polling 5 detik
-│       ├── data-table.tsx                # Tabel TanStack dengan 4 filter inti
-│       ├── columns.tsx                   # 8 kolom standar invoice admin
-│       ├── CustomerNotificationListener.tsx # Listener global Toast sticky top-center
-│       ├── DeferredGlobalChrome.tsx      # Penunda hidrasi Toaster & notifikasi di /
-│       ├── HowItWorksStepper.tsx         # Stepper interaktif cara kerja (lazy-loaded)
-│       ├── NavbarAccountMenu.tsx         # Dropdown akun Google di navbar (lazy-loaded)
-│       ├── OrderFormClient.tsx           # Form order + cek subdomain wajib
-│       ├── InvoiceStepperClient.tsx      # Stepper QRIS, countdown, & auto-refresh status
-│       ├── InvoiceReceiptPrintButton.tsx # Cetak bukti pembayaran (react-pos-engine)
-│       ├── RenewOrderButton.tsx          # Tombol perpanjangan di /pesanan-saya
-│       ├── invoice/                      # Sub-komponen modular halaman invoice
-│       └── ui/                           # Primitif shadcn/ui & Sonner
-├── .env.example                          # Template environment variable (tanpa secret asli)
-├── next.config.ts                        # Image remotePatterns, redirects /privacy & /terms, headers
-└── package.json                          # Dependensi & skrip build/lint
+│   ├── config/packages.ts                # Single source of truth paket, diskon, & getPackagePricingBreakdown()
+│   ├── data/yihosting.ts                 # Konten landing page, fitur, FAQ, & navigasi
+│   ├── lib/                              # auth, admin-auth, prisma, validations, service-expiry, invoice-service, utils
+│   ├── app/                              # Halaman App Router & Route Handlers API
+│   └── components/                       # Landing sections, OrderFormClient, AdminDashboardClient, invoice/, ui/
+├── .env.example                          # Template environment variable (tanpa kredensial asli)
+└── next.config.ts                        # Konfigurasi image remotePatterns, redirects /privacy & /terms
 ```
 
 ---
 
-## 3. Alur Bisnis Lengkap: Billing Siklus 30 Hari (Opsi B) & Idempotency
+## 4. Skema Paket, Harga & Masa Aktif
 
-### A. Siklus Masa Aktif 30 Hari (`src/lib/service-expiry.ts`)
+Seluruh kalkulasi di UI maupun backend (`POST /api/orders` & `POST /api/orders/renew`) memakai `getPackagePricingBreakdown()` di `src/config/packages.ts`.
 
-- **Order Baru (`NEW`)**: Pelanggan memilih paket (`starter`, `umkm`, `vps`) + siklus (`monthly` / `yearly`) di `/order` dan mendapatkan kode unik `1–499` dengan batas bayar **10 menit** (`expiresAt`). Saat admin menandai `PAID`, `serviceExpiresAt` otomatis diisi **`paidAt + 30 hari`**.
-- **Fase Layanan `PAID` (Opsi B: H-5 s/d H+5)**:
-  - `ACTIVE`: Sisa masa aktif `> 5` hari.
-  - `EXPIRING_SOON` (`H-5 s/d H-0`): Sisa `0..5` hari. Sistem otomatis membuat maks. 1 notifikasi/layanan/hari (WIB) bertipe `RENEWAL_REMINDER` -> muncul Toast sticky amber (`PENGINGAT PERPANJANGAN`) di posisi `top-center` dengan tombol **Perpanjang Sekarang** dan **Nanti**.
-  - `GRACE_PERIOD` (`H+1 s/d H+5`): Lewat jatuh tempo hingga `+5` hari. Sistem otomatis membuat notifikasi harian `EXPIRED_WARNING` -> muncul Toast sticky merah (`MASA TENGGANG - SEGERA NONAKTIF`). Halaman `/pesanan-saya` menampilkan badge `Masa Tenggang (X hari lagi)` dan tombol **Perpanjang**.
-  - `SUSPENDED` (`> H+5`): Pembuatan toast harian berhenti. Baris di `/admin/orders` berubah status menjadi **`PERLU SUSPEND`** (tersedia pada 4 tab filter inti: `ALL`, `UNPAID`, `PAID`, `PERLU SUSPEND`) sebagai penanda admin untuk menonaktifkan panel secara manual di `yipanel.my.id`.
-- **Perpanjangan (`RENEWAL`)**:
-  - Jika `RENEWAL` dilunasi (`PAID`) saat `ACTIVE` atau `EXPIRING_SOON`, `serviceExpiresAt` ditambah **+30 hari dari jatuh tempo lama**.
-  - Jika dilunasi saat `GRACE_PERIOD` atau `SUSPENDED`, `serviceExpiresAt` ditambah **+30 hari dari `paidAt`**.
+### A. Durasi, Diskon & Masa Aktif Backend
 
-### B. Desain Idempotency & Anti-Race-Condition (Jangan Dihapus)
+| Key (`BillingCycle`) | Label | Diskon | Masa Aktif Backend (`getBillingCycleDurationDays`) |
+| --- | --- | ---: | ---: |
+| `monthly` | 1 Bulan | `0%` | `30 hari` |
+| `quarterly` | 3 Bulan | `6%` | `90 hari` |
+| `semiannual` | 6 Bulan | `13%` | `180 hari` |
+| `yearly` | 1 Tahun *(default / Paling Hemat)* | `20%` | `360 hari` |
 
-1. **`PATCH /api/admin/orders/[orderCode]` (Tandai Lunas / Batalkan)**:
-   - Menggunakan `prisma.$transaction` + atomic conditional claim `tx.yipanelOrder.updateMany({ where: { orderCode, paymentStatus: "UNPAID" }, ... })`.
-   - Jika request duplikat datang bersamaan setelah klaim berhasil, `claimed.count === 0` dan status sudah sama (`PAID -> PAID`), maka endpoint mengembalikan `200 OK` (`idempotent: true`) tanpa menambah `+30 hari` dua kali.
-2. **`POST /api/orders/renew` (Perpanjangan Layanan)**:
-   - Di dalam `prisma.$transaction`, baris order induk dikunci dengan `SELECT id FROM yipanel_orders WHERE order_code = ${rootOrderCode} FOR UPDATE`.
-   - Request paralel otomatis antre dan mengembalikan invoice `RENEWAL` `UNPAID` yang sudah ada (`reused: true`, `200 OK`).
-3. **`POST /api/orders` (Order Baru)**:
-   - Di dalam `prisma.$transaction`, menggunakan session lock MariaDB per email (`SELECT GET_LOCK(..., 5)` / `RELEASE_LOCK(...)` di `finally`) serta pengecekan domain di dalam transaksi.
-   - Jika user melakukan double-click dengan `domainName` yang sama sementara invoice `UNPAID` masih aktif, endpoint mengembalikan invoice `UNPAID` tersebut (`reused: true`, `200 OK`).
-4. **`GET /api/notifications/unread` (Notifikasi Harian Otomatis)**:
-   - Tabel `user_notifications` memiliki constraint `@@unique([userEmail, orderCode, type, notifyDate])` dengan `notifyDate` format `YYYY-MM-DD` (WIB).
-   - Handler menangkap error Prisma `P2002` secara senyap bila 2 tab browser melakukan polling bersamaan.
+### B. Tabel Harga Real Paket
+
+| Paket (`packageSlug`) | 1 Bulan (0%) | 3 Bulan (-6%) | 6 Bulan (-13%) | 1 Tahun (-20%) | Efektif /bln (1 Thn) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Starter Mahasiswa** (`starter`) | `Rp 20.000` | `Rp 56.400` | `Rp 104.400` | `Rp 192.000` | `Rp 16.000 /bln` |
+| **Bisnis UMKM** (`umkm`) | `Rp 45.000` | `Rp 126.900` | `Rp 234.900` | `Rp 432.000` | `Rp 36.000 /bln` |
+| **Slot VPS (Tahap 3.0)** (`vps`) | `Rp 120.000` | `Rp 338.400` | `Rp 626.400` | `Rp 1.152.000` | `Rp 96.000 /bln` |
+
+### C. Siklus Layanan Opsi B (`src/lib/service-expiry.ts`) & Idempotency
+
+- **Order Baru (`NEW`)**: Batas bayar QRIS **10 menit** (`expiresAt`). Saat admin menandai `PAID`, `serviceExpiresAt` diisi otomatis `paidAt + durationDays` (`30 / 90 / 180 / 360` hari).
+- **Fase Layanan `PAID`**: `ACTIVE` (`> H-5`), `EXPIRING_SOON` (`H-5 s/d H-0`, toast harian `RENEWAL_REMINDER`), `GRACE_PERIOD` (`H+1 s/d H+5`, toast harian `EXPIRED_WARNING`), dan `SUSPENDED` (`> H+5`, tampil sebagai `PERLU SUSPEND` di `/admin/orders` sebagai penanda suspend manual di `yipanel.my.id`).
+- **Perpanjangan (`RENEWAL`)**: Jika dilunasi sebelum jatuh tempo, `serviceExpiresAt` ditambah dari jatuh tempo lama; jika saat masa tenggang/suspend, ditambah dari `paidAt`. Tarif perpanjangan mengikuti paket & durasi yang sama.
+- **Anti-Race-Condition**: `PATCH /api/admin/orders/[orderCode]` memakai klaim atomik `UNPAID -> PAID`; `POST /api/orders/renew` memakai `SELECT ... FOR UPDATE`; `POST /api/orders` memakai `GET_LOCK`/`RELEASE_LOCK`; `GET /api/notifications/unread` memakai unique key harian `(userEmail, orderCode, type, notifyDate)`.
 
 ---
 
-## 4. Panduan Setup Lokal Setelah `git pull` (Untuk Rekan Tim)
+## 5. Tipografi / Font yang Digunakan
+
+Seluruh font web dimuat melalui `next/font/google` di `src/app/layout.tsx` dengan `display: "swap"` sehingga Next.js otomatis melakukan **self-hosting** file `.woff2` saat build (tanpa request ke CDN eksternal saat runtime) lengkap dengan metric-matched fallback.
+
+| Nama Font | Peran di UI | Bobot & Style | CSS Variable & Utility | Sumber & Fallback | Lisensi |
+| --- | --- | --- | --- | --- | --- |
+| **Schibsted Grotesk** | Display, Headline, UI, Body, Label | Variable `400–900`, `normal`, subset `latin` | `--font-schibsted` -> `--font-sans`, `--font-display`, `--font-headline`, `--font-title`, `--font-body`, `--font-label` | `next/font/google` (self-hosted) -> `Schibsted Grotesk Fallback`, `ui-sans-serif`, `system-ui`, `sans-serif` | SIL Open Font License 1.1 |
+| **Chivo Mono** | Data teknis di `/order`, `/invoice`, `/pesanan-saya`, `/admin/*` (harga, kode unik, `orderCode`, domain, status) | Variable `100–900`, `normal`, subset `latin`, `preload: false` | `--font-chivo-mono` -> `--font-mono` | `next/font/google` (self-hosted) -> `Chivo Mono Fallback`, `ui-monospace`, `monospace` | SIL Open Font License 1.1 |
+
+- **Konfigurasi runtime**: `src/app/layout.tsx` & `src/app/globals.css`.
+- **Arsip file font lokal untuk desain (Figma/Canva/promo)**: Tersedia di `assets/fonts/` (`SchibstedGrotesk-Variable-Latin.woff2`, `ChivoMono-Variable-Latin.woff2`, serta tautan unduhan `.ttf` resmi di `assets/fonts/README.md`).
+
+---
+
+## 6. Daftar Halaman & Endpoint API Utama
+
+### Halaman Publik
+- `/` — Landing page utama (Hero, Tech Stack, Pricing Checkout-First, Fitur Utama, Detail Layanan, Cara Kerja, FAQ, Footer).
+- `/order` — Konfigurasi paket, 4 kartu radio durasi, cek ketersediaan subdomain, & Ringkasan Pesanan live (guest dapat meninjau & memilih durasi; submit order mewajibkan sesi Google).
+- `/login` & `/admin/login` — Halaman masuk terpadu (form admin + tombol Login Google).
+- `/kebijakan-privasi` & `/syarat-ketentuan` — Halaman legal (juga menerima redirect permanen dari `/privacy` dan `/terms`).
+
+### Halaman Terproteksi
+- `/pesanan-saya` — Riwayat layanan pelanggan, status masa aktif, & tombol perpanjangan (wajib sesi Google).
+- `/invoice/[orderCode]` — Halaman tagihan QRIS, zoom modal QRIS, polling status live, & cetak bukti pembayaran `react-pos-engine` (wajib pemilik order atau admin).
+- `/admin/orders` — Dashboard verifikasi pembayaran & daftar invoice admin (wajib cookie `yihosting_admin_session` via `src/proxy.ts`).
+
+### Endpoint API Utama
+- `POST /api/orders` — Buat order baru (`NEW`, wajib sesi Google, harga dihitung ulang di server via `getPackagePricingBreakdown()`).
+- `POST /api/orders/renew` — Buat/reuse invoice perpanjangan (`RENEWAL`, wajib sesi Google).
+- `GET /api/orders/[orderCode]/status` & `POST /api/orders/[orderCode]/cancel` — Cek status invoice & batal mandiri pelanggan.
+- `GET /api/domains/check` — Cek ketersediaan subdomain `*.yipanel.my.id`.
+- `GET /api/notifications/unread` & `PATCH /api/notifications/[id]/read` — Notifikasi pengingat perpanjangan harian otomatis.
+- `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/orders`, `PATCH /api/admin/orders/[orderCode]` — Autentikasi & manajemen status order admin.
+- `GET/POST /api/auth/[...nextauth]` — Handler NextAuth v4 Google OAuth.
+
+---
+
+## 7. Panduan Instalasi & Pengembangan Lokal
 
 Prasyarat: **Node.js 20+**, **npm 10+**, dan **MariaDB 10.6+ / MySQL 8+**.
 
@@ -133,72 +143,53 @@ Prasyarat: **Node.js 20+**, **npm 10+**, dan **MariaDB 10.6+ / MySQL 8+**.
    ```bash
    npm install
    ```
-2. **Buat file `.env` lokal dari template**:
+2. **Salin template environment variable**:
    ```bash
    cp .env.example .env
    ```
-   Isi nilai `.env` untuk lingkungan lokal (lihat bagian 5).
-3. **Pastikan MariaDB/MySQL aktif & database `yipanel_billing` tersedia**:
+   Lengkapi nilai variabel berikut di `.env` (jangan pernah commit `.env`):
+
+   | Nama Variabel | Fungsi |
+   | --- | --- |
+   | `DATABASE_URL` | Connection string MariaDB/MySQL ke database `yipanel_billing` |
+   | `NEXTAUTH_URL` | Base URL aplikasi (`http://localhost:3000` lokal / `https://landing.yipanel.my.id` produksi) |
+   | `NEXTAUTH_SECRET` | Secret enkripsi JWT NextAuth v4 (string acak min. 32 karakter) |
+   | `GOOGLE_CLIENT_ID` | Client ID Google OAuth 2.0 |
+   | `GOOGLE_CLIENT_SECRET` | Client Secret Google OAuth 2.0 |
+   | `ADMIN_EMAIL` | Email login admin (`/api/admin/login`) |
+   | `ADMIN_SECRET` | Password admin sekaligus kunci penanda tangan cookie HMAC-SHA256 |
+   | `ADMIN_WHATSAPP` | Nomor WhatsApp tujuan konfirmasi pembayaran (format `628...`) |
+   | `RESERVED_SUBDOMAINS` | Daftar subdomain terlarang tambahan (dipisah koma, mis. `landing,demo,ujian`) |
+
+3. **Siapkan database & sinkronkan Prisma**:
    ```sql
    CREATE DATABASE IF NOT EXISTS yipanel_billing;
    ```
-4. **Sinkronkan Prisma Client & skema database**:
    ```bash
    npx prisma generate && npx prisma db push
    ```
-5. **Jalankan server development**:
+4. **Jalankan server development**:
    ```bash
    npm run dev
    ```
    Buka [http://localhost:3000](http://localhost:3000).
 
----
-
-## 5. Referensi Eksak 9 Variabel `.env` & Konfigurasi Google OAuth
-
-### A. Daftar 9 Variabel Environment Aktual
-
-| Variabel | Fungsi di Kode | Nilai Lokal (`localhost`) | Nilai Produksi (`landing.yipanel.my.id`) |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | Koneksi MariaDB/MySQL (`prisma/schema.prisma`) | `mysql://user:pass@localhost:3306/yipanel_billing` | `mysql://USER_DB:PASS_DB@HOST_DB:3306/yipanel_billing` |
-| `NEXTAUTH_URL` | Base URL callback NextAuth v4 (`src/lib/auth.ts`) | `http://localhost:3000` | `https://landing.yipanel.my.id` (wajib HTTPS) |
-| `NEXTAUTH_SECRET` | Secret enkripsi JWT NextAuth v4 | `<string_acak_min_32_karakter>` | `<string_acak_min_32_karakter_produksi>` |
-| `GOOGLE_CLIENT_ID` | Client ID Google OAuth | `<client_id_lokal>.apps.googleusercontent.com` | `<client_id_produksi>.apps.googleusercontent.com` |
-| `GOOGLE_CLIENT_SECRET` | Client Secret Google OAuth | `<client_secret_lokal>` | `<client_secret_produksi>` |
-| `ADMIN_EMAIL` | Email login admin (`/api/admin/login`) | `admin@yihosting.my.id` | `admin@yihosting.my.id` |
-| `ADMIN_SECRET` | Password admin & kunci HMAC cookie | `<password_admin_lokal>` | `<password_admin_acak_yang_kuat>` |
-| `ADMIN_WHATSAPP` | Nomor WA tujuan konfirmasi & follow-up | `6281234567890` | `628XXXXXXXXXX` |
-| `RESERVED_SUBDOMAINS` | Subdomain terlarang tambahan (dipisah koma) | `landing,demo,ujian` | `landing,demo,ujian` |
-
-### B. Pengaturan Google Cloud Console (OAuth 2.0 Client)
-
-- **Authorized JavaScript origins**:
-  - Lokal: `http://localhost:3000`
-  - Produksi: `https://landing.yipanel.my.id`
-- **Authorized redirect URIs**:
-  - Lokal: `http://localhost:3000/api/auth/callback/google`
-  - Produksi: `https://landing.yipanel.my.id/api/auth/callback/google`
-- **OAuth Consent Screen (Privacy Policy & Terms of Service)**:
-  - Dapat diarahkan ke `https://landing.yipanel.my.id/kebijakan-privasi` dan `https://landing.yipanel.my.id/syarat-ketentuan` (atau `/privacy` dan `/terms`, karena `next.config.ts` sudah menyediakan permanent redirect ke kedua halaman tersebut).
+### Konfigurasi Google Cloud Console & Reverse Proxy Produksi
+- **Authorized JavaScript origins**: `http://localhost:3000` (lokal), `https://landing.yipanel.my.id` (produksi).
+- **Authorized redirect URIs**: `http://localhost:3000/api/auth/callback/google` (lokal), `https://landing.yipanel.my.id/api/auth/callback/google` (produksi).
+- **Produksi**: Pastikan HTTPS aktif dan reverse proxy (Cloudflare Tunnel / Nginx) meneruskan header `X-Forwarded-Proto: https` dan `X-Forwarded-Host: landing.yipanel.my.id`.
 
 ---
 
-## 6. Checklist Deployment Produksi (`https://landing.yipanel.my.id`)
+## 8. Quality Gate & Checklist Verifikasi
 
-1. **HTTPS Wajib Aktif**:
-   - Cookie `yihosting_admin_session` menggunakan `secure: process.env.NODE_ENV === "production"` (`src/lib/admin-auth.ts`), sehingga login admin hanya tersimpan melalui HTTPS.
-2. **Header Reverse Proxy (Cloudflare Tunnel / Nginx)**:
-   - Pastikan proxy meneruskan header `X-Forwarded-Proto: https` dan `X-Forwarded-Host: landing.yipanel.my.id` agar NextAuth v4 membangun URL redirect dengan benar.
-3. **Sinkronisasi Database & Build Produksi di Server**:
-   ```bash
-   git pull
-   npm ci
-   npx prisma generate
-   npx prisma db push
-   npm run build
-   npm run start
-   ```
-4. **Verifikasi Lokal Sebelum `git push`**:
-   ```bash
-   npx tsc --noEmit && npm run lint && npm run build
-   ```
+Jalankan perintah berikut sebelum `git push` atau deploy produksi:
+
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+```
+
+### Checklist Uji Manual Pasca-Deploy (`https://landing.yipanel.my.id`)
+- [ ] Uji alur Login Google live dari `/order?paket=umkm&siklus=semiannual` -> klik **"Masuk dengan Google untuk Lanjut"** -> pastikan setelah callback kembali ke `/order` paket `umkm` dan durasi `6 Bulan` tetap terpilih.
+- [ ] Buat 1 pesanan uji, pastikan nominal tagihan QRIS = `harga paket + kode unik (1–499)` dan gambar `/images/qris-yihosting.png` tampil tajam.
+- [ ] Login admin di `/login`, verifikasi tombol **Tandai Lunas** menambah `serviceExpiresAt` sesuai durasi (`30 / 90 / 180 / 360` hari), lalu cek cetak **Bukti Pembayaran** di `/invoice/[orderCode]`.

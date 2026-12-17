@@ -6,13 +6,13 @@ import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
-  display: "optional",
+  display: "swap",
   variable: "--font-schibsted",
 });
 
 const chivoMono = Chivo_Mono({
   subsets: ["latin"],
-  display: "optional",
+  display: "swap",
   preload: false,
   variable: "--font-chivo-mono",
 });
