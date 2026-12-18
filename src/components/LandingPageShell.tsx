@@ -1,16 +1,15 @@
 import dynamic from "next/dynamic";
-import { DetailedFeatures } from "./DetailedFeatures";
+import { BentoFeatures } from "./BentoFeatures";
+import { ComparisonSection } from "./ComparisonSection";
 import { FaqSection } from "./FaqSection";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { Navbar } from "./Navbar";
 import { TechStackStrip } from "./TechStackStrip";
+import { TrustAndProofSection } from "./TrustAndProofSection";
 
 const PricingSection = dynamic(() =>
   import("./PricingSection").then((m) => m.PricingSection)
-);
-const BentoFeatures = dynamic(() =>
-  import("./BentoFeatures").then((m) => m.BentoFeatures)
 );
 const HowItWorks = dynamic(() =>
   import("./HowItWorks").then((m) => m.HowItWorks)
@@ -40,9 +39,11 @@ export function LandingPageShell() {
         <SectionBridge />
         <BentoFeatures />
         <SectionBridge />
-        <DetailedFeatures />
+        <ComparisonSection />
         <SectionBridge />
         <HowItWorks />
+        <SectionBridge />
+        <TrustAndProofSection />
         <SectionBridge />
         <FaqSection />
         <SectionBridge />

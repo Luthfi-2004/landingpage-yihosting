@@ -66,15 +66,16 @@ export function HowItWorks() {
           <p className="font-label text-label-md text-[#A1A1AA]">
             Cara Kerja
           </p>
-          <h2
-            id="how-it-works-heading"
-            className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
-          >
-            Dari Pilih Paket Hingga Website Online
-          </h2>
-          <p className="font-body text-body-md text-[#A1A1AA]">
-            Enam langkah sederhana untuk mulai menggunakan akun web hosting YiHosting. Klik langkah mana saja untuk meninjau alurnya.
-          </p>
+            <h2
+              id="how-it-works-heading"
+              className="font-headline tracking-tight text-headline-lg-mobile md:text-headline-lg text-liquid-chrome pb-0.5"
+            >
+              Dari Pilih Paket ke Online Tanpa Ribet
+            </h2>
+            <p className="font-body text-body-md text-[#A1A1AA]">
+              Enam langkah jelas dari memilih paket, bayar QRIS harga asli,
+              hingga verifikasi aktivasi akun Yipanel oleh admin.
+            </p>
         </div>
 
         <div>

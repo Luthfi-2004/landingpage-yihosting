@@ -3,18 +3,17 @@ export interface NavLinkItem {
   href: string;
 }
 
-export interface AudienceSegment {
+export interface ComparisonRow {
   id: string;
-  title: string;
-  message: string;
-  needs: string[];
+  aspect: string;
+  yihosting: string;
+  conventional: string;
 }
 
-export interface DetailedFeatureItem {
+export interface TrustGuarantee {
   id: string;
   title: string;
-  summary: string;
-  details: string[];
+  description: string;
 }
 
 export interface HowItWorksStep {
@@ -38,221 +37,162 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export const AUDIENCE_SEGMENTS: AudienceSegment[] = [
+export const COMPARISON_ROWS: ComparisonRow[] = [
   {
-    id: "mahasiswa",
-    title: "Mahasiswa & Pelajar IT",
-    message:
-      "Online-kan tugas, portofolio, dan proyek kuliahmu dengan hosting terjangkau.",
-    needs: [
-      "Meng-online-kan tugas kuliah & proyek akhir",
-      "Menampilkan portofolio dan website personal",
-      "Belajar proses deployment website lewat browser",
-    ],
+    id: "panel-overhead",
+    aspect: "Beban Panel & Performa",
+    yihosting:
+      "Yipanel ringan dengan overhead RAM minim—resource fokus ke aplikasi dan database Anda.",
+    conventional:
+      "Panel tradisional berat yang memakan porsi RAM sebelum website sempat menerima trafik.",
   },
   {
-    id: "developer",
-    title: "Developer & Freelancer",
-    message:
-      "Tempatkan proyek website-mu dalam layanan hosting yang mudah dikelola.",
-    needs: [
-      "Menjalankan aplikasi PHP dan WordPress yang kompatibel",
-      "Mengelola proyek website dan database MySQL/MariaDB",
-      "Mengelola website klien tanpa repot administrasi server",
-    ],
+    id: "pricing-transparency",
+    aspect: "Harga & Perpanjangan",
+    yihosting:
+      "Harga real transparan, biaya setup Rp 0, tanpa biaya lisensi panel atau lonjakan harga mendadak.",
+    conventional:
+      "Promo tahun pertama murah, tetapi tarif perpanjangan sering naik 2–3x lipat.",
   },
   {
-    id: "bisnis",
-    title: "Pemilik Bisnis & UMKM",
-    message:
-      "Bangun kehadiran digital bisnis dengan website dan email profesional.",
-    needs: [
-      "Website company profile dan website bisnis",
-      "Website berbasis WordPress yang rapi",
-      "Email hosting menggunakan domain bisnis sendiri",
-    ],
+    id: "domain-flexibility",
+    aspect: "Domain untuk Mulai",
+    yihosting:
+      "Gratis subdomain siap pakai (*.yipanel.my.id) langsung aktif, atau hubungkan domain sendiri.",
+    conventional:
+      "Wajib membeli domain berbayar terlebih dahulu sebelum proyek bisa diakses publik.",
+  },
+  {
+    id: "developer-workflow",
+    aspect: "Alur Deploy & Kontrol",
+    yihosting:
+      "File Manager + Web Terminal, FTP Chroot (UMKM), hingga Root Linux & Docker (Slot VPS).",
+    conventional:
+      "Antarmuka penuh menu usang dan akses developer dibatasi di paket-paket awal.",
+  },
+  {
+    id: "payment-support",
+    aspect: "Pembayaran & Bantuan",
+    yihosting:
+      "Bayar QRIS sesuai nominal asli paket, aktivasi terverifikasi admin, dan bantuan deploy langsung via WhatsApp.",
+    conventional:
+      "Proses tiket support antre panjang dengan jawaban template generik.",
   },
 ];
 
-export const DETAILED_FEATURES: DetailedFeatureItem[] = [
+export const TRUST_GUARANTEES: TrustGuarantee[] = [
   {
-    id: "file-management",
-    title: "Pengelolaan File via Browser",
-    summary:
-      "Unggah, atur struktur direktori, dan perbarui file website langsung dari antarmuka browser tanpa perlu akses terminal.",
-    details: [
-      "Model hosting berbasis akun siap pakai",
-      "Tidak memerlukan konfigurasi atau administrasi server mandiri",
-      "Dirancang untuk alur kerja praktis tanpa akses SSH",
-    ],
+    id: "explicit-resources",
+    title: "Resource Jelas, Tanpa Klaim Unlimited Semu",
+    description:
+      "Setiap paket mencantumkan kapasitas SSD/ZFS, jumlah database MariaDB, dan batas domain secara eksplisit sejak awal.",
   },
   {
-    id: "database",
-    title: "Database MySQL & MariaDB",
-    summary:
-      "Dukungan database relasional untuk menyimpan data aplikasi dinamis, CMS, maupun proyek kuliah dan klien.",
-    details: [
-      "Kompatibel dengan MySQL dan MariaDB",
-      "Mendukung struktur tabel untuk aplikasi PHP dan WordPress",
-      "Pengelolaan database terintegrasi dalam akun hosting",
-    ],
+    id: "deploy-assistance",
+    title: "Bantuan Deploy & DNS Sampai Online",
+    description:
+      "Bingung mengarahkan A Record domain atau upload proyek pertama? Tim YiHosting bantu langsung lewat WhatsApp setelah aktivasi.",
   },
   {
-    id: "app-compatibility",
-    title: "Kompatibilitas Aplikasi Web",
-    summary:
-      "Mendukung PHP dan WordPress, serta aplikasi Laravel yang memenuhi persyaratan runtime lingkungan hosting.",
-    details: [
-      "PHP didukung untuk berbagai proyek website standar",
-      "WordPress siap digunakan untuk portofolio maupun bisnis",
-      "Laravel didukung dengan verifikasi versi PHP, Composer, Artisan, dan document root",
-    ],
+    id: "zero-hidden-fees",
+    title: "Harga Real Tanpa Biaya Tersembunyi",
+    description:
+      "Biaya setup Rp 0, tanpa biaya lisensi control panel tambahan, dan tagihan QRIS mengikuti harga asli paket yang Anda pilih.",
   },
   {
-    id: "ssl",
-    title: "SSL Gratis & Otomatis",
-    summary:
-      "Setiap website yang terhubung mendapatkan sertifikat SSL otomatis untuk koneksi HTTPS yang aman.",
-    details: [
-      "Aktivasi SSL otomatis tanpa biaya tambahan",
-      "Membantu melindungi pertukaran data pengunjung",
-      "Meningkatkan kepercayaan pengunjung di browser modern",
-    ],
-  },
-  {
-    id: "backup",
-    title: "Backup Otomatis Mingguan",
-    summary:
-      "Data website dicadangkan secara berkala setiap minggu sesuai ketentuan layanan YiHosting.",
-    details: [
-      "Proses pencadangan berjalan otomatis secara mingguan",
-      "Membantu mitigasi risiko kehilangan data proyek",
-      "Ketentuan retensi dan pemulihan mengikuti kebijakan layanan",
-    ],
-  },
-  {
-    id: "email-hosting",
-    title: "Email Hosting dalam Paket",
-    summary:
-      "Gunakan alamat email berbasis domain sendiri yang sudah termasuk dalam paket hosting Anda.",
-    details: [
-      "Sudah termasuk pada paket Mahasiswa, Developer, dan Pro",
-      "Mendukung komunikasi profesional dengan domain bisnis",
-      "Detail kapasitas akun mengikuti ketentuan masing-masing paket",
-    ],
+    id: "manual-verification",
+    title: "Aktivasi Terverifikasi untuk Keamanan Server",
+    description:
+      "Setiap akun diaktifkan dan diverifikasi manual oleh admin agar isolasi tenant serta stabilitas node Yipanel tetap terjaga.",
   },
 ];
 
 export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
   {
     step: "01",
-    title: "Pilih Paket Hosting",
+    title: "Pilih Paket & Durasi",
     description:
-      "Tentukan paket Mahasiswa, Developer, atau Pro sesuai kebutuhan website Anda.",
+      "Tentukan paket Starter Mahasiswa, Bisnis UMKM, atau Slot VPS dengan pilihan durasi 1, 3, 6, atau 12 bulan (hemat hingga 20%).",
   },
   {
     step: "02",
-    title: "Lakukan Pemesanan",
+    title: "Tentukan Alamat Domain",
     description:
-      "Lengkapi informasi pemesanan serta kebutuhan domain yang ingin dihubungkan.",
+      "Gunakan subdomain gratis *.yipanel.my.id dengan cek ketersediaan instan, atau masukkan domain yang sudah Anda miliki.",
   },
   {
     step: "03",
-    title: "Selesaikan Pembayaran",
+    title: "Bayar QRIS Harga Asli",
     description:
-      "Lakukan pembayaran sesuai instruksi tagihan setelah sistem checkout aktif.",
+      "Scan kode QRIS pada halaman tagihan dan bayar sesuai nominal asli paket sebelum batas waktu 10 menit berakhir.",
   },
   {
     step: "04",
-    title: "Akun Hosting Diaktifkan",
+    title: "Verifikasi & Aktivasi Admin",
     description:
-      "Setelah pembayaran terverifikasi, akun hosting Anda akan segera diaktifkan.",
+      "Konfirmasi pembayaran via WhatsApp. Admin memverifikasi transaksi dan mengaktifkan akun Yipanel Anda secara manual.",
   },
   {
     step: "05",
-    title: "Kelola & Unggah Website",
+    title: "Upload Proyek & Database",
     description:
-      "Masuk melalui browser untuk mengunggah file, mengatur database, dan email.",
+      "Login ke Yipanel lewat browser untuk unggah file website, impor database MariaDB, atau jalankan perintah lewat Web Terminal.",
   },
   {
     step: "06",
-    title: "Website Online",
+    title: "HTTPS Aktif & Website Online",
     description:
-      "SSL aktif otomatis dan website Anda siap diakses pengunjung melalui internet.",
+      "Sertifikat SSL otomatis mengamankan domain Anda sehingga proyek langsung siap diakses penguji, klien, atau pelanggan.",
   },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "apa-itu-yihosting",
-    question: "Apa itu YiHosting?",
+    question: "Apa itu YiHosting dan panel Yipanel?",
     answer:
-      "YiHosting adalah layanan Web Hosting berbasis akun yang mudah dikelola melalui browser untuk mahasiswa, developer, freelancer, dan pemilik bisnis. Seluruh infrastruktur hosting dikelola oleh tim YiHosting sehingga Anda dapat fokus membangun website.",
+      "YiHosting adalah layanan web hosting dan container VPS yang ditenagai control panel Yipanel. Panel ini dirancang ringan dan langsung dapat diakses dari browser sehingga mahasiswa, developer, dan UMKM bisa fokus mengembangkan aplikasi tanpa repot administrasi server.",
   },
   {
-    id: "siapa-yang-cocok",
-    question: "Siapa yang cocok menggunakan YiHosting?",
+    id: "perlu-beli-domain",
+    question: "Apakah saya wajib membeli domain dulu untuk mulai?",
     answer:
-      "YiHosting dirancang untuk mahasiswa dan pelajar IT (tugas kuliah, portofolio, proyek akhir), developer dan freelancer (proyek website PHP dan website klien), serta pemilik bisnis dan UMKM (company profile, website WordPress, dan email bisnis).",
+      "Tidak wajib. Anda bisa langsung memakai subdomain gratis siap pakai (*.yipanel.my.id) saat memesan. Jika sudah memiliki domain sendiri (.com, .id, dll.), Anda cukup mengarahkan A Record DNS ke IP server Yipanel setelah akun aktif.",
   },
   {
-    id: "dukungan-wordpress",
-    question: "Apakah YiHosting mendukung WordPress?",
+    id: "dukungan-laravel-wordpress",
+    question: "Apakah mendukung Laravel, PHP, WordPress, dan Docker?",
     answer:
-      "Ya, WordPress didukung di YiHosting lengkap dengan database MySQL/MariaDB serta SSL gratis otomatis untuk koneksi HTTPS.",
+      "Paket Starter Mahasiswa dan Bisnis UMKM mendukung PHP, WordPress, MariaDB, serta proyek Laravel yang sesuai runtime hosting. Jika proyek Anda membutuhkan akses Root Linux, custom port, atau Docker, pilih paket Slot VPS (Tahap 3.0).",
   },
   {
-    id: "dukungan-laravel",
-    question: "Apakah YiHosting mendukung Laravel?",
+    id: "akses-terminal-root",
+    question: "Apakah tersedia Web Terminal atau akses Root Linux?",
     answer:
-      "Laravel didukung selama aplikasi memenuhi persyaratan runtime lingkungan hosting. Pastikan kebutuhan versi PHP, Composer, Artisan, document root, dan dependensi proyek Anda telah diverifikasi kesesuaiannya sebelum deployment.",
-  },
-  {
-    id: "database",
-    question: "Apakah saya mendapatkan database?",
-    answer:
-      "Ya, paket hosting YiHosting mendukung database MySQL dan MariaDB. Detail batas jumlah dan kapasitas database untuk masing-masing paket akan dikonfirmasi secara resmi sebelum pembayaran.",
-  },
-  {
-    id: "ssl-gratis",
-    question: "Apakah SSL gratis?",
-    answer:
-      "Ya, SSL gratis dan diaktifkan secara otomatis untuk membantu mengamankan koneksi HTTPS pada website Anda.",
-  },
-  {
-    id: "email-hosting",
-    question: "Apakah tersedia email hosting?",
-    answer:
-      "Ya, layanan email hosting sudah termasuk dalam paket agar Anda dapat menggunakan alamat email dengan domain sendiri.",
-  },
-  {
-    id: "backup",
-    question: "Apakah ada fitur backup?",
-    answer:
-      "Ya, YiHosting menyediakan backup otomatis mingguan sesuai ketentuan layanan. Kami tetap menyarankan Anda menyimpan salinan cadangan mandiri sebelum melakukan perubahan besar.",
-  },
-  {
-    id: "akses-ssh",
-    question: "Apakah pelanggan mendapatkan akses SSH?",
-    answer:
-      "Tidak. YiHosting adalah layanan Web Hosting berbasis akun di mana pengelolaan file dan website dilakukan melalui antarmuka browser (File Manager). Akses SSH atau terminal server tidak tersedia untuk pelanggan.",
-  },
-  {
-    id: "hubungkan-domain",
-    question: "Bagaimana cara menghubungkan domain?",
-    answer:
-      "Anda dapat menggunakan domain yang sudah dimiliki dengan mengarahkan pengaturan DNS ke akun hosting setelah aktivasi. Panduan konfigurasi domain diberikan bersamaan dengan informasi akses akun hosting Anda.",
+      "Ya. Paket Starter Mahasiswa sudah dilengkapi Web Terminal dari browser, Bisnis UMKM menyediakan 3 akun FTP Chroot, dan Slot VPS (Tahap 3.0) memberikan akses penuh Root Linux di dalam container LXD terisolasi.",
   },
   {
     id: "proses-aktivasi",
-    question: "Bagaimana proses aktivasi hosting?",
+    question: "Berapa lama proses aktivasi setelah bayar QRIS?",
     answer:
-      "Setelah Anda memilih paket, mengisi data pemesanan, dan menyelesaikan pembayaran yang terverifikasi, akun hosting akan diaktifkan dan informasi akses akan dikirimkan ke kontak yang Anda daftarkan.",
+      "Pembayaran menggunakan QRIS sesuai harga asli paket (biaya setup Rp 0). Setelah Anda mengirim konfirmasi via WhatsApp dari halaman tagihan, admin akan memverifikasi dan mengaktifkan akun Yipanel Anda secara manual, lalu mengirimkan detail aksesnya.",
   },
   {
-    id: "hubungi-support",
-    question: "Bagaimana cara menghubungi support?",
+    id: "ssl-dan-backup",
+    question: "Apakah SSL dan backup sudah termasuk?",
     answer:
-      "Kanal kontak support resmi YiHosting sedang dalam tahap finalisasi untuk perilisan penuh. Anda dapat meninggalkan catatan kebutuhan melalui formulir pratinjau pemesanan agar tercatat saat layanan checkout resmi dibuka.",
+      "Ya. Setiap domain dan subdomain mendapatkan sertifikat SSL otomatis untuk koneksi HTTPS yang aman serta backup otomatis mingguan. Kami tetap menyarankan menyimpan salinan mandiri sebelum pembaruan besar.",
+  },
+  {
+    id: "durasi-dan-perpanjangan",
+    question: "Bagaimana aturan diskon durasi dan perpanjangan layanan?",
+    answer:
+      "Tersedia pilihan durasi 1 bulan (normal), 3 bulan (diskon 6%), 6 bulan (diskon 13%), dan 1 tahun (diskon 20%). Tarif perpanjangan mengikuti harga paket dan durasi yang sama, dan pengingat perpanjangan akan muncul otomatis di dashboard akun mulai H-5 sebelum jatuh tempo.",
+  },
+  {
+    id: "bantuan-deploy",
+    question: "Bagaimana jika saya kesulitan saat upload atau pointing DNS?",
+    answer:
+      "Anda bisa langsung menghubungi admin YiHosting melalui tombol WhatsApp yang tersedia di halaman tagihan maupun dashboard akun. Kami siap membantu panduan upload file, impor MariaDB, hingga konfigurasi DNS domain Anda sampai online.",
   },
 ];
