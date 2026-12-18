@@ -1,14 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { createColumnHelper } from "@tanstack/react-table";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
-  ExternalLink,
   MessageCircle,
   OctagonAlert,
   XCircle,
@@ -404,35 +402,14 @@ export function createOrderColumns({
                   <span>Kirim WA</span>
                 </a>
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                asChild
-                className="h-8 border-[#52525B] bg-[#18181B] text-[#D4D4D8] hover:bg-[#242428] hover:text-white text-xs"
-              >
-                <Link href={`/invoice/${order.orderCode}`} target="_blank">
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                  <span>Invoice</span>
-                </Link>
-              </Button>
             </div>
           );
         }
 
         return (
-          <div className="inline-flex items-center justify-end whitespace-nowrap">
-            <Button
-              size="sm"
-              variant="outline"
-              asChild
-              className="h-8 border-[#52525B] bg-[#18181B] text-[#D4D4D8] hover:bg-[#242428] hover:text-white text-xs"
-            >
-              <Link href={`/invoice/${order.orderCode}`} target="_blank">
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-                <span>Invoice</span>
-              </Link>
-            </Button>
-          </div>
+          <span className="text-xs text-[#71717A]" aria-label="Tidak ada aksi">
+            -
+          </span>
         );
       },
     }),

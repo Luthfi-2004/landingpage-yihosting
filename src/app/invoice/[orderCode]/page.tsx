@@ -91,9 +91,6 @@ export default async function InvoicePage({ params }: InvoicePageProps) {
                   orderCode={invoice.orderCode}
                   paymentStatus={invoice.paymentStatus}
                   totalAmount={invoice.totalAmount}
-                  uniqueCode={invoice.uniqueCode}
-                  leadingAmount={invoice.leadingAmount}
-                  uniqueDigits={invoice.uniqueDigits}
                   expiresAtIso={invoice.expiresAtIso}
                   paidAtFormatted={invoice.paidAtFormatted}
                   waConfirmUrl={invoice.waConfirmUrl}

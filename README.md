@@ -1,6 +1,6 @@
 # YiHosting Landing Page & Billing System
 
-Repositori resmi **YiHosting** (`https://landing.yipanel.my.id`) untuk landing page, sistem pemesanan hosting (**Checkout-First**), tagihan QRIS (kode unik otomatis `1–499`, batas bayar 10 menit), perpanjangan layanan, serta dashboard verifikasi admin untuk panel server **Yipanel**.
+Repositori resmi **YiHosting** (`https://landing.yipanel.my.id`) untuk landing page, sistem pemesanan hosting (**Checkout-First**), tagihan QRIS (harga asli tanpa kode unik, batas bayar 10 menit), perpanjangan layanan, serta dashboard verifikasi admin untuk panel server **Yipanel**.
 
 ---
 
@@ -30,7 +30,7 @@ Sebelum memodifikasi kode di repositori ini, patuhi aturan teknis berikut:
 
 - **Alur Pricing Pola #3 (Checkout-First)**: Landing page menampilkan 1 harga jangkar efektif per bulan paling hemat (tarif 1 Tahun / Diskon 20%) beserta keterangan transparan (*"setara/bln"*, total bayar tahunan, dan ketersediaan durasi 1, 3, 6 & 12 bulan). Pemilihan durasi lengkap dilakukan di `/order`.
 - **4 Pilihan Durasi di `/order` (Kartu Radio Vertikal)**: `1 Bulan (0%)`, `3 Bulan (-6%)`, `6 Bulan (-13%)`, dan `1 Tahun (-20%, Paling Hemat, pre-selected)`. Seluruh area kartu dapat diklik dan langsung menyinkronkan **Ringkasan Pesanan** secara real-time.
-- **Transparansi Biaya & QRIS**: `Biaya Setup` gratis (`Rp 0`) dan kode unik QRIS acak (`1–499`) ditambahkan otomatis saat tagihan dibuat (dengan keterangan eksplisit *"Belum termasuk kode unik QRIS (1–499)"* pada kartu durasi & Ringkasan Pesanan).
+- **Transparansi Biaya & QRIS**: `Biaya Setup` gratis (`Rp 0`) dan tagihan QRIS menggunakan **harga asli paket** tanpa tambahan kode unik.
 - **Retensi Parameter `paket` & `siklus` saat Login Google**: Perubahan paket atau durasi di `/order` langsung disinkronkan ke URL query (`?paket=<slug>&siklus=<cycle>`), tetap bertahan saat halaman di-refresh maupun setelah alur redirect Google OAuth (`/login?callbackUrl=...`), dan jatuh dengan aman ke default (`starter`, `yearly`) jika parameter kosong/tidak valid.
 - **UX Ringan & Mobile-First (`360px` & `390px`)**: Navbar langsung tampil dalam kapsul frosted-glass terpusat sejak `y = 0`, render awal instan tanpa transisi gelap-ke-terang (`intro={false}`), serta responsif penuh tanpa horizontal overflow di mobile maupun desktop.
 - **Cek Subdomain Real-Time & Bukti Pembayaran**: Validasi subdomain `*.yipanel.my.id` berlapis (regex, blacklist + `RESERVED_SUBDOMAINS`, MariaDB, dan DNS lookup), polling status invoice otomatis, serta cetak bukti pembayaran resmi berbasis `react-pos-engine`.
@@ -104,7 +104,7 @@ Seluruh font web dimuat melalui `next/font/google` di `src/app/layout.tsx` denga
 | Nama Font | Peran di UI | Bobot & Style | CSS Variable & Utility | Sumber & Fallback | Lisensi |
 | --- | --- | --- | --- | --- | --- |
 | **Schibsted Grotesk** | Display, Headline, UI, Body, Label | Variable `400–900`, `normal`, subset `latin` | `--font-schibsted` -> `--font-sans`, `--font-display`, `--font-headline`, `--font-title`, `--font-body`, `--font-label` | `next/font/google` (self-hosted) -> `Schibsted Grotesk Fallback`, `ui-sans-serif`, `system-ui`, `sans-serif` | SIL Open Font License 1.1 |
-| **Chivo Mono** | Data teknis di `/order`, `/invoice`, `/pesanan-saya`, `/admin/*` (harga, kode unik, `orderCode`, domain, status) | Variable `100–900`, `normal`, subset `latin`, `preload: false` | `--font-chivo-mono` -> `--font-mono` | `next/font/google` (self-hosted) -> `Chivo Mono Fallback`, `ui-monospace`, `monospace` | SIL Open Font License 1.1 |
+| **Chivo Mono** | Data teknis di `/order`, `/invoice`, `/pesanan-saya`, `/admin/*` (harga, `orderCode`, domain, status) | Variable `100–900`, `normal`, subset `latin`, `preload: false` | `--font-chivo-mono` -> `--font-mono` | `next/font/google` (self-hosted) -> `Chivo Mono Fallback`, `ui-monospace`, `monospace` | SIL Open Font License 1.1 |
 
 - **Konfigurasi runtime**: `src/app/layout.tsx` & `src/app/globals.css`.
 - **Arsip file font lokal untuk desain (Figma/Canva/promo)**: Tersedia di `assets/fonts/` (`SchibstedGrotesk-Variable-Latin.woff2`, `ChivoMono-Variable-Latin.woff2`, serta tautan unduhan `.ttf` resmi di `assets/fonts/README.md`).
@@ -191,5 +191,5 @@ npx tsc --noEmit && npm run lint && npm run build
 
 ### Checklist Uji Manual Pasca-Deploy (`https://landing.yipanel.my.id`)
 - [ ] Uji alur Login Google live dari `/order?paket=umkm&siklus=semiannual` -> klik **"Masuk dengan Google untuk Lanjut"** -> pastikan setelah callback kembali ke `/order` paket `umkm` dan durasi `6 Bulan` tetap terpilih.
-- [ ] Buat 1 pesanan uji, pastikan nominal tagihan QRIS = `harga paket + kode unik (1–499)` dan gambar `/images/qris-yihosting.png` tampil tajam.
+- [ ] Buat 1 pesanan uji, pastikan nominal tagihan QRIS = **harga asli paket** (tanpa tambahan kode unik) dan gambar `/images/qris-yihosting.png` tampil tajam.
 - [ ] Login admin di `/login`, verifikasi tombol **Tandai Lunas** menambah `serviceExpiresAt` sesuai durasi (`30 / 90 / 180 / 360` hari), lalu cek cetak **Bukti Pembayaran** di `/invoice/[orderCode]`.

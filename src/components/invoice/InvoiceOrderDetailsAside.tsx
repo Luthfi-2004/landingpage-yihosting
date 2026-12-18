@@ -58,15 +58,10 @@ export function InvoiceOrderDetailsAside({
           valueClassName="font-sans font-medium text-white text-right"
         />
         <DetailRow
-          label="Harga Dasar"
+          label="Harga Paket"
           value={formatRupiah(invoice.basePrice)}
           valueClassName="font-mono tabular-nums text-[#E4E4E7] text-right"
           bordered
-        />
-        <DetailRow
-          label="Kode Unik QRIS"
-          value={`+Rp ${invoice.uniqueCode}`}
-          valueClassName="font-mono tabular-nums text-[#FDE68A] text-right"
         />
         <DetailRow
           label="Total Tagihan"
@@ -91,7 +86,6 @@ export function InvoiceOrderDetailsAside({
             billingCycle: invoice.billingCycle,
             domainName: invoice.domainName,
             basePrice: invoice.basePrice,
-            uniqueCode: invoice.uniqueCode,
             totalAmount: invoice.totalAmount,
             customerName: invoice.customerName,
             customerEmail: invoice.customerEmail,

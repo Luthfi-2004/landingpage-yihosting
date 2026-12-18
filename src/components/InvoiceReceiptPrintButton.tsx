@@ -22,7 +22,6 @@ export interface ReceiptOrderPayload {
   billingCycle: BillingCycleKey;
   domainName: string;
   basePrice: number;
-  uniqueCode: number;
   totalAmount: number;
   customerName: string;
   customerEmail: string;
@@ -65,12 +64,7 @@ export function InvoiceReceiptPrintButton({
       items: [
         {
           name: `Hosting ${receipt.packageName} (${cycleLabel}) - ${receipt.domainName}`,
-          price: receipt.basePrice * 100,
-          quantity: 1,
-        },
-        {
-          name: "Kode Unik QRIS",
-          price: receipt.uniqueCode * 100,
+          price: receipt.totalAmount * 100,
           quantity: 1,
         },
       ],

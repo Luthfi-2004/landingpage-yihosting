@@ -124,8 +124,8 @@ export function PricingSection() {
 
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-md shrink-0 ${isRecommended
-                          ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
-                          : "bg-white/[0.08] text-[#E4E4E7]"
+                        ? "bg-white text-black shadow-[0_6px_18px_-6px_rgba(255,255,255,0.35)]"
+                        : "bg-white/[0.08] text-[#E4E4E7]"
                         }`}
                     >
                       {pkg.tag}
@@ -174,8 +174,8 @@ export function PricingSection() {
                         >
                           <Check
                             className={`w-4 h-4 shrink-0 mt-0.5 ${isRecommended
-                                ? "text-white"
-                                : "text-[#A1A1AA]"
+                              ? "text-white"
+                              : "text-[#A1A1AA]"
                               }`}
                             strokeWidth={1.75}
                             aria-hidden="true"
@@ -198,8 +198,8 @@ export function PricingSection() {
                     <Link
                       href={`/order?paket=${pkg.slug}&siklus=yearly`}
                       className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isRecommended
-                          ? "btn-liquid-primary"
-                          : "btn-liquid-glass"
+                        ? "btn-liquid-primary"
+                        : "btn-liquid-glass"
                         }`}
                     >
                       Pilih Paket
@@ -209,8 +209,8 @@ export function PricingSection() {
                   <Link
                     href={`/order?paket=${pkg.slug}&siklus=yearly`}
                     className={`w-full min-h-[48px] rounded-DEFAULT px-gutter-md py-3 font-label text-label-lg inline-flex items-center justify-center text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isRecommended
-                        ? "btn-liquid-primary"
-                        : "btn-liquid-glass"
+                      ? "btn-liquid-primary"
+                      : "btn-liquid-glass"
                       }`}
                   >
                     Pilih Paket
@@ -263,7 +263,7 @@ export function PricingSection() {
 
         <p className="font-body text-body-sm text-[#A1A1AA] text-center max-w-3xl mx-auto">
           Aktivasi akun Yipanel diproses manual oleh admin setelah konfirmasi
-          pembayaran QRIS beserta kode unik pada tagihan Anda.
+          pembayaran QRIS pada tagihan Anda.
         </p>
       </div>
     </section>

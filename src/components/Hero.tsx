@@ -1,48 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import LiquidChrome from "./LiquidChrome";
 import RotatingText from "./RotatingText";
-
-const LiquidChrome = dynamic(() => import("./LiquidChrome"), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="w-full h-full bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(5,5,5,0)_72%)]"
-    />
-  ),
-});
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const liquidLayerRef = useRef<HTMLDivElement>(null);
   const contentLayerRef = useRef<HTMLDivElement>(null);
-  const [mountChrome, setMountChrome] = useState(false);
-
-  useEffect(() => {
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    if (isMobile) return undefined;
-
-    let idleId: number | null = null;
-    const timerId = window.setTimeout(() => {
-      if ("requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(() => setMountChrome(true), {
-          timeout: 1200,
-        });
-      } else {
-        setMountChrome(true);
-      }
-    }, 350);
-
-    return () => {
-      window.clearTimeout(timerId);
-      if (idleId !== null && "cancelIdleCallback" in window) {
-        window.cancelIdleCallback(idleId);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -120,32 +86,25 @@ export function Hero() {
         className="pointer-events-auto absolute inset-0 -top-24 z-0 w-full h-[115%] will-change-transform"
       >
         <div className="relative w-full h-full">
-          {mountChrome ? (
-            <LiquidChrome
-              color="#ffffff"
-              speed={0.14}
-              amplitude={0.34}
-              detail={4}
-              thickness={1.15}
-              interactive
-              frequencyX={2.8}
-              frequencyY={2.8}
-              depth={1.2}
-              roughness={0.18}
-              exposure={1.08}
-              rippleStrength={1.25}
-              rippleSize={1.1}
-              tilt={1.2}
-              intro={false}
-              lightMode={false}
-              maxDevicePixelRatio={1.5}
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="w-full h-full bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(5,5,5,0)_72%)]"
-            />
-          )}
+          <LiquidChrome
+            color="#ffffff"
+            speed={0.14}
+            amplitude={0.34}
+            detail={4}
+            thickness={1.15}
+            interactive
+            frequencyX={2.8}
+            frequencyY={2.8}
+            depth={1.2}
+            roughness={0.18}
+            exposure={1.08}
+            rippleStrength={1.25}
+            rippleSize={1.1}
+            tilt={1.2}
+            intro={false}
+            lightMode={false}
+            maxDevicePixelRatio={1.5}
+          />
         </div>
       </div>
 

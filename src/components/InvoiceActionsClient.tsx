@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { formatRupiah } from "@/lib/utils";
 
 interface CopyNominalButtonProps {
   totalAmount: number;
@@ -59,17 +60,11 @@ export function CopyNominalButton({ totalAmount }: CopyNominalButtonProps) {
 interface QrisZoomSectionProps {
   orderCode: string;
   totalAmount: number;
-  uniqueCode: number;
-  leadingAmount: string;
-  uniqueDigits: string;
 }
 
 export function QrisZoomSection({
   orderCode,
   totalAmount,
-  uniqueCode,
-  leadingAmount,
-  uniqueDigits,
 }: QrisZoomSectionProps) {
   const [copiedInModal, setCopiedInModal] = useState(false);
 
@@ -144,17 +139,9 @@ export function QrisZoomSection({
               <span className="text-[11px] font-medium uppercase text-[#A1A1AA]">
                 Nominal Transfer
               </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-mono text-xl sm:text-2xl font-bold tabular-nums leading-tight truncate">
-                  <span className="text-white">Rp {leadingAmount}</span>
-                  <span className="inline-block rounded-md border border-[#524322] bg-[#18140C] px-1.5 py-0.5 text-[#FDE68A]">
-                    {uniqueDigits}
-                  </span>
-                </p>
-                <span className="inline-flex items-center rounded border border-[#524322] bg-[#18140C] px-1.5 py-0.5 font-mono tabular-nums text-[11px] font-semibold text-[#FDE68A]">
-                  +Rp {uniqueCode}
-                </span>
-              </div>
+              <p className="font-mono text-xl sm:text-2xl font-bold tabular-nums leading-tight text-white truncate">
+                {formatRupiah(totalAmount)}
+              </p>
             </div>
 
             <button

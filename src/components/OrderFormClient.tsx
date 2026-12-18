@@ -809,11 +809,6 @@ export function OrderFormClient({
                     })}
                   </div>
 
-                  <p className="text-[11px] leading-relaxed text-[#A1A1AA]">
-                    Total di atas belum termasuk kode unik QRIS (1–499) untuk
-                    verifikasi otomatis.
-                  </p>
-
                   {errors.billingCycle && (
                     <p role="alert" className="text-xs text-red-300">
                       {errors.billingCycle.message}
@@ -1251,12 +1246,6 @@ export function OrderFormClient({
                 Gratis (Rp 0)
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#A1A1AA]">Kode Unik QRIS</span>
-              <span className="font-mono tabular-nums text-[#E4E4E7] whitespace-nowrap">
-                +1–499 (otomatis)
-              </span>
-            </div>
           </div>
 
           <div className="border-t border-[#242428] pt-3 flex flex-col gap-1.5">
@@ -1268,10 +1257,6 @@ export function OrderFormClient({
                 {formatRupiah(pricing.finalTotal)}
               </span>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#D4D4D8]">
-              Belum termasuk kode unik QRIS (1–499) yang ditambahkan otomatis
-              saat tagihan dibuat.
-            </p>
             <p className="text-[11px] leading-relaxed text-[#A1A1AA] tabular-nums">
               Perpanjangan berikutnya mengikuti tarif paket &amp; durasi yang
               sama ({formatRupiah(pricing.finalTotal)} /{" "}

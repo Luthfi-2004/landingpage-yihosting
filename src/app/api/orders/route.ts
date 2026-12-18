@@ -13,12 +13,6 @@ import { createOrderSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
-const MAX_UNIQUE_CODE_ATTEMPTS = 30;
-
-function randomUniqueCode(): number {
-  return Math.floor(1 + Math.random() * 499);
-}
-
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   const sessionEmail = session?.user?.email?.trim().toLowerCase() ?? "";
@@ -194,32 +188,8 @@ export async function POST(request: Request) {
           return { kind: "domain_taken" as const };
         }
 
-        let uniqueCode: number | null = null;
-        let totalAmount = 0;
-
-        for (let attempt = 0; attempt < MAX_UNIQUE_CODE_ATTEMPTS; attempt++) {
-          const candidateCode = randomUniqueCode();
-          const candidateTotal = basePrice + candidateCode;
-
-          const collision = await tx.yipanelOrder.findFirst({
-            where: {
-              totalAmount: candidateTotal,
-              paymentStatus: "UNPAID",
-              expiresAt: { gt: now },
-            },
-            select: { id: true },
-          });
-
-          if (!collision) {
-            uniqueCode = candidateCode;
-            totalAmount = candidateTotal;
-            break;
-          }
-        }
-
-        if (uniqueCode === null) {
-          return { kind: "busy" as const };
-        }
+        const uniqueCode = 0;
+        const totalAmount = basePrice;
 
         let orderCode = generateOrderCode();
         for (let i = 0; i < 5; i++) {
@@ -296,16 +266,6 @@ export async function POST(request: Request) {
           fieldErrors: { domainInput: message },
         },
         { status: 409 }
-      );
-    }
-
-    if (result.kind === "busy") {
-      return NextResponse.json(
-        {
-          error:
-            "Sistem sedang sibuk memproses kode unik pembayaran. Silakan coba beberapa saat lagi.",
-        },
-        { status: 503 }
       );
     }
 

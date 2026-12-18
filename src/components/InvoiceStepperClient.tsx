@@ -22,9 +22,6 @@ interface InvoiceStepperClientProps {
   orderCode: string;
   paymentStatus: "UNPAID" | "PAID" | "EXPIRED" | "CANCELLED";
   totalAmount: number;
-  uniqueCode: number;
-  leadingAmount: string;
-  uniqueDigits: string;
   expiresAtIso: string;
   paidAtFormatted: string | null;
   waConfirmUrl: string;
@@ -35,9 +32,6 @@ export function InvoiceStepperClient({
   orderCode,
   paymentStatus,
   totalAmount,
-  uniqueCode,
-  leadingAmount,
-  uniqueDigits,
   expiresAtIso,
   paidAtFormatted,
   waConfirmUrl,
@@ -95,19 +89,11 @@ export function InvoiceStepperClient({
 
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-3xl sm:text-4xl font-bold tabular-nums leading-tight">
-              <span className="text-white">Rp{leadingAmount}</span>
-              <span className="inline-block rounded-md border border-[#524322] bg-[#18140C] px-1.5 py-0.5 text-[#FDE68A]">
-                {uniqueDigits}
-              </span>
-            </p>
-            <span className="inline-flex items-center rounded-md border border-[#524322] bg-[#18140C] px-2 py-0.5 font-mono tabular-nums text-xs font-semibold text-[#FDE68A]">
-              +Rp {uniqueCode}
-            </span>
-          </div>
+          <p className="font-mono text-3xl sm:text-4xl font-bold tabular-nums leading-tight text-white">
+            {formatRupiah(totalAmount)}
+          </p>
           <p className="text-xs text-[#A1A1AA]">
-            Transfer tepat sesuai total termasuk kode unik.
+            Transfer tepat sesuai nominal tagihan di atas.
           </p>
         </div>
 
@@ -118,9 +104,6 @@ export function InvoiceStepperClient({
         <QrisZoomSection
           orderCode={orderCode}
           totalAmount={totalAmount}
-          uniqueCode={uniqueCode}
-          leadingAmount={leadingAmount}
-          uniqueDigits={uniqueDigits}
         />
 
         <div className="sm:col-span-7 flex flex-col gap-3">
