@@ -32,6 +32,7 @@ import {
   getPackagePricingBreakdown,
   HOSTING_PACKAGES,
   isValidBillingCycle,
+  isValidPackageSlug,
   PACKAGE_LIST,
   type BillingCycleKey,
   type PackageSlug,
@@ -40,6 +41,7 @@ import { formatRupiah } from "@/lib/utils";
 import {
   createOrderSchema,
   SUBDOMAIN_BASE_DOMAIN,
+  validateCustomDomainName,
   validateSubdomainName,
   type CreateOrderFormValues,
   type CreateOrderInput,
@@ -85,6 +87,84 @@ const STEP_LABELS: Record<1 | 2, string> = {
   2: "Langkah 2 dari 3: Data Akun Yipanel",
 };
 
+const ORDER_DRAFT_STORAGE_KEY = "yihosting_order_draft_v1";
+const ORDER_DRAFT_TTL_MS = 60 * 60 * 1000;
+
+interface OrderFormDraft {
+  packageSlug: PackageSlug;
+  billingCycle: BillingCycleKey;
+  domainType: DomainTypeOption;
+  domainInput: string;
+  verifiedSubdomain: string | null;
+  resumeToStepTwo: boolean;
+  savedAt: number;
+}
+
+function saveOrderDraft(draft: OrderFormDraft): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ORDER_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota or private-mode failures
+  }
+}
+
+function clearOrderDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function readOrderDraft(): OrderFormDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<OrderFormDraft> | null;
+    if (!parsed || typeof parsed !== "object") {
+      clearOrderDraft();
+      return null;
+    }
+    if (
+      typeof parsed.savedAt !== "number" ||
+      Date.now() - parsed.savedAt > ORDER_DRAFT_TTL_MS
+    ) {
+      clearOrderDraft();
+      return null;
+    }
+    if (
+      typeof parsed.packageSlug !== "string" ||
+      !isValidPackageSlug(parsed.packageSlug) ||
+      typeof parsed.billingCycle !== "string" ||
+      !isValidBillingCycle(parsed.billingCycle) ||
+      (parsed.domainType !== "subdomain" && parsed.domainType !== "custom") ||
+      typeof parsed.domainInput !== "string"
+    ) {
+      clearOrderDraft();
+      return null;
+    }
+
+    return {
+      packageSlug: parsed.packageSlug,
+      billingCycle: parsed.billingCycle,
+      domainType: parsed.domainType,
+      domainInput: parsed.domainInput,
+      verifiedSubdomain:
+        typeof parsed.verifiedSubdomain === "string"
+          ? parsed.verifiedSubdomain
+          : null,
+      resumeToStepTwo: Boolean(parsed.resumeToStepTwo),
+      savedAt: parsed.savedAt,
+    };
+  } catch {
+    clearOrderDraft();
+    return null;
+  }
+}
+
 export function OrderFormClient({
   initialPackageSlug,
   initialBillingCycle = "yearly",
@@ -103,6 +183,7 @@ export function OrderFormClient({
     status: "idle",
   });
   const checkAbortRef = useRef<AbortController | null>(null);
+  const draftRestoredRef = useRef(false);
 
   const {
     register,
@@ -432,6 +513,7 @@ export function OrderFormClient({
           return;
         }
 
+        clearOrderDraft();
         toast.success("Pesanan berhasil dibuat");
         router.push(`/invoice/${payload.orderCode}`);
       } catch {
@@ -451,9 +533,78 @@ export function OrderFormClient({
     domainCheck.status === "available" &&
     domainCheck.domainName === `${rawDomainInput}.${SUBDOMAIN_BASE_DOMAIN}`;
 
+  useEffect(() => {
+    if (!isAuthenticated || draftRestoredRef.current) return undefined;
+    draftRestoredRef.current = true;
+
+    const draft = readOrderDraft();
+    if (!draft) return undefined;
+
+    setValue("packageSlug", draft.packageSlug, { shouldValidate: true });
+    setValue("billingCycle", draft.billingCycle, { shouldValidate: true });
+    setValue("domainType", draft.domainType, { shouldValidate: true });
+    if (draft.domainInput) {
+      setValue("domainInput", draft.domainInput, { shouldValidate: true });
+    }
+
+    const normalizedInput = draft.domainInput.trim().toLowerCase();
+    const expectedFullSubdomain = normalizedInput
+      ? `${normalizedInput}.${SUBDOMAIN_BASE_DOMAIN}`
+      : "";
+    const hasVerifiedSubdomain =
+      draft.domainType === "subdomain" &&
+      Boolean(draft.verifiedSubdomain) &&
+      draft.verifiedSubdomain === expectedFullSubdomain &&
+      validateSubdomainName(draft.domainInput).ok;
+    const hasValidCustomDomain =
+      draft.domainType === "custom" &&
+      validateCustomDomainName(draft.domainInput).ok;
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (hasVerifiedSubdomain && draft.verifiedSubdomain) {
+        setDomainCheck({
+          status: "available",
+          domainName: draft.verifiedSubdomain,
+          message: `Tersedia! ${draft.verifiedSubdomain} siap digunakan.`,
+        });
+      }
+
+      if (
+        draft.resumeToStepTwo &&
+        !initialActiveUnpaidOrder &&
+        (hasVerifiedSubdomain || hasValidCustomDomain)
+      ) {
+        setCurrentStep(2);
+      }
+
+      if (draft.domainInput) {
+        toast.success("Isian paket & domain dipulihkan");
+      }
+    });
+
+    clearOrderDraft();
+    return () => window.cancelAnimationFrame(rafId);
+  }, [initialActiveUnpaidOrder, isAuthenticated, setValue]);
+
   const advanceToStepTwo = useCallback(async () => {
     setSubmitError("");
     if (!isAuthenticated) {
+      const hasValidCustom =
+        activeDomainType === "custom" &&
+        validateCustomDomainName(rawDomainInput).ok;
+      saveOrderDraft({
+        packageSlug: activePackage.slug,
+        billingCycle: activeCycle,
+        domainType: activeDomainType,
+        domainInput: rawDomainInput,
+        verifiedSubdomain:
+          isSubdomainVerified && domainCheck.status === "available"
+            ? domainCheck.domainName
+            : null,
+        resumeToStepTwo: isSubdomainVerified || hasValidCustom,
+        savedAt: Date.now(),
+      });
+
       const target = `/order?paket=${encodeURIComponent(activePackage.slug)}&siklus=${encodeURIComponent(activeCycle)}`;
       router.push(`/login?callbackUrl=${encodeURIComponent(target)}`);
       return;
@@ -502,6 +653,7 @@ export function OrderFormClient({
     domainCheck,
     isAuthenticated,
     isSubdomainVerified,
+    rawDomainInput,
     router,
     setError,
     trigger,
